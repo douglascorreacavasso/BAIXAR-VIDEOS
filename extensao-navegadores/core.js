@@ -25,3 +25,18 @@ function csvCell(value){let s=String(value??"");if(/^\s*[=+\-@\t\r]/.test(s))s="
 
 // Store only browser download IDs and relative labels, never media URLs or TXT contents.
 async function trackedDownload(api,options){const id=await api.downloads.download(options);try{await api.storage.local.set({["bv:download:"+id]:{id,at:Date.now(),label:options.filename||"Arquivo"}});}catch(e){console.warn("BAIXAR VIDEOS: download started, history storage failed",e);}return id;}
+
+function inspectTransfer(d,label){
+ if(!d||d.exists===false)return "missing";
+ if(d.state!=="complete")return "pending";
+ if(d.fileSize===0)return "empty";
+ if(Number.isFinite(d.totalBytes)&&d.totalBytes>0&&Number.isFinite(d.bytesReceived)&&d.bytesReceived>=0&&d.bytesReceived<d.totalBytes)return "short";
+ const e=String(label||d.filename||"").match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase()||"";
+ const mime=String(d.mime||"").split(";")[0].trim().toLowerCase();
+ if(e&& !["html","htm"].includes(e)&&["text/html","application/xhtml+xml"].includes(mime))return "html";
+ if(e==="pdf"&&mime&&!["application/pdf","application/octet-stream","binary/octet-stream","application/x-pdf"].includes(mime))return "type";
+ if(/^(mp4|webm|mkv|mov|m4v|ogv)$/.test(e)&&mime&&!mime.startsWith("video/")&&!["application/octet-stream","binary/octet-stream","application/mp4","application/x-matroska"].includes(mime))return "type";
+ return "unverified";
+}
+function selectionPlan(items,selected){const seen=new Set(),out=[];for(const v of items){if(v&&typeof v.url==="string"&&selected.has(v.url)&&!seen.has(v.url)){seen.add(v.url);out.push(v);}}return out;}
+function canRetryAuto(d){return !d||d.exists===false||(d.state==="interrupted"&& !["USER_CANCELED","USER_SHUTDOWN","FILE_BLOCKED","FILE_VIRUS_INFECTED","SERVER_FORBIDDEN","SERVER_UNAUTHORIZED","FILE_SECURITY_CHECK_FAILED"].includes(d.error));}

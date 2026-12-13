@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.1.3 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.1.4 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -32,3 +32,9 @@ NÃO HOMOLOGADA. 12 verificações unitárias de classificação, protocolo de U
 ## 0.1.3 — 2026-12-13
 Histórico persistente por ID de download do navegador, últimos 100 registros exibidos; não inclui downloads anteriores à atualização. Armazenamento local sem URLs de mídia ou conteúdo TXT adicionais. Progresso consultado a cada 2 s com painel visível, tamanho desconhecido sem porcentagem fictícia, estado de arquivo removido, pausa, cancelamento, retomada quando o navegador permite, mostrar na pasta e relatório CSV com escape de fórmulas. A fila de transferência é a nativa do navegador; não há fila própria de requisições pendentes nem garantia de reinício de transferências sem suporte do servidor. Detecção de PDF direto em object/embed/iframe, sem leitura de conteúdo interno. / Browser-native queue, tracked history, progress, controls, CSV export and direct embedded PDF detection.
 Teste executado no avaliador JavaScript: 100000 iterações sintéticas do modelo de estado e 300007 assertivas, nenhuma falha. Não são downloads reais nem casos todos distintos. Reprodução Node: node testes/history.test.cjs; arquivo não executado em Node nesta rodada. API de navegador, armazenamento real, UI, regressão de versões anteriores e integridade de conteúdo: NÃO TESTADOS. Referências: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/downloads/DownloadItem e https://developer.chrome.com/docs/extensions/reference/api/downloads. NÃO HOMOLOGADA.
+
+## 0.1.4 — 2026-12-13
+- Auditoria de metadados do download: alerta de arquivo vazio, bytes insuficientes, HTML no lugar do formato esperado, MIME incompatível para PDF/vídeo e arquivo ausente. Não lê bytes locais, não verifica hash nem garante integridade; MIME pode ser incorreto. Relatório CSV inclui resultado. / Metadata warnings only; not content validation.
+- Seleção preservada entre filtros, contador e deduplicação por URL exata dentro de uma seleção; o lote inclui itens marcados mesmo fora do filtro atual. Bloqueio de lote se a URL da aba mudou; não detecta navegação SPA que mantém a mesma URL. / Persistent selection across filters and stale tab URL check.
+- Automação não repete downloads interrompidos por cancelamento, bloqueio de segurança ou autorização negada se o registro nativo ainda existir. / Avoid automatic restart of explicitly cancelled or denied transfers.
+- 100000 iterações sintéticas do modelo, 400011 assertivas executadas no avaliador JS, zero falhas. Casos repetidos possíveis; não são downloads reais. Reprodução: node testes/audit.test.cjs (não executado em Node nesta rodada). Integração real, regressão integral, verificação visual, integridade de conteúdo, assinatura: NÃO TESTADOS. Referências: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/downloads/DownloadItem e https://developer.chrome.com/docs/extensions/reference/api/downloads . NÃO HOMOLOGADA.
