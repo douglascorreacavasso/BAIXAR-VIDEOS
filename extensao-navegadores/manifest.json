@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
   "name": "BAIXAR VIDEOS - Navegador",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Organize authorized direct files and media.",
   "permissions": [
     "activeTab",
     "scripting",
     "downloads",
     "storage",
-    "contextMenus"
+    "contextMenus",
+    "alarms"
   ],
   "optional_host_permissions": [
     "https://*/*",
@@ -18,7 +19,8 @@
     "service_worker": "background.js",
     "scripts": [
       "core.js",
-      "background.js"
+      "background.js",
+      "pending.js"
     ]
   },
   "action": {

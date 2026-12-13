@@ -3,7 +3,7 @@ const api=globalThis.browser||globalThis.chrome;
 let queue=Promise.resolve();
 async function hash(s){const a=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,"0")).join("");}
 async function process(m,s){const origin=urlOf(s.url)?.origin;if(!origin||s.frameId!==0||!s.tab)return {ignored:true};const key="site:"+origin,c=(await api.storage.local.get(key))[key];if(!c?.enabled||m.item?.protected||kind(m.item?.url)!=="video")return {ignored:true};const v=m.item,id="done:"+await hash(origin+"\n"+m.page+"\n"+v.url);const old=(await api.storage.local.get(id))[id];if(old){const d=await api.downloads.search({id:old});if(d.some(x=>!canRetryAuto(x)))return {duplicate:true};}if(!await freeSlots())return {busy:true};const n=await trackedDownload(api,{url:v.url,filename:pathFor(c.root,c.area||m.area,v.title,"video",v.url),conflictAction:"uniquify",saveAs:false});await api.storage.local.set({[id]:n});return {id:n};}
-api.runtime.onMessage.addListener((m,s,reply)=>{if(!["auto","batch"].includes(m?.type))return false;const w=queue.then(()=>m.type==="batch"?processBatch(m,s):process(m,s));queue=w.catch(()=>{});w.then(reply,e=>reply({error:String(e.message||e)}));return true;});
+api.runtime.onMessage.addListener((m,s,reply)=>{if(!["auto","batch","enqueue","queueList","queueCancel","queueClear","queueRetry"].includes(m?.type))return false;const w=queue.then(()=>m.type==="batch"?processBatch(m,s):m.type==="auto"?process(m,s):pendingMessage(m,s));queue=w.catch(()=>{});w.then(reply,e=>reply({error:String(e.message||e)}));return true;});
 
 const menu=api.contextMenus;
 api.runtime.onInstalled.addListener(()=>{menu.create({id:"bv-direct",title:"BAIXAR VIDEOS — Baixar arquivo / Download file",contexts:["link","image"]});});
@@ -27,3 +27,5 @@ async function processBatch(m,s){
  }
  return {started,failed,deferred};
 }
+
+if(typeof importScripts==="function")importScripts("pending.js");
