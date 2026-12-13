@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.1.1 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.1.2 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -21,3 +21,10 @@ NÃO HOMOLOGADA. 12 verificações unitárias de classificação, protocolo de U
 - Menu de contexto em links e imagens, exige permissão contextMenus; arquivo sem tipo conhecido abre diálogo nativo e não garante organização automática. / Context menu; unknown files use native Save As.
 - Ajusta reenvio de solicitação automática em caso de erro. / Retry when automatic request errors.
 - Testes: 26 verificações unitárias em Node 22 aprovadas sobre cópia local do novo núcleo. Tentativa de integração em Chromium com servidor local não terminou dentro do limite; NÃO TESTADO de ponta a ponta. Firefox, Opera, Chrome oficial, plataforma de ensino, integridade de download real, assinatura e regressão desktop: NÃO TESTADOS. Sem garantia de compatibilidade final. Não captura conteúdo protegido, nem documentos ocultos ou endpoints não expostos.
+
+## 0.1.2 — 2026-12-13
+- Auditoria adversarial real em Node 22.16.0: 100.000 casos gerados deterministicamente sobre nomes, URLs diretas e caminhos, antes e depois. Antes: 8.848 aprovados, 91.152 fora dos critérios sintéticos (nomes reservados, Unicode inválido, orçamento de comprimento). Depois: 100.000 aprovados, zero falhas pelos mesmos critérios. 26 testes unitários de regressão também aprovados. Não são 100.000 downloads reais nem ciclos independentes de revisão manual.
+- Correção: nomes reservados Windows incluindo COM¹/LPT² e espaços antes da extensão; pares Unicode sem quebra, truncamento por bytes; extensão preservada em nomes longos; preferência de extensão explícita de arquivos com endpoint sem extensão reconhecida; teto interno de 240 bytes para caminho relativo. Caminho absoluto depende da pasta Downloads do usuário; nomes longos podem ser abreviados e não há garantia de unicidade de diretórios truncados. Navegador evita sobrescrita de arquivos.
+- Reproduzir: node testes/core.test.cjs && node testes/fuzz.test.cjs (Node 22+).
+- Pesquisa técnica: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background e https://developer.chrome.com/docs/extensions/reference/api/downloads (caminho relativo, eventos e estados de download).
+- Tentativa real de integração Chromium local com servidor de teste excedeu limite de execução; sem resultados válidos de E2E. Chrome oficial, Opera, Firefox, portal real, UI e instalação permanente: NÃO TESTADOS. V6 não modificada; regressão desktop não executada. Não homologado. / Deterministic path fuzzing passed after fixes; browser E2E remains unverified.
