@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.1.0 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.1.1 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -13,3 +13,11 @@ Independent MV3 extension, preserving desktop V6. Direct media, images, known an
 
 ## Homologação — 2026-12-13
 NÃO HOMOLOGADA. 12 verificações unitárias de classificação, protocolo de URL e caminhos aprovadas em Node, por reprodução local do conteúdo lido do GitHub (node testes/core.test.cjs). A primeira tentativa no avaliador JavaScript sem URL nativa não foi considerada homologação. Instalação, E2E nos três navegadores, portal real, desempenho, screenshots, assinatura, regressão desktop e publicação final: NÃO TESTADOS. Rollback: desative/remova a extensão. Não é um instalador final.
+
+## 0.1.1 — 2026-12-13
+- Preserva nome original do link ou atributo download; suporta nomes URL-encoded, CSV, ODS, código-fonte e notebooks. / Preserves link filename and download attribute; supports encoded names and more formats.
+- Hierarquia de navegação até cinco níveis, ou override manual separado por >; pastas por tipo. / Nested breadcrumbs or manual > hierarchy.
+- Botão Marcar semelhantes por extensão e Página em TXT (texto visível até 1 milhão de caracteres). / Select same extension and page text.
+- Menu de contexto em links e imagens, exige permissão contextMenus; arquivo sem tipo conhecido abre diálogo nativo e não garante organização automática. / Context menu; unknown files use native Save As.
+- Ajusta reenvio de solicitação automática em caso de erro. / Retry when automatic request errors.
+- Testes: 26 verificações unitárias em Node 22 aprovadas sobre cópia local do novo núcleo. Tentativa de integração em Chromium com servidor local não terminou dentro do limite; NÃO TESTADO de ponta a ponta. Firefox, Opera, Chrome oficial, plataforma de ensino, integridade de download real, assinatura e regressão desktop: NÃO TESTADOS. Sem garantia de compatibilidade final. Não captura conteúdo protegido, nem documentos ocultos ou endpoints não expostos.

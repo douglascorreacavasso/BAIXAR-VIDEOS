@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "BAIXAR VIDEOS - Navegador",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Organize authorized direct files and media.",
   "permissions": [
     "activeTab",
     "scripting",
     "downloads",
-    "storage"
+    "storage",
+    "contextMenus"
   ],
   "optional_host_permissions": [
     "https://*/*",
