@@ -39,4 +39,8 @@ function inspectTransfer(d,label){
  return "unverified";
 }
 function selectionPlan(items,selected){const seen=new Set(),out=[];for(const v of items){if(v&&typeof v.url==="string"&&selected.has(v.url)&&!seen.has(v.url)){seen.add(v.url);out.push(v);}}return out;}
-function canRetryAuto(d){return !d||d.exists===false||(d.state==="interrupted"&& !["USER_CANCELED","USER_SHUTDOWN","FILE_BLOCKED","FILE_VIRUS_INFECTED","SERVER_FORBIDDEN","SERVER_UNAUTHORIZED","FILE_SECURITY_CHECK_FAILED"].includes(d.error));}
+function canRetryAuto(d){if(!d)return true;if(d.state==="interrupted"){return !["USER_CANCELED","USER_SHUTDOWN","FILE_BLOCKED","FILE_VIRUS_INFECTED","SERVER_FORBIDDEN","SERVER_UNAUTHORIZED","FILE_SECURITY_CHECK_FAILED"].includes(d.error);}return d.state==="complete"&&d.exists===false;}
+
+function hashStatus(actual,expected,seen){const e=String(expected||"").trim().toLowerCase();if(e&&!/^[0-9a-f]{64}$/.test(e))return "invalid";if(e&&e!==actual)return "mismatch";if(seen.has(actual))return "duplicate";return e?"match":"computed";}
+function batchSlots(active,limit=3){return Math.max(0,Math.min(3,Math.floor(Number.isFinite(limit)?limit:3))-Math.max(0,Math.floor(Number.isFinite(active)?active:3)));}
+function validRelativePath(p){return typeof p==="string"&&p.length>0&&p.length<=240&&p.split("/").every(s=>s&&s!=="."&&s!==".."&&!/[\u0000-\u001f\\:*?"<>|]/.test(s)&&!/[. ]$/.test(s));}

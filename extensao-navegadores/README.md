@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.1.4 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.1.5 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -38,3 +38,9 @@ Teste executado no avaliador JavaScript: 100000 iterações sintéticas do model
 - Seleção preservada entre filtros, contador e deduplicação por URL exata dentro de uma seleção; o lote inclui itens marcados mesmo fora do filtro atual. Bloqueio de lote se a URL da aba mudou; não detecta navegação SPA que mantém a mesma URL. / Persistent selection across filters and stale tab URL check.
 - Automação não repete downloads interrompidos por cancelamento, bloqueio de segurança ou autorização negada se o registro nativo ainda existir. / Avoid automatic restart of explicitly cancelled or denied transfers.
 - 100000 iterações sintéticas do modelo, 400011 assertivas executadas no avaliador JS, zero falhas. Casos repetidos possíveis; não são downloads reais. Reprodução: node testes/audit.test.cjs (não executado em Node nesta rodada). Integração real, regressão integral, verificação visual, integridade de conteúdo, assinatura: NÃO TESTADOS. Referências: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/downloads/DownloadItem e https://developer.chrome.com/docs/extensions/reference/api/downloads . NÃO HOMOLOGADA.
+
+## 0.1.5 — 2026-12-13
+- Verificador local SHA-256, seleção explícita de até 200 arquivos, 128 MiB por arquivo, processamento sequencial; sem upload, sem exclusão, sem armazenamento de conteúdo. Compara hash esperado de um arquivo e detecta conteúdo duplicado dentro da seleção. Sem referência confiável, não comprova autenticidade. Arquivos maiores e integração automática com o histórico não implementados. / Local SHA-256 and selection-scoped duplicates.
+- Lotes manuais enviados ao worker de fundo, com limite de admissão de três transferências em andamento atribuídas à extensão pelo navegador, compartilhado com auto. Itens sem vaga permanecem marcados enquanto popup estiver aberto; clique novamente. Não há fila persistente de itens pendentes, nem limite global para TXT, menu de contexto, retomadas ou outras extensões. URLs pendentes não persistidas. / Admission limit, not a durable queue or global cap.
+- Corrige cancelamento e bloqueios de segurança mesmo se o registro nativo reportar exists=false. Automático aguarda vaga. Validação de caminho relativo e remetente do lote.
+- Teste executado no avaliador JavaScript: 200038 assertivas, 100000 iterações sintéticas repetíveis de capacidade e casos direcionados de seleção de hash, caminhos e cancelamento, zero falhas. Reprodução: node testes/verify.test.cjs; não executado em Node nesta rodada. Teste do hash real via Web Crypto, UI, APIs reais, regressão integral, instalação e compatibilidade: NÃO TESTADOS. Referências: https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest e https://developer.chrome.com/docs/extensions/reference/api/downloads . NÃO HOMOLOGADA.
