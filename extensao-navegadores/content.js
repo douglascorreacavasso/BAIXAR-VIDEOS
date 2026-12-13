@@ -4,6 +4,7 @@ function area(){const crumbs=[...document.querySelectorAll('.breadcrumb a,[aria-
 function media(v){const url=v.currentSrc||v.src||'',k=kind(url);if(v.mediaKeys||encrypted.has(v)||v.srcObject||!['video','audio'].includes(k))return null;return {url,kind:k,title:title(),protected:false};}
 function scan(){const map=new Map();const add=(url,k,t,hint='')=>{if(k&&urlOf(url)&&map.size<1000&&!map.has(url))map.set(url,{url,kind:k,title:t||fileTitle(url,hint,''),hint});};let unsupported=0;for(const v of document.querySelectorAll('video,audio')){const m=media(v);if(m)add(m.url,m.kind,m.title);else unsupported++;}
 for(const a of document.querySelectorAll('a[href]')){const hint=a.getAttribute('download')||'',k=kind(a.href,a.hasAttribute('download'),hint);if(k!=='video'&&k!=='audio')add(a.href,k,fileTitle(a.href,hint,a.innerText?.trim()),hint);}
+for(const e of document.querySelectorAll('object[data],embed[src],iframe[src]')){const u=e.data||e.src;if(ext(u)==='pdf')add(u,'file',fileTitle(u,'',e.title));}
 for(const i of document.images){const u=i.currentSrc||i.src;if(kind(u)==='image')add(u,'image',fileTitle(u,'',i.alt));}
 return {items:[...map.values()],area:area(),title:title(),unsupported,selection:String(getSelection()||'').slice(0,100000)};}
 document.addEventListener('encrypted',e=>{if(e.target instanceof HTMLMediaElement)encrypted.add(e.target);},true);

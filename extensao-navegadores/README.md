@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.1.2 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.1.3 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -28,3 +28,7 @@ NÃO HOMOLOGADA. 12 verificações unitárias de classificação, protocolo de U
 - Reproduzir: node testes/core.test.cjs && node testes/fuzz.test.cjs (Node 22+).
 - Pesquisa técnica: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background e https://developer.chrome.com/docs/extensions/reference/api/downloads (caminho relativo, eventos e estados de download).
 - Tentativa real de integração Chromium local com servidor de teste excedeu limite de execução; sem resultados válidos de E2E. Chrome oficial, Opera, Firefox, portal real, UI e instalação permanente: NÃO TESTADOS. V6 não modificada; regressão desktop não executada. Não homologado. / Deterministic path fuzzing passed after fixes; browser E2E remains unverified.
+
+## 0.1.3 — 2026-12-13
+Histórico persistente por ID de download do navegador, últimos 100 registros exibidos; não inclui downloads anteriores à atualização. Armazenamento local sem URLs de mídia ou conteúdo TXT adicionais. Progresso consultado a cada 2 s com painel visível, tamanho desconhecido sem porcentagem fictícia, estado de arquivo removido, pausa, cancelamento, retomada quando o navegador permite, mostrar na pasta e relatório CSV com escape de fórmulas. A fila de transferência é a nativa do navegador; não há fila própria de requisições pendentes nem garantia de reinício de transferências sem suporte do servidor. Detecção de PDF direto em object/embed/iframe, sem leitura de conteúdo interno. / Browser-native queue, tracked history, progress, controls, CSV export and direct embedded PDF detection.
+Teste executado no avaliador JavaScript: 100000 iterações sintéticas do modelo de estado e 300007 assertivas, nenhuma falha. Não são downloads reais nem casos todos distintos. Reprodução Node: node testes/history.test.cjs; arquivo não executado em Node nesta rodada. API de navegador, armazenamento real, UI, regressão de versões anteriores e integridade de conteúdo: NÃO TESTADOS. Referências: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/downloads/DownloadItem e https://developer.chrome.com/docs/extensions/reference/api/downloads. NÃO HOMOLOGADA.

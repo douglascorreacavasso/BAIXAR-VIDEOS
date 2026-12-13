@@ -12,3 +12,16 @@ function areaParts(area){const parts=Array.isArray(area)?area:String(area||'').s
 function fileTitle(url,hint,label){const base=basename(url);return String(hint||'').trim()|| (typeFor(suffix(base))?base:'') || String(label||'').trim() || base || 'Arquivo';}
 function pathFor(root,area,title,k,url,hint=''){const e=k==='text'?'txt':(typeFor(ext(url))?ext(url):suffix(hint)||ext(url));const end=e?'.'+e:'';const raw=String(title??'');const stem=end&&raw.toLowerCase().endsWith(end)?raw.slice(0,-end.length):raw;const name=safe(stem,'Arquivo',85-byteLen(end))+end;let dirs=[safe(root,'BAIXAR VIDEOS'),...areaParts(area)];const group=({video:'Videos',audio:'Audios',image:'Imagens',file:'Documentos',text:'Textos'})[k]||'Arquivos';let result=[...dirs,group,name].join('/');if(byteLen(result)>240){const budget=Math.floor((240-byteLen(name)-byteLen(group)-dirs.length-1)/dirs.length);dirs=dirs.map(x=>safe(x,'Geral',budget));result=[...dirs,group,name].join('/');}return result;}
 function sameType(a,b){const x=ext(a.url)||suffix(a.hint),y=ext(b.url)||suffix(b.hint);return a.kind===b.kind&&(!x||x===y);}
+
+function summarizeDownload(d){
+ if(!d)return {state:"missing",percent:null,actions:[]};
+ const state=d.state==="complete"?(d.exists===false?"missing":"complete"):d.state==="interrupted"?"interrupted":d.state==="in_progress"?(d.paused?"paused":"in_progress"):"unknown";
+ const percent=state==="complete"?100:Number.isFinite(d.totalBytes)&&d.totalBytes>0&&Number.isFinite(d.bytesReceived)?Math.max(0,Math.min(100,Math.floor(d.bytesReceived/d.totalBytes*100))):null;
+ const actions=state==="complete"?["show"]:state==="in_progress"?["pause","cancel"]:state==="paused"?(d.canResume!==false?["resume","cancel"]:["cancel"]):state==="interrupted"&&d.canResume===true?["resume"]:[];
+ return {state,percent,actions};
+}
+function selectTracked(store,limit=100){return Object.entries(store).filter(([k,v])=>/^bv:download:\d+$/.test(k)&&v&&Number.isInteger(v.id)&&k==="bv:download:"+v.id&&Number.isFinite(v.at)).map(([,v])=>v).sort((a,b)=>b.at-a.at||b.id-a.id).slice(0,limit);}
+function csvCell(value){let s=String(value??"");if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+
+// Store only browser download IDs and relative labels, never media URLs or TXT contents.
+async function trackedDownload(api,options){const id=await api.downloads.download(options);try{await api.storage.local.set({["bv:download:"+id]:{id,at:Date.now(),label:options.filename||"Arquivo"}});}catch(e){console.warn("BAIXAR VIDEOS: download started, history storage failed",e);}return id;}
