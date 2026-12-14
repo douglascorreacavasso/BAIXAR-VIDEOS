@@ -39,37 +39,45 @@ function validateUrl(value,base){
  if(base&&u.origin!==new URL(base).origin)throw Error("Segmento de outra origem nao suportado");
  return u;
 }
-async function fetchBounded(url,max,fetcher=fetch){
- const response=await fetcher(url.href,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(60000)});
+async function fetchBounded(url,max,fetcher=fetch,signal){
+ signal?.throwIfAborted();
+ const timeout=AbortSignal.timeout(60000);
+ const combined=signal?AbortSignal.any([signal,timeout]):timeout;
+ const response=await fetcher(url.href,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:combined});
  if(!response.ok||response.status!==200||!response.body)throw Error("Resposta HTTP invalida");
  const declared=Number(response.headers.get("content-length"));
  if(declared>max){await response.body.cancel();throw Error("Limite de bytes excedido");}
  const chunks=[];let count=0;
  const reader=response.body.getReader();
  try{
-  while(true){const {done,value}=await reader.read();if(done)break;count+=value.byteLength;if(count>max){await reader.cancel();throw Error("Limite de bytes excedido");}chunks.push(Buffer.from(value));}
- }finally{reader.releaseLock();}
+  while(true){combined.throwIfAborted();const {done,value}=await reader.read();combined.throwIfAborted();if(done)break;count+=value.byteLength;if(count>max){await reader.cancel();throw Error("Limite de bytes excedido");}chunks.push(Buffer.from(value));}
+ }catch(e){await reader.cancel().catch(()=>{});throw e;}finally{reader.releaseLock();}
  return Buffer.concat(chunks,count);
 }
 async function assemble(url,output,options={}){
  if(options.authorized!==true)throw Error("Confirme que voce possui autorizacao para baixar a midia");
+ options.signal?.throwIfAborted();
  const u=validateUrl(url);
  if(!u.pathname.endsWith(".m3u8"))throw Error("Forneca uma URL explicita .m3u8");
  if(path.extname(output).toLowerCase()!==".ts")throw Error("A saida deve terminar em .ts");
  const fetcher=options.fetcher||fetch;
- const playlist=parseVod((await fetchBounded(u,1048576,fetcher)).toString("utf8"));
+ const playlist=parseVod((await fetchBounded(u,1048576,fetcher,options.signal)).toString("utf8"));
  const urls=playlist.segments.map(s=>validateUrl(s,u.href));
+ options.signal?.throwIfAborted();
  const target=path.resolve(output);
  let handle,created=false,bytes=0,complete=false;
  try{
   handle=await fs.open(target,"wx");created=true;
   for(let i=0;i<urls.length;i++){
-   const segment=await fetchBounded(urls[i],Math.min(64*1024*1024,1024*1024*1024-bytes),fetcher);
+   options.signal?.throwIfAborted();
+   const segment=await fetchBounded(urls[i],Math.min(64*1024*1024,1024*1024*1024-bytes),fetcher,options.signal);
+   options.signal?.throwIfAborted();
    if(!isTransportStream(segment))throw Error("Segmento nao e MPEG-TS claro suportado");
    await handle.writeFile(segment);bytes+=segment.length;
    options.progress?.({current:i+1,total:urls.length,bytes});
   }
-  await handle.sync();complete=true;
+  options.signal?.throwIfAborted();
+  await handle.sync();options.signal?.throwIfAborted();complete=true;
   return {segments:urls.length,duration:playlist.duration,bytes};
  }finally{
   try{if(handle)await handle.close();}finally{if(created&&!complete)await fs.unlink(target).catch(()=>{});}
@@ -79,5 +87,15 @@ module.exports={parseVod,isTransportStream,validateUrl,assemble};
 if(require.main===module){
  const [flag,url,out,...extra]=process.argv.slice(2);
  if(flag!=="--autorizado"||!url||!out||extra.length){console.error("Uso: node hls-vod.cjs --autorizado URL_PUBLICA.m3u8 saida.ts");process.exitCode=2;}
- else assemble(url,out,{authorized:true,progress:p=>console.log(p.current+"/"+p.total+" segmentos; "+p.bytes+" bytes")}).then(r=>console.log(JSON.stringify(r))).catch(e=>{console.error("Falha: "+e.message);process.exitCode=1;});
+ else {
+  const controller=new AbortController();
+  const stop=()=>controller.abort();
+  process.once("SIGINT",stop);
+  const started=Date.now();
+  let last={current:0,total:0,bytes:0};
+  assemble(url,out,{authorized:true,signal:controller.signal,progress:p=>{last=p;console.log(p.current+"/"+p.total+" segmentos; "+p.bytes+" bytes");}})
+   .then(r=>console.log(JSON.stringify({status:"complete",elapsedMs:Date.now()-started,...r})))
+   .catch(()=>{console.error(JSON.stringify({status:controller.signal.aborted?"cancelled":"failed",elapsedMs:Date.now()-started,...last}));process.exitCode=controller.signal.aborted?130:1;})
+   .finally(()=>process.removeListener("SIGINT",stop));
+ }
 }
