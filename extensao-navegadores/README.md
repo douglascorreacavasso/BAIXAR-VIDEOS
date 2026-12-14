@@ -152,3 +152,6 @@ O painel distingue capa declarada, quadro pronto no player, ausência de dados v
 
 ### 0.4.9 — Correção de regressão e distribuição
 Corrigida a precedência de diagnóstico quando não há mídia, restaurando o contrato dos testes existentes (falha registrada no Actions 49306422324). Mídia com restrição declarada não incrementa contadores de capa/quadro disponíveis. A verificação final do frame ocorre depois de revalidar o documento principal; erros e ambiguidades mantêm o intervalo mínimo de sondagem. O gerador de pacotes rejeita versão de rodapé divergente do manifesto. Não altera regras de admissão ou extração de mídia. Validação integral e geração dos ZIPs dependem da execução do workflow.
+
+### 0.4.10 — Relatório de diagnóstico compartilhável
+O painel de player externo permite copiar um JSON de metadados numéricos, estados, dimensões, horário e versão. Não inclui endereços de páginas ou mídia, cookies, tokens, imagens ou bytes de vídeo. O relatório é invalidado junto com a marcação ou falha de leitura. Parar cancela também uma solicitação de diagnóstico ainda aguardando permissão. A validação de integração e distribuição depende do workflow e a leitura do player real depende do navegador.

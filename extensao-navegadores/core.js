@@ -303,3 +303,13 @@ function frameSelectionFromScan(scan,page){
  const i=scan?.inspection;
  return i?.type==="external"&&i.frameOrigin&&i.framePath&&typeof scan.documentToken==="string"?{origin:i.frameOrigin,path:i.framePath,revision:i.selectionRevision,page,token:scan.documentToken}:null;
 }
+
+/* Shareable diagnostic: explicit numeric allowlist, never page addresses or source URLs. */
+function frameDiagnosticReport(s,at,version){
+ if(!s||!Number.isFinite(at)||Math.abs(at)>8640000000000000)return null;
+ const clean={};
+ for(const k of ["video","audio","playing","paused","buffering","ended","notReady","errors","restricted","poster","posterReady","frameReady","downloadLinks","hls","dash","segments","caption","shadowRoots","width","height","position","duration"]){
+  const v=s[k];clean[k]=Number.isSafeInteger(v)&&v>=0?v:null;
+ }
+ return {version:typeof version==="string"&&/^\d+\.\d+\.\d+$/.test(version)?version:"unknown",timestamp:new Date(at).toISOString(),classification:frameDiagnosis(clean),preview:framePreviewStatus(clean),limited:s.limited===true,metadata:clean};
+}
