@@ -21,7 +21,7 @@ try {
  $p=Start-Process -FilePath $exe -ArgumentList ('--self-test "'+$report+'"') -PassThru -Wait
  if($p.ExitCode -ne 0){throw (Get-Content -LiteralPath $report -Raw)}
  $r=Get-Content -LiteralPath $report -Raw|ConvertFrom-Json
- if($r.status -ne 'passed' -or $r.browsers -ne 7){throw 'Self-test invalido'}
+ if($r.status -ne 'passed' -or $r.browsers -ne 7 -or $r.assertions -lt 73){throw 'Self-test invalido'}
  Write-Host (Get-Content -LiteralPath $report -Raw)
  $dest=Join-Path $OutputDirectory 'INSTALAR_BAIXAR_VIDEOS.exe'
  Copy-Item -LiteralPath $exe -Destination $dest -Force

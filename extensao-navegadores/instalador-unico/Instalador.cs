@@ -7,6 +7,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Security.Cryptography;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Win32;
@@ -67,12 +68,44 @@ internal static class Installer {
    return File.ReadAllText(Path.Combine(folder,Marker))=="BAIXAR-VIDEOS-v1"&&Convert.ToString(Manifest(folder)["name"])=="BAIXAR VIDEOS - Navegador";
   }catch{return false;}
  }
+ static bool SameFiles(string a,string b){
+  using(var sha=SHA256.Create()){
+   foreach(string name in Payload.Concat(new[]{Marker})){
+    string x=Path.Combine(a,name),y=Path.Combine(b,name);
+    if(!File.Exists(x)||!File.Exists(y))return false;
+    using(var first=File.OpenRead(x))using(var second=File.OpenRead(y)){
+     if(first.Length!=second.Length||!sha.ComputeHash(first).SequenceEqual(sha.ComputeHash(second)))return false;
+    }
+   }
+  }
+  return true;
+ }
+ static void VerifyOwnedEntries(string folder){
+  var allowed=new HashSet<string>(Payload.Concat(new[]{Marker}),StringComparer.OrdinalIgnoreCase);
+  foreach(string entry in Directory.GetFileSystemEntries(folder)){
+   var attr=File.GetAttributes(entry);
+   if(!allowed.Contains(Path.GetFileName(entry))||(attr&(FileAttributes.Directory|FileAttributes.ReparsePoint))!=0)
+    throw new InvalidOperationException("Pasta contem itens adicionais ou links. Atualizacao recusada para preservar seus arquivos.");
+  }
+ }
  static string Prepare(string browser,Action<int,string> progress){
+  if(!Browsers.Contains(browser))throw new InvalidOperationException("Navegador invalido.");
+  Directory.CreateDirectory(BaseDir);
+  if((File.GetAttributes(BaseDir)&FileAttributes.ReparsePoint)!=0)throw new InvalidOperationException("Pasta de instalacao redirecionada.");
+  string lockPath=Path.Combine(BaseDir,".install-"+Slug(browser)+".lock");
+  if(File.Exists(lockPath)&&(File.GetAttributes(lockPath)&FileAttributes.ReparsePoint)!=0)throw new InvalidOperationException("Arquivo de controle redirecionado.");
+  FileStream gate;
+  try{gate=new FileStream(lockPath,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);}
+  catch(IOException){throw new InvalidOperationException("Outra instalacao esta em andamento ou a pasta esta ocupada.");}
+  using(gate){return PrepareLocked(browser,progress);}
+ }
+ static string PrepareLocked(string browser,Action<int,string> progress){
   if(!Browsers.Contains(browser))throw new InvalidOperationException("Navegador invalido.");
   string dest=Destination(browser),parent=BaseDir,stage=Path.Combine(parent,".stage-"+Guid.NewGuid().ToString("N")),backup=Path.Combine(parent,".backup-"+Guid.NewGuid().ToString("N"));
   Directory.CreateDirectory(parent);
   bool update=Directory.Exists(dest);
   if(update&&!Owned(dest))throw new InvalidOperationException("Pasta existente nao pertence ao instalador. Nenhum arquivo foi alterado.");
+  if(update)VerifyOwnedEntries(dest);
   if(File.Exists(dest))throw new InvalidOperationException("Destino ocupado por arquivo.");
   Directory.CreateDirectory(stage);
   bool moved=false,committed=false;
@@ -96,8 +129,9 @@ internal static class Installer {
    else{background.Remove("scripts");m.Remove("browser_specific_settings");if(!background.ContainsKey("service_worker"))throw new InvalidDataException("Manifesto Chromium incompleto.");}
    File.WriteAllText(Path.Combine(stage,"manifest.json"),Json.Serialize(m),new UTF8Encoding(false));
    File.WriteAllText(Path.Combine(stage,Marker),"BAIXAR-VIDEOS-v1",new UTF8Encoding(false));
+   if(update&&SameFiles(dest,stage)){progress(100,"Versao atual ja instalada.");return "unchanged";}
    progress(65,update?"Atualizando pasta permanente...":"Preparando pasta permanente...");
-   if(update){Directory.Move(dest,backup);moved=true;}
+   if(update){Directory.Move(dest,backup);moved=true;progress(80,"Publicando nova versao...");}
    Directory.Move(stage,dest);committed=true;
    if(moved){try{Directory.Delete(backup,true);}catch{}}
    progress(100,"Arquivos prontos.");
@@ -131,12 +165,27 @@ internal static class Installer {
     m["version"]="0.0.1";File.WriteAllText(Path.Combine(dest,"manifest.json"),Json.Serialize(m));
     check(Prepare(browser,(p,s)=>{})=="updated");check(VersionOf(Manifest(dest))>new Version("0.0.1"));
     check(dest==Destination(browser));
+    check(Prepare(browser,(p,s)=>{})=="unchanged");
    }
    var v=Manifest(Destination("Chrome"));v["version"]="999.0.0";File.WriteAllText(Path.Combine(Destination("Chrome"),"manifest.json"),Json.Serialize(v));
    bool rejected=false;try{Prepare("Chrome",(p,s)=>{});}catch(InvalidOperationException){rejected=true;}check(rejected);check(VersionOf(Manifest(Destination("Chrome")))==new Version("999.0.0"));
    Directory.Delete(Destination("Edge"),true);Directory.CreateDirectory(Destination("Edge"));File.WriteAllText(Path.Combine(Destination("Edge"),"foreign.txt"),"preserve");
    rejected=false;try{Prepare("Edge",(p,s)=>{});}catch(InvalidOperationException){rejected=true;}check(rejected&&File.ReadAllText(Path.Combine(Destination("Edge"),"foreign.txt"))=="preserve");
-   check(!Directory.GetDirectories(BaseDir).Any(x=>Path.GetFileName(x).StartsWith(".stage-")));
+   string opera=Destination("Opera GX"),popup=Path.Combine(opera,"popup.js");
+   string original=File.ReadAllText(popup);File.WriteAllText(popup,"damaged");
+   check(Prepare("Opera GX",(p,s)=>{})=="updated");check(File.ReadAllText(popup)==original);
+   File.WriteAllText(popup,"previous-version");
+   bool failed=false;try{Prepare("Opera GX",(pct,msg)=>{if(pct==80)throw new IOException("injected failure");});}catch(IOException){failed=true;}
+   check(failed);check(File.ReadAllText(popup)=="previous-version");check(Owned(opera));
+   check(Prepare("Opera GX",(p,s)=>{})=="updated");
+   string extra=Path.Combine(opera,"user-notes.txt");File.WriteAllText(extra,"preserve");
+   rejected=false;try{Prepare("Opera GX",(p,s)=>{});}catch(InvalidOperationException){rejected=true;}
+   check(rejected&&File.ReadAllText(extra)=="preserve");File.Delete(extra);
+   using(var held=new FileStream(Path.Combine(BaseDir,".install-opera-gx.lock"),FileMode.Open,FileAccess.ReadWrite,FileShare.None)){
+    rejected=false;try{Prepare("Opera GX",(p,s)=>{});}catch(InvalidOperationException){rejected=true;}check(rejected);
+   }
+   check(Prepare("Opera GX",(p,s)=>{})=="unchanged");
+   check(!Directory.GetDirectories(BaseDir).Any(x=>Path.GetFileName(x).StartsWith(".stage-")||Path.GetFileName(x).StartsWith(".backup-")));
    File.WriteAllText(output,Json.Serialize(new{status="passed",assertions=n,browsers=Browsers.Length}),Encoding.UTF8);
   }finally{if(Directory.Exists(BaseDir))Directory.Delete(BaseDir,true);}
  }
@@ -185,7 +234,7 @@ internal static class Installer {
     string dest=Destination(n);bool updated=result=="updated";
     pathBox.Text=n=="Firefox"?Path.Combine(dest,"manifest.json"):dest;
     try{Clipboard.SetText(pathBox.Text);}catch{}
-    title.Text=updated?"Arquivos atualizados":"Arquivos instalados";
+    title.Text=result=="unchanged"?"Versao ja atualizada":updated?"Arquivos atualizados":"Arquivos instalados";
     status.Text=Instructions(n,updated)+"\r\nSe nao aparecer apos esses passos, avise. Caminho acima (copiado quando disponivel).";
     done=true;remaining=18;desc.Text="Arquivos prontos. Fechamento automatico em "+remaining+" s.";timer.Start();
    }catch(Exception ex){status.Text="Falha: "+ex.Message;bar.Value=0;box.Enabled=true;refresh.Enabled=true;}
