@@ -198,3 +198,6 @@ A área principal passa a ter uma única rolagem vertical, com rodapé separado.
 
 ### 0.4.18 — Auditoria de 50 mil casos
 Correções de classificação com contagens incompletas, indicação de mudança de resolução somente para um vídeo em cada amostra, prioridade da restrição sobre controles de download e layout estreito. Executados 50.000 casos com 30 critérios (1.500.000 verificações), sem falhas, em funções reais do core. Consulte AUDITORIA-PLAYER-0.4.18.md. Não comprova reprodução nem download em sites externos.
+
+## Instalador único Windows (novo)
+Use o artefato BAIXAR-VIDEOS-INSTALADOR-UNICO do workflow Single Windows installer. Um único EXE inclui a extensão, detecta navegadores instalados, mantém uma pasta permanente por navegador, atualiza arquivos e fecha automaticamente. Primeira ativação e eventual recarga seguem o gerenciador oficial do navegador; não modifica perfis. Veja [instruções](instalador-unico/README.md). Os pacotes antigos permanecem como fallback.

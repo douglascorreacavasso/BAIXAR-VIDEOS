@@ -1,0 +1,7 @@
+# Instalador único Windows
+
+A distribuição recomendada é um único INSTALAR_BAIXAR_VIDEOS.exe com a extensão embutida e ícone próprio. Não depende de BAT, VBS ou pasta extra. Detecta navegadores por processos, registro App Paths e diretórios conhecidos, incluindo Opera GX. Mostra somente os encontrados. Não abre nem fecha navegadores, não modifica perfis, políticas ou configurações de segurança. Não exige administrador.
+
+Arquivos ficam em %LOCALAPPDATA%/BAIXAR-VIDEOS/extensoes/permanente/<navegador>. Atualizações posteriores mantêm o mesmo caminho, verificam propriedade e versão, recusam downgrade, usam área de staging e backup para rollback. A primeira utilização da pasta permanente requer carregar a extensão no navegador; versões antigas carregadas de outras pastas precisam ser migradas manualmente uma vez. O estado "arquivos atualizados" confirma a cópia, não a ativação pelo navegador. Chrome/Opera/Edge e afins podem exigir recarregar a extensão; Firefox temporário exige novo carregamento após reiniciar. Não há publicação nas lojas nem assinatura do EXE.
+
+A tela apresenta caminho e instrução final e fecha em 18 segundos. Não pede comprovante. Os instaladores antigos e ZIPs continuam como fallback. O workflow Single Windows installer compila e executa testes de instalação/atualização para sete variantes em pasta temporária antes de publicar o EXE. Não equivale a teste visual nem instalação real dentro de todos os navegadores.

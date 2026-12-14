@@ -1,0 +1,23 @@
+name: Single Windows installer
+on:
+  push:
+    paths:
+      - 'extensao-navegadores/**'
+      - '.github/workflows/installer-unico.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build embedded installer and run real filesystem tests
+        shell: powershell
+        run: ./extensao-navegadores/instalador-unico/GERAR_INSTALADOR.ps1 -OutputDirectory ./instalador-distribuicao
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BAIXAR-VIDEOS-INSTALADOR-UNICO
+          path: instalador-distribuicao/INSTALAR_BAIXAR_VIDEOS.exe
+          if-no-files-found: error
