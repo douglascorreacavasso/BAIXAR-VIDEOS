@@ -155,3 +155,6 @@ Corrigida a precedência de diagnóstico quando não há mídia, restaurando o c
 
 ### 0.4.10 — Relatório de diagnóstico compartilhável
 O painel de player externo permite copiar um JSON de metadados numéricos, estados, dimensões, horário e versão. Não inclui endereços de páginas ou mídia, cookies, tokens, imagens ou bytes de vídeo. O relatório é invalidado junto com a marcação ou falha de leitura. Parar cancela também uma solicitação de diagnóstico ainda aguardando permissão. A validação de integração e distribuição depende do workflow e a leitura do player real depende do navegador.
+
+### 0.4.11 — Miniaturas diretas e relatório manual
+A lista de arquivos diretos invalida miniaturas e tentativas quando o vídeo sai da lista ou passa a ser restrito. Respostas tardias são descartadas quando mudam a página ou o documento e somente candidatos ainda admitidos podem receber JPEGs válidos e limitados. Se o navegador negar acesso à área de transferência, o relatório sanitizado aparece em um campo de texto selecionável para cópia manual. Não foi acrescentada captura de quadros de players externos. Validação em navegador real permanece necessária.

@@ -313,3 +313,18 @@ function frameDiagnosticReport(s,at,version){
  }
  return {version:typeof version==="string"&&/^\d+\.\d+\.\d+$/.test(version)?version:"unknown",timestamp:new Date(at).toISOString(),classification:frameDiagnosis(clean),preview:framePreviewStatus(clean),limited:s.limited===true,metadata:clean};
 }
+
+/* Bound thumbnail memory to currently admitted direct video candidates. */
+function pruneThumbnailState(items,cache,attempts){
+ const eligible=new Set((Array.isArray(items)?items:[]).filter(v=>v.kind==="video"&&!v.protected).map(v=>v.url));
+ for(const store of [cache,attempts])for(const key of store.keys())if(!eligible.has(key))store.delete(key);
+ return eligible;
+}
+function admitThumbnailResponses(response,requested,eligible){
+ const wanted=new Set(requested),out=new Map();
+ for(const x of (Array.isArray(response)?response:[])){
+  if(!x||!wanted.has(x.url)||!eligible.has(x.url)||typeof x.jpeg!=="string"||x.jpeg.length>65536||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.jpeg))continue;
+  out.set(x.url,x.jpeg);
+ }
+ return out;
+}
