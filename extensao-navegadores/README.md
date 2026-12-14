@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.3.5 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.3.6 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -110,3 +110,6 @@ Títulos associados ao elemento, legenda, artigo ou título da página para míd
 
 ## 0.3.5 — Controles de materiais e associação de títulos
 Reconhece botões e controles visíveis de materiais mesmo sem href, incluindo contexto semântico de seção. Exibe Localizar, que somente rola e focaliza o controle original; não clica nem deduz endpoints. Links e controles continuam fora do lote de arquivos. Título principal não é atribuído a vídeos menores quando o player dominante é restrito, nem a áudio ou elementos invisíveis. Contadores, busca e limpeza incluem os controles. Tempo limite do instalador não marca instalação como concluída. 4496 combinações sintéticas e 4656 assertivas executadas, sintaxe JS e IDs conferidos. Não testado no Opera/Windows real; players externos não são extraídos. Sem novas permissões. Desktop e conversor preservados.
+
+## 0.3.6 — DOM aberto, diagnóstico de rede opcional e lotes de aula
+Percorre Shadow DOM aberto com limites (96 raízes, 30 mil nós), além de documentos de mesma origem já acessíveis. Não força raízes fechadas nem lê frames externos. Ferramentas > Diagnóstico da busca permite conceder webRequest e acesso à origem atual; sessão volátil de até 10 minutos, apenas aba/origem/frame principal, sem cookies, chaves, corpo ou novos endereços coletados. Classifica respostas MIME e sinais de stream de forma agregada; enriquece tamanho apenas para arquivos já presentes na busca, respostas completas e sem codificação. Navegação/revogação/parada encerra a sessão; service worker suspenso pode perdê-la. Não extrai playlists, segmentos ou mídia protegida. Opções > Baixar documentos / Baixar arquivos da aula utiliza o lote existente, até três transferências simultâneas, sem incluir links de navegação ou imagens decorativas. 3168 cenários sintéticos e 4740 assertivas, sem testes reais de navegador. Permissão webRequest opcional, sem nova permissão obrigatória. Referências: https://developer.chrome.com/docs/extensions/reference/api/webRequest ; https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM .

@@ -45,3 +45,42 @@ api.tabs.onUpdated.addListener((id,change)=>{if(change.status==='loading'||chang
 // Local confirmation only; no extra permission or network request.
 api.runtime.onMessage.addListener((m,s,reply)=>{if(m?.type!=="bvHealth"||s.id!==api.runtime.id||s.url!==api.runtime.getURL("instalado.html"))return false;reply({ok:true,version:api.runtime.getManifest().version});return false;});
 api.runtime.onInstalled.addListener(details=>{if(details.reason==="install"||details.reason==="update")api.tabs.create({url:api.runtime.getURL("instalado.html")}).catch(()=>{});});
+
+// Optional, per-tab diagnostics. No request headers, body, cookies, keys or hidden URLs are stored.
+const networkSessions=new Map();const NET_TTL=10*60*1000;
+function networkSession(id){const s=networkSessions.get(id);if(s&&s.expires>Date.now())return s;if(s)networkSessions.delete(id);return null;}
+function networkObserve(d){
+ const s=networkSession(d.tabId);if(!s||d.frameId!==0||d.method!=="GET"||urlOf(d.url)?.origin!==s.origin||d.initiator!==s.origin)return;
+ const info=responseMediaInfo(d.responseHeaders,d.statusCode);if(!info)return;
+ s.counts[info.category]=Math.min(100000,s.counts[info.category]+1);
+ // Only enrich a file already admitted by the ordinary DOM scan. Never create a download candidate from network traffic.
+ if(info.bytes!==null&&s.known.has(d.url)&&info.category!=="stream")s.sizes.set(d.url,info.bytes);
+}
+function attachNetwork(){try{if(api.webRequest?.onHeadersReceived&&!api.webRequest.onHeadersReceived.hasListener(networkObserve))api.webRequest.onHeadersReceived.addListener(networkObserve,{urls:["http://*/*","https://*/*"]},["responseHeaders"]);}catch{}}
+attachNetwork();
+api.permissions.onAdded.addListener(attachNetwork);
+api.permissions.onRemoved.addListener(()=>networkSessions.clear());
+api.tabs.onRemoved.addListener(id=>networkSessions.delete(id));
+api.tabs.onUpdated.addListener((id,change)=>{if(change.url||change.status==="loading")networkSessions.delete(id);});
+api.runtime.onMessage.addListener((m,s,reply)=>{
+ if(!["bvNetStart","bvNetStatus","bvNetStop"].includes(m?.type))return false;
+ if(s.id!==api.runtime.id||s.url!==api.runtime.getURL("popup.html")||s.tab||!Number.isInteger(m.tabId))return false;
+ (async()=>{
+  if(m.type==="bvNetStop"){networkSessions.delete(m.tabId);return {active:false};}
+  const tab=await api.tabs.get(m.tabId),u=urlOf(tab.url);
+  if(tab.incognito||!u||tab.url!==m.page)return {active:false};
+  const pattern=u.protocol+"//"+u.hostname+"/*";
+  if(!await api.permissions.contains({permissions:["webRequest"],origins:[pattern]}))return {active:false};
+  let n=networkSession(m.tabId);
+  if(m.type==="bvNetStart"){
+   attachNetwork();if(!api.webRequest?.onHeadersReceived?.hasListener(networkObserve))return {active:false,error:"webRequest indisponível"};
+   n={origin:u.origin,page:tab.url,expires:Date.now()+NET_TTL,counts:{media:0,document:0,stream:0},known:new Set(),sizes:new Map()};networkSessions.set(m.tabId,n);
+  }
+  if(!n||n.page!==tab.url)return {active:false};
+  const scan=await api.tabs.sendMessage(m.tabId,{type:"scan"},{frameId:0});
+  if(!Array.isArray(scan?.items)||scan.documentToken!==m.documentToken||(await api.tabs.get(m.tabId)).url!==m.page){networkSessions.delete(m.tabId);return {active:false};}
+  n.known=new Set(scan.items.filter(v=>!v.protected&&urlOf(v.url)?.origin===n.origin).map(v=>v.url));
+  for(const u of n.sizes.keys())if(!n.known.has(u))n.sizes.delete(u);
+  return {active:true,counts:{...n.counts},sizes:[...n.sizes].map(([url,bytes])=>({url,bytes}))};
+ })().then(reply,e=>reply({active:false,error:String(e.message||e)}));return true;
+});

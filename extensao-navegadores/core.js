@@ -134,3 +134,30 @@ function dominantMediaIndex(items){
  return primaryIndex(weights);
 }
 function materialResults(items,q,hidden){q=String(q||"").trim().toLowerCase();return (items||[]).filter(v=>v&&typeof v.title==="string"&&!hidden.has(v.url||v.key)&&v.title.toLowerCase().includes(q));}
+
+/* Bounded traversal of open DOM trees, never closed roots or foreign documents. */
+function openRoots(documents,maxRoots=96,maxNodes=30000){
+ const roots=[...new Set(documents)].slice(0,maxRoots),seen=new Set(roots);let visited=0;
+ for(let i=0;i<roots.length&&roots.length<maxRoots&&visited<maxNodes;i++){
+  const root=roots[i];let walker;
+  try{walker=(root.ownerDocument||root).createTreeWalker(root,1);}catch{continue;}
+  for(let el;visited<maxNodes&&roots.length<maxRoots&&(el=walker.nextNode());){
+   visited++;const shadow=el.shadowRoot;if(shadow&&shadow.mode==="open"&&!seen.has(shadow)){seen.add(shadow);roots.push(shadow);}
+  }
+ }return roots;
+}
+function responseMediaInfo(headers,status){
+ const h=Object.create(null);
+ for(const row of Array.isArray(headers)?headers:[]){const key=String(row?.name||"").toLowerCase();if(["content-type","content-length","content-range","content-encoding"].includes(key)&&typeof row.value==="string")h[key]=row.value.trim();}
+ if(status!==200&&status!==206)return null;
+ const mime=String(h["content-type"]||"").split(";")[0].trim().toLowerCase();
+ const stream=["application/vnd.apple.mpegurl","application/x-mpegurl","audio/mpegurl","audio/x-mpegurl","application/dash+xml","video/mp2t","video/iso.segment","audio/iso.segment"].includes(mime);
+ if(stream)return {category:"stream",bytes:null};
+ const format=mediaFormat(mime);
+ const category=format?"media":/^(application\/pdf|application\/(?:msword|zip|vnd\.openxmlformats-officedocument\.[a-z.-]+|vnd\.ms-(?:excel|powerpoint)|vnd\.oasis\.opendocument\.[a-z.-]+))$/.test(mime)?"document":null;
+ if(!category)return null;
+ const raw=h["content-length"],n=/^\d+$/.test(raw||"")?Number(raw):null;
+ const bytes=status===200&&!h["content-range"]&&(!h["content-encoding"]||h["content-encoding"].toLowerCase()==="identity")&&Number.isSafeInteger(n)&&n>=0?n:null;
+ return {category,bytes};
+}
+function lessonFiles(items,mode,hidden){return items.filter(v=>v&&!v.protected&&!hidden.has(v.url)&&(mode==="docs"?v.kind==="file":["video","audio","file"].includes(v.kind)));}
