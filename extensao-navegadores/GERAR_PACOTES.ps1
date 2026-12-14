@@ -1,0 +1,33 @@
+param([string]$OutputDirectory = (Join-Path $PSScriptRoot 'pacotes'))
+$ErrorActionPreference='Stop'
+$root=$PSScriptRoot
+$manifest=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw | ConvertFrom-Json
+if($manifest.manifest_version -ne 3 -or $manifest.version -notmatch '^\d+\.\d+\.\d+$'){throw 'Manifesto invalido'}
+$names=@('manifest.json','popup.html','popup.css','popup.js','core.js','content.js','background.js','pending.js','history.html','history.css','history.js','verify.html','verify.js','icone.png','icone.ico','README.md','INSTALAR_NAVEGADOR.vbs','INSTALAR_NAVEGADOR.bat','instalar_navegador.ps1')
+foreach($name in $names){if(-not(Test-Path -LiteralPath (Join-Path $root $name) -PathType Leaf)){throw "Arquivo ausente: $name"}}
+[void](New-Item -ItemType Directory -Path $OutputDirectory -Force)
+$out=(Resolve-Path -LiteralPath $OutputDirectory).Path
+$staging=Join-Path ([IO.Path]::GetTempPath()) ('bv-package-'+[guid]::NewGuid().ToString('N'))
+[void](New-Item -ItemType Directory -Path $staging)
+try{
+ Add-Type -AssemblyName System.IO.Compression.FileSystem
+ foreach($browser in @('chrome','opera','firefox')){
+  $stage=Join-Path $staging $browser
+  [void](New-Item -ItemType Directory -Path $stage)
+  foreach($name in $names){Copy-Item -LiteralPath (Join-Path $root $name) -Destination (Join-Path $stage $name)}
+  $m=Get-Content -LiteralPath (Join-Path $stage 'manifest.json') -Raw|ConvertFrom-Json
+  if($browser -eq 'firefox'){$m.background.PSObject.Properties.Remove('service_worker')}
+  else{$m.background.PSObject.Properties.Remove('scripts');$m.PSObject.Properties.Remove('browser_specific_settings')}
+  $json=$m|ConvertTo-Json -Depth 20
+  [IO.File]::WriteAllText((Join-Path $stage 'manifest.json'),$json,(New-Object System.Text.UTF8Encoding($false)))
+  $zip=Join-Path $out ("BAIXAR-VIDEOS-"+$manifest.version+"-"+$browser+".zip")
+  $tempZip=Join-Path $staging ($browser+'.zip')
+  Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $tempZip
+  $archive=[IO.Compression.ZipFile]::OpenRead($tempZip)
+  try{foreach($name in $names){if(-not $archive.GetEntry($name)){throw "ZIP incompleto: $name"}}}finally{$archive.Dispose()}
+  Copy-Item -LiteralPath $tempZip -Destination $zip -Force
+  $hash=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+  [IO.File]::WriteAllText($zip+'.sha256',($hash+'  '+[IO.Path]::GetFileName($zip)+[Environment]::NewLine),[Text.Encoding]::ASCII)
+  Write-Host "$browser : $zip"
+ }
+}finally{Remove-Item -LiteralPath $staging -Recurse -Force}

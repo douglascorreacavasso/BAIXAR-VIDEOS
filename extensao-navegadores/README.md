@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.2.3 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.2.4 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -65,3 +65,8 @@ Abra INSTALAR_NAVEGADOR.vbs (interface grafica) dentro desta pasta. INSTALAR_NAV
 - Ordenação persistente por tipo (vídeos primeiro), nome, resolução ou ordem da página. Contagem por categoria e navegação no reprodutor seguindo a ordenação. Não modifica a ordem original dos dados.
 - Antes de iniciar lote ou gravar fila persistente, o worker pede nova leitura do frame principal, verifica a aba antes/depois, rejeita itens que sumiram, proteção conhecida, duplicatas no lote e caminhos inválidos. Falha de leitura impede admissão. Não detecta toda forma de proteção; não verifica novamente após persistência, e não representa autorização de cópia. Corrige duplicação do menu de contexto na atualização.
 - 200004 assertivas em 100000 iterações sintéticas e quatro verificações de ordenação no avaliador JS. Reprodução: node testes/admission.test.cjs. Node local e APIs reais não executados nesta rodada; sem homologação de instalação ou downloads. Instaladores, ícones e desktop preservados.
+
+## 0.2.4 — 2026-12-14
+- Identificador efêmero do documento evita reutilizar seleção e aceitar lotes após recarga da mesma URL, no ponto de validação. Frame principal explícito e prevenção de verificações automáticas sobrepostas. Não elimina toda corrida de navegação durante transferências nem detecta mudanças de rota sem recarregar. Após atualizar a extensão, recarregue as páginas abertas.
+- `GERAR_PACOTES.bat` / `GERAR_PACOTES.ps1`: gerador local Windows de três ZIPs em `pacotes/`, com manifesto específico por navegador, lista explícita de 19 arquivos, assistente incluso, verificação de entradas e SHA-256. Extrair o ZIP e executar o assistente. Não são CRX/XPI assinados, não substituem a confirmação do navegador. Nenhum ZIP gerado ou validado nesta rodada (PowerShell/Windows não executados). Referência: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background .
+- 1000 verificações assíncronas com APIs simuladas executadas no avaliador JS; teste reproduzível `node testes/document.test.cjs`. Sintaxe JS e referências de IDs conferidas. Instalação real, ZIPs, assinatura e downloads E2E não homologados. Desktop e instaladores existentes preservados.

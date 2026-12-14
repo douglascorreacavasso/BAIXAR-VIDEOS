@@ -16,18 +16,18 @@ menu.onClicked.addListener((info,tab)=>{if(info.menuItemId!=="bv-direct"||!tab?.
  })().catch(async()=>{try{await api.action.setBadgeText({tabId:tab.id,text:"!"});}catch{}});});
 
 async function freeSlots(){const active=await api.downloads.search({state:"in_progress"});return batchSlots(active.filter(d=>d.byExtensionId===api.runtime.id).length);}
-async function freshCandidates(tabId,page){
+async function freshCandidates(tabId,page,documentToken){
  const before=await api.tabs.get(tabId);
  if(before.url!==page)throw Error("Page changed");
  const result=await api.tabs.sendMessage(tabId,{type:"scan"},{frameId:0});
  const after=await api.tabs.get(tabId);
- if(after.url!==page||!Array.isArray(result?.items))throw Error("Page changed or scan unavailable");
+ if(after.url!==page||!Array.isArray(result?.items)||typeof documentToken!=="string"||result.documentToken!==documentToken)throw Error("Page changed or scan unavailable");
  return result.items;
 }
 async function processBatch(m,s){
  if(s.id!==api.runtime.id||s.url!==api.runtime.getURL("popup.html")||s.tab||!Array.isArray(m.items)||m.items.length>1000)return {error:"Invalid batch sender"};
  const live=await api.tabs.get(m.tabId);if(live.url!==m.page)return {error:"Page changed"};
- const plan=admitScanned(m.items,await freshCandidates(m.tabId,m.page));
+ const plan=admitScanned(m.items,await freshCandidates(m.tabId,m.page,m.documentToken));
  const started=[],failed=plan.rejected,deferred=[];let slots=await freeSlots();
  for(const v of plan.accepted){
   if((await api.tabs.get(m.tabId)).url!==m.page){failed.push(v.index);continue;}

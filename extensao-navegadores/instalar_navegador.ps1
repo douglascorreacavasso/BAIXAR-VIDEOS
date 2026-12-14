@@ -89,7 +89,10 @@ $go.Add_Click({
     $manifest=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw|ConvertFrom-Json
     foreach($f in @('manifest.json','popup.html','popup.css','popup.js','core.js','content.js','background.js','pending.js','history.html','history.css','history.js','verify.html','verify.js','icone.png')){if(-not(Test-Path -LiteralPath (Join-Path $root $f))){throw "Arquivo ausente: $f"}}
     Step 45 ('Pacote '+$manifest.version+' conferido')
-    $name=[string]$box.SelectedItem;$exe=FindBrowser $name
+    $name=[string]$box.SelectedItem
+    if($name -eq 'Firefox' -and -not $manifest.background.scripts){throw 'Este pacote foi preparado para Chrome/Opera. Use a pasta original ou o pacote Firefox.'}
+    if($name -ne 'Firefox' -and -not $manifest.background.service_worker){throw 'Este pacote foi preparado para Firefox. Use a pasta original ou o pacote Chrome/Opera.'}
+    $exe=FindBrowser $name
     $url=@{'Chrome'='chrome://extensions/';'Opera'='opera://extensions/';'Firefox'='about:debugging#/runtime/this-firefox'}[$name]
     $target=if($name -eq 'Firefox'){Join-Path $root 'manifest.json'}else{$root}
     [System.Windows.Forms.Clipboard]::SetText($target)
