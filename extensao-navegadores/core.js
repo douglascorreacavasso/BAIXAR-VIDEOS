@@ -11,7 +11,7 @@ function pathBasename(path){
 function basename(s){return pathBasename(urlOf(s)?.pathname||"");}
 function suffix(s){return (String(s||'').match(/\.([a-z0-9]{1,10})$/i)?.[1]||'').toLowerCase();}
 function ext(s){return suffix(basename(s));}
-function typeFor(e){if(/^(mp4|webm|ogv|mov|m4v|mkv)$/.test(e))return 'video';if(/^(mp3|wav|ogg|m4a|flac|aac)$/.test(e))return 'audio';if(/^(png|jpe?g|gif|webp|avif|svg|bmp|tiff?|ico|heic)$/.test(e))return 'image';if(/^(pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|csv|tsv|txt|epub|md|json|xml|zip|rar|7z|tar|gz|tex|ipynb|py|js|css|sql|html?|c|cpp|java|log)$/.test(e))return 'file';return null;}
+function typeFor(e){if(/^(mp4|webm|ogv|mov|m4v|mkv)$/.test(e))return 'video';if(/^(mp3|wav|ogg|m4a|flac|aac)$/.test(e))return 'audio';if(/^(png|jpe?g|gif|webp|avif|svg|bmp|tiff?|ico|heic)$/.test(e))return 'image';if(/^(pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|csv|tsv|txt|vtt|srt|epub|md|json|xml|zip|rar|7z|tar|gz|tex|ipynb|py|js|css|sql|html?|c|cpp|java|log)$/.test(e))return 'file';return null;}
 function kind(s,explicit=false,hint=''){if(!urlOf(s))return null;return typeFor(ext(s))||typeFor(suffix(hint))||(explicit?'file':null);}
 function byteLen(s){let n=0;for(const c of s){const p=c.codePointAt(0);n+=p<128?1:p<2048?2:p<65536?3:4;}return n;}
 function truncate(s,max){let n=0,out='';for(const c of s){const b=byteLen(c);if(n+b>max)break;out+=c;n+=b;}return out;}
@@ -161,3 +161,19 @@ function responseMediaInfo(headers,status){
  return {category,bytes};
 }
 function lessonFiles(items,mode,hidden){return items.filter(v=>v&&!v.protected&&!hidden.has(v.url)&&(mode==="docs"?v.kind==="file":["video","audio","file"].includes(v.kind)));}
+
+function visualEligible(width,height,visible){return visible===true&&Number.isFinite(width)&&Number.isFinite(height)&&width>=240&&height>=160;}
+function motionWindow(previous,now,changed){
+ if(!Number.isFinite(now))return [];
+ const a=(Array.isArray(previous)?previous:[]).filter(t=>Number.isFinite(t)&&t<=now&&now-t<=5000).slice(-15);
+ if(changed&&(!a.length||now-a[a.length-1]>=250))a.push(now);
+ return a.slice(-16);
+}
+function sustainedMotion(a){return a.length>=4&&a[a.length-1]-a[0]>=2250;}
+function framePlan(count,fps,totalBytes){
+ if(!Number.isSafeInteger(count)||count<2||count>120||!Number.isSafeInteger(fps)||fps<1||fps>12||!Number.isSafeInteger(totalBytes)||totalBytes<1||totalBytes>64*1048576)return null;
+ return {count,fps,ms:1000/fps,duration:count/fps};
+}
+function bufferDecision(current,incoming,limit=64*1048576){
+ return Number.isSafeInteger(current)&&current>=0&&Number.isSafeInteger(incoming)&&incoming>=0&&current<=limit&&incoming<=limit-current?current+incoming:null;
+}

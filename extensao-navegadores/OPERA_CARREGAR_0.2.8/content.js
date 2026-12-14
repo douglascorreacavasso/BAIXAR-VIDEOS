@@ -1,5 +1,5 @@
 (()=>{if(globalThis.__bvx)return;globalThis.__bvx=true;const api=globalThis.browser||globalThis.chrome,encrypted=new WeakSet(),sent=new WeakMap();
-const documentToken=crypto.randomUUID?.()||String(Date.now())+Math.random();const controlIds=new WeakMap();let nextControlId=0;let visibleControls=new Map();
+const documentToken=crypto.randomUUID?.()||String(Date.now())+Math.random();const controlIds=new WeakMap();let nextControlId=0;let visibleControls=new Map();let motionSamples=new WeakMap();
 const title=()=>document.querySelector('h1')?.innerText?.trim()||document.title||'Aula';
 function area(){const crumbs=[...document.querySelectorAll('.breadcrumb a,[aria-label="breadcrumb"] a,[aria-label="Breadcrumb"] a')].map(x=>x.innerText?.trim()).filter(x=>x&&!/^(home|início|inicio|dashboard)$/i.test(x)&&x!==title());return crumbs.length?[...new Set(crumbs)].slice(-5):[document.querySelector('h2')?.innerText?.trim()||location.hostname];}
 
@@ -17,6 +17,21 @@ function media(v,ctx){
  const format=directMediaFormat(url,tag,declared||evidence?.mime||"");if(!format)return null;
  const poster=tag==="video"?urlOf(v.poster):null;
  return {url,kind:tag,format,evidence:declared?"source":evidence?"timing":"extension",...mediaTitle(v,url,ctx),protected:false,poster:poster?.href||null,height:tag==="video"&&v.videoHeight>0?v.videoHeight:null,duration:Number.isFinite(v.duration)?v.duration:null};
+}
+function largeVisual(el){try{const r=el.getBoundingClientRect(),style=el.ownerDocument.defaultView.getComputedStyle(el);return visualEligible(r.width,r.height,!!el.getClientRects().length&&style.visibility==="visible"&&style.display!=="none"&&style.opacity!=="0"&&!el.closest('[hidden],[aria-hidden="true"]'));}catch{return false;}}
+function visualStats(roots){
+ const result={canvas:0,imageMotion:0,cssMotion:0,examined:0};if(document.visibilityState!=="visible")return result;
+ const now=performance.now(),animations=new Set();
+ for(const root of roots){
+  for(const el of root.querySelectorAll("canvas,img,svg")){if(result.examined>=200)break;result.examined++;if(!largeVisual(el))continue;
+   if(el.localName==="canvas")result.canvas++;
+   if(el.localName==="img"){const a=motionWindow(motionSamples.get(el),now,false);motionSamples.set(el,a);if(sustainedMotion(a))result.imageMotion++;}
+   try{if(el.getAnimations().some(a=>a.playState==="running"))animations.add(el);}catch{}
+  }
+  if(result.examined>=200)break;
+ }
+ for(const doc of roots.filter(r=>!r.host)){try{for(const a of doc.getAnimations().slice(0,100)){const el=a.effect?.target;if(el&&a.playState==="running"&&largeVisual(el))animations.add(el);if(animations.size>=100)break;}}catch{}if(animations.size>=100)break;}
+ result.cssMotion=animations.size;return result;
 }
 function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),blocked=new Set();pruneDocuments(roots);for(const doc of roots)for(const v of doc.querySelectorAll("video,audio"))if(restrictedMedia(v)){for(const u of [v.currentSrc,v.src,...[...v.querySelectorAll("source[src]")].map(s=>s.src)])if(urlOf(u))blocked.add(u);}const add=(url,k,t,hint="",meta={})=>{if(k&&urlOf(url)&&!blocked.has(url)&&map.size<1000&&!map.has(url))map.set(url,{url,kind:k,title:t||fileTitle(url,hint,""),hint,...meta});};let unsupported=0,embedded=0,encryptedCapable=0;const materials=new Map(),controls=new Map();visibleControls=new Map();
  for(const doc of roots){
@@ -59,7 +74,7 @@ function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),
   for(const e of doc.querySelectorAll("object[data],embed[src],iframe[src]")){const u=e.data||e.src;if(ext(u)==="pdf")add(u,"file",fileTitle(u,"",e.title));}
   for(const i of doc.querySelectorAll("img")){const u=i.currentSrc||i.src;const e=timingEvidence(owner,u,"image"),format=kind(u)==="image"?ext(u):e?.format;if(format)add(u,"image",i.alt?.trim()||fileTitle(u,"",""),"image."+format,{format,evidence:e?"timing":"extension",width:i.naturalWidth||null,height:i.naturalHeight||null});}
  }
- return {documentToken,items:[...map.values()],area:area(),title:title(),materials:[...materials.values()].filter(v=>!map.has(v.url)&&!blocked.has(v.url)),controls:[...controls.values()],unsupported,embedded,encryptedCapable,frames:documents.length,shadowRoots:roots.length-documents.length,selection:String(getSelection()||"").slice(0,100000)};
+ return {documentToken,items:[...map.values()],area:area(),title:title(),materials:[...materials.values()].filter(v=>!map.has(v.url)&&!blocked.has(v.url)),controls:[...controls.values()],unsupported,embedded,encryptedCapable,frames:documents.length,shadowRoots:roots.length-documents.length,visual:visualStats(roots),selection:String(getSelection()||"").slice(0,100000)};
 }
 const ports=new Set(),watched=new Map();let changeTimer=null;
 function notify(){if(!ports.size||changeTimer!==null)return;changeTimer=setTimeout(()=>{changeTimer=null;for(const p of ports){try{p.postMessage({type:"bvChanged"});}catch{ports.delete(p);}}},120);}
@@ -69,11 +84,11 @@ function watchDocument(doc){if(watched.has(doc))return;
  const events=["loadedmetadata","durationchange","load","emptied","resize"];
  const changed=e=>{if(["video","audio","source","img","iframe","frame"].includes(e.target?.localName))notify();};
  for(const event of events)doc.addEventListener(event,changed,true);
- const observer=new MutationObserver(notify);observer.observe(doc,{subtree:true,childList:true,attributes:true,characterData:true,attributeFilter:["src","srcset","poster","type","href","download","title","aria-label","content","controlslist","hidden","aria-hidden","aria-disabled","disabled"]});
+ const observer=new MutationObserver(records=>{if(ports.size&&document.visibilityState==='visible'){const now=performance.now();for(const r of records.slice(0,200)){if(r.type==='attributes'&&r.target.localName==='img'&&['src','srcset'].includes(r.attributeName))motionSamples.set(r.target,motionWindow(motionSamples.get(r.target),now,true));}}notify();});observer.observe(doc,{subtree:true,childList:true,attributes:true,characterData:true,attributeFilter:["src","srcset","poster","type","href","download","title","aria-label","content","controlslist","hidden","aria-hidden","aria-disabled","disabled"]});
  let performanceObserver=null;try{const P=(doc.ownerDocument||doc).defaultView.PerformanceObserver;if(P&&!doc.host){performanceObserver=new P(list=>{if(list.getEntries().some(e=>["video","audio","img"].includes(e.initiatorType)))notify();});performanceObserver.observe({type:"resource"});}}catch{performanceObserver=null;}watched.set(doc,{observer,performanceObserver,encrypt,changed,events});
 }
 function pruneDocuments(documents){const active=new Set(documents);for(const [doc,w] of watched){if(!active.has(doc)){w.observer.disconnect();w.performanceObserver?.disconnect();doc.removeEventListener("encrypted",w.encrypt,true);for(const event of w.events)doc.removeEventListener(event,w.changed,true);watched.delete(doc);}}}
-api.runtime.onConnect.addListener(port=>{if(port.name!=="bvLive"||port.sender?.id!==api.runtime.id)return;ports.add(port);port.onDisconnect.addListener(()=>ports.delete(port));notify();});
+api.runtime.onConnect.addListener(port=>{if(port.name!=="bvLive"||port.sender?.id!==api.runtime.id)return;ports.add(port);port.onDisconnect.addListener(()=>{ports.delete(port);if(!ports.size)motionSamples=new WeakMap();});notify();});
 watchDocument(document);
 let checking=false;async function check(){if(checking||document.visibilityState!=='visible')return;checking=true;try{for(const v of document.querySelectorAll('video')){if(v.paused||v.ended||v.readyState<2||v.currentTime<1)continue;const item=media(v);if(!item||item.kind!=='video')continue;const stamp=location.pathname+'\n'+title()+'\n'+item.url;if(sent.get(v)===stamp)continue;sent.set(v,stamp);try{const r=await api.runtime.sendMessage({type:'auto',item,area:area(),page:location.pathname+'|'+title()});if(r?.ignored||r?.error||r?.busy||!r)sent.delete(v);}catch{sent.delete(v);}}}finally{checking=false;}}
 function parseSize(status,encoding,range,length){if(status!==200||range||encoding&&encoding.toLowerCase()!=="identity"||typeof length!=="string"||!/^\d+$/.test(length))return null;const n=Number(length);return Number.isSafeInteger(n)&&n>=0?n:null;}
