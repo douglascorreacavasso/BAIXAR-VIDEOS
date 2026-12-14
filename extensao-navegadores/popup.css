@@ -47,3 +47,8 @@ main>*{flex-shrink:0;min-width:0}
 #categories button{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
 body.playing #playerObservation{display:none!important}
 body.playing #previewPanel{flex:0 0 auto;min-height:0;overflow:visible}
+
+/* Keep all commands reachable in a narrow/short browser viewport. */
+@media(max-width:509px){html,body{width:100%;min-width:0;max-width:100%}header,footer{flex-wrap:wrap}footer button{white-space:normal}#categories{flex-wrap:wrap}#categories button{flex:1 1 28%}.row{flex-wrap:wrap}#inspectionBar{flex-wrap:wrap}.brand strong{min-width:0;white-space:normal;font-size:16px}}
+@media(max-height:569px){body{height:100vh;min-height:0}}
+#playerObservationHint{display:block;line-height:1.4}

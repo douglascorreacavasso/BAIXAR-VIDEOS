@@ -348,7 +348,7 @@ function frameAccessSummary(s){
  return "direct-unconfirmed";
 }
 function frameResolutionChange(previous,current){
- if(!previous||!current||!current.documentId||previous.documentId!==current.documentId)return null;
+ if(!previous||!current||!current.documentId||previous.documentId!==current.documentId||previous.video!==1||current.video!==1)return null;
  if(![previous.width,previous.height,current.width,current.height].every(v=>Number.isSafeInteger(v)&&v>0))return null;
  if(previous.width===current.width&&previous.height===current.height)return null;
  return {from:[previous.width,previous.height],to:[current.width,current.height]};
@@ -361,7 +361,8 @@ function playerObservation(scan,report){
  const meta=marked?report?.metadata:null;
  const video=Number.isSafeInteger(meta?.video)&&meta.video>0?meta.video:0;
  const audio=Number.isSafeInteger(meta?.audio)&&meta.audio>0?meta.audio:0;
- const protocol=meta&&(video||audio)?frameDiagnosis(meta):null;
+ const count=k=>Number.isSafeInteger(meta?.[k])&&meta[k]>0?meta[k]:0;
+ const protocol=meta&&(video||audio)?frameDiagnosis({video,audio,hls:count("hls"),dash:count("dash"),blob:count("blob"),restricted:count("restricted")}):null;
  const resolution=video===1&&Number.isSafeInteger(meta.width)&&meta.width>0&&Number.isSafeInteger(meta.height)&&meta.height>0?[meta.width,meta.height]:null;
- return {external:Math.max(external,marked?1:0),marked,video,audio,protocol,resolution,downloadLinks:Number.isSafeInteger(meta?.downloadLinks)&&meta.downloadLinks>0?meta.downloadLinks:0,limited:report?.limited===true&&!!meta};
+ return {external:Math.max(external,marked?1:0),marked,video,audio,protocol,resolution,downloadLinks:protocol==="restricted"?0:count("downloadLinks"),limited:report?.limited===true&&!!meta};
 }

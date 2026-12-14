@@ -55,11 +55,11 @@ function updatePlayerObservation(){
  const show=s.external>0&&["all","video"].includes(category);
  notice.hidden=true;card.hidden=!show;
  notice.textContent=show?tr("Arquivos diretos e reprodutores são contados separadamente.","Direct files and players are counted separately."):"";
- if(!show){label.textContent="";return;}
+ if(!show){label.textContent="";$("playerObservationHint").textContent="";action.hidden=true;return;}
  const protocols={hls:"HLS / M3U8",dash:"DASH / MPD",mixed:"HLS / DASH",blob:"Blob",restricted:tr("Restrição observada","Restriction observed"),media:tr("Mídia identificada","Media detected"),"no-media":tr("Sem mídia confirmada","No confirmed media")};
  label.textContent=s.video||s.audio?tr("Mídia identificada no player marcado: ","Media detected in selected player: ")+s.video+tr(" vídeo(s), "," video(s), ")+s.audio+tr(" áudio(s)"," audio(s)")+" · "+(protocols[s.protocol]||"")+(s.resolution?" · "+s.resolution.join(" × ")+" px "+tr("(resolução observada)","(observed resolution)"):"")+tr(" · qualidades disponíveis não verificadas."," · available qualities unverified."):(s.external+tr(" player(s) externo(s) identificado(s); mídia ainda não verificada."," external player(s) identified; media not yet verified."));
  action.hidden=!s.marked;action.textContent=tr("Verificar player marcado","Inspect selected player");
- $("playerObservationHint").textContent=s.downloadLinks?tr("Há controle de download declarado. Use a opção original do site.","A declared download control exists. Use the site’s original option."):tr("Transmissão detectada; download não disponível nesta extensão. Use a opção autorizada do site, se houver.","Stream detected; download unavailable in this extension. Use the site’s authorized option, if available.");
+ $("playerObservationHint").textContent=s.protocol==="restricted"?tr("Restrição observada. Use os recursos oficiais do site.","Restriction observed. Use the official site features."):s.downloadLinks?tr("Há controle de download declarado. Use a opção original do site.","A declared download control exists. Use the site’s original option."):tr("Transmissão detectada; download não disponível nesta extensão. Use a opção autorizada do site, se houver.","Stream detected; download unavailable in this extension. Use the site’s authorized option, if available.");
 }
 async function autoInspectMarked(){
  if(frameSession||autoFrameBusy||!api.permissions?.contains||tab?.incognito||!["all","video"].includes($("filter").value))return;
@@ -146,7 +146,7 @@ async function inspectFrame(start=false,alreadyGranted=false){
   ].filter(([n])=>n>0).map(([n,label])=>n+" "+label);
   $("frameErrorDetails").textContent=(errorParts.length?tr("Erros de mídia: ","Media errors: ")+errorParts.join(" · ")+". ":"")+(s.networkNoSource>0?tr("Elementos sem fonte utilizável: ","Elements without usable source: ")+s.networkNoSource+". ":"")+(s.networkLoading>0?tr("Elementos carregando: ","Loading elements: ")+s.networkLoading+".":"");
   const labels={hls:"Sinais HLS observados",dash:"Sinais DASH observados",mixed:"Sinais HLS e DASH observados",blob:"Fonte blob; transmissão não confirmada",restricted:"Restrição declarada ou conhecida",media:"Elemento multimídia identificado","no-media":"Nenhum elemento multimídia"};
-  const sample={documentId:frame.documentId||null,position:s.position,playing:s.playing,width:s.width,height:s.height,at:Date.now()};
+  const sample={documentId:frame.documentId||null,video:s.video,position:s.position,playing:s.playing,width:s.width,height:s.height,at:Date.now()};
   const change=framePlaybackChange(frameSample,sample);const resolutionChange=frameResolutionChange(frameSample,sample);frameSample=sample;
   frameReport=frameDiagnosticReport(s,sample.at,api.runtime.getManifest().version);$("copyFrameReport").disabled=!frameReport;updatePlayerObservation();
   const progress={first:tr("Primeira leitura do player.","First player sample."),unknown:tr("Posição de reprodução indisponível.","Playback position unavailable."),rewind:tr("Posição retrocedeu ou reiniciou.","Position moved backward or restarted."),advanced:tr("Avanço de reprodução observado.","Playback progress observed."),stationary:tr("Posição não avançou entre leituras; pode estar travada.","Position did not advance between samples; may be stalled."),unchanged:tr("Posição sem alteração.","Position unchanged.")};

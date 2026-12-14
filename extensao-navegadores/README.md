@@ -195,3 +195,6 @@ O inicializador local HLS oferece MP4 por padrão, com remultiplexação automá
 
 ### 0.4.17 — Correção de corte de conteúdo e regressão do inicializador MP4
 A área principal passa a ter uma única rolagem vertical, com rodapé separado. O cartão de player vem antes dos detalhes recolhíveis de diagnóstico. A lista não é reduzida a altura zero por painéis simultâneos. O relatório real 0.4.16 observou um vídeo HLS em 1920×1080, 615 s, 4 sinais HLS, 32 segmentos e nenhum link explícito. A observação não confirma uma fonte de download ou catálogo de variantes. A extensão não oferece captura dessa transmissão externa. Corrigida também a corrupção de sintaxe no inicializador PowerShell da saída MP4 padrão. O motor continua separado.
+
+### 0.4.18 — Auditoria de 50 mil casos
+Correções de classificação com contagens incompletas, indicação de mudança de resolução somente para um vídeo em cada amostra, prioridade da restrição sobre controles de download e layout estreito. Executados 50.000 casos com 30 critérios (1.500.000 verificações), sem falhas, em funções reais do core. Consulte AUDITORIA-PLAYER-0.4.18.md. Não comprova reprodução nem download em sites externos.
