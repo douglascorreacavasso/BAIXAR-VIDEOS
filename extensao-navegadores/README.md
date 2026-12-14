@@ -140,3 +140,6 @@ Após marcar iframe externo, na aba Vídeos, Diagnosticar player externo solicit
 
 ### 0.4.5 — Associação da marcação ao iframe
 O diagnóstico opcional procura apenas frames filhos diretos cujo caminho declarado e origem coincidam com o elemento marcado. Frames duplicados, redirecionados, em cache ou com caminho diferente não são escolhidos por aproximação. A sessão é invalidada quando a seleção muda, mesmo na mesma origem. A leitura exibe dimensões intrínsecas e posição/duração de um único vídeo, quando disponíveis, para distinguir reprodução real de um elemento vazio. A atualização automática existente continua enquanto o painel está aberto. Não captura pixels, URLs ocultas ou segmentos, nem altera a admissão de downloads. Teste real em navegador e geração dos pacotes ainda necessários.
+
+### 0.4.6 — Estado real do player externo
+O painel de diagnóstico também fica acessível em Todos. O diagnóstico distingue reprodução, pausa, carregamento/busca, ausência de metadados, fim e erro, e examina Shadow DOM aberto com limites explícitos. A identificação não concede acesso a arquivos restritos e não captura pixels. O rodapé agora coincide com o manifesto. Os testes sintéticos não substituem validação em Opera/Chrome/Firefox.
