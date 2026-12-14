@@ -1,0 +1,13 @@
+const fs=require("node:fs"),assert=require("node:assert/strict");const src=fs.readFileSync(__dirname+"/../core.js","utf8");const {playerObservation}=new Function(src+"\nreturn {playerObservation};")();
+const scan={embedded:1,inspection:{type:"external"}};
+const report={metadata:{video:1,audio:0,hls:7,dash:0,segments:37,width:1280,height:720,restricted:0,downloadLinks:0}};
+assert.equal(playerObservation(scan,null).external,1);
+assert.equal(playerObservation(scan,null).video,0);
+assert.equal(playerObservation(scan,report).video,1);
+assert.equal(playerObservation(scan,report).protocol,"hls");
+assert.deepEqual(playerObservation(scan,report).resolution,[1280,720]);
+assert.equal(playerObservation(scan,{metadata:{...report.metadata,video:2}}).resolution,null);
+assert.equal(playerObservation({embedded:1},report).video,0);
+assert.equal(playerObservation({inspection:{type:"external"}},null).external,1);
+assert.equal(playerObservation(scan,{metadata:{...report.metadata,restricted:1}}).protocol,"restricted");
+console.log("9 player observation assertions passed");

@@ -187,3 +187,6 @@ A central Windows CENTRAL_HLS.bat reúne as três ferramentas locais e um diagn�
 A central agora inclui uma fila sequencial de verificação e conversão de arquivos TS locais, com relatório e tratamento de falhas por trabalho.
 
 Nova central visual Windows: CENTRAL_VISUAL.bat, com fila local, seleção de pasta, progresso, cancelamento e relatórios. A central de terminal permanece disponível.
+
+### 0.4.16 — Arquivos diretos e streaming separados na extensão
+A aba Vídeos diretos contabiliza somente arquivos admitidos; um cartão separado mostra a existência de player externo e, após diagnóstico, número de elementos de mídia, protocolo observado e resolução atual (não é catálogo de qualidades). Uma marcação pode ser diagnosticada automaticamente se a permissão opcional já estiver concedida, sem solicitar permissão fora de gesto do usuário. O botão Parar impede nova inspeção automática da mesma marcação na sessão. Não extrai playlists ocultas, conteúdo, credenciais ou miniaturas externas. O motor local continua separado e requer playlists explicitamente disponibilizadas para download autorizado.

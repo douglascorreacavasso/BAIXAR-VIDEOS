@@ -353,3 +353,15 @@ function frameResolutionChange(previous,current){
  if(previous.width===current.width&&previous.height===current.height)return null;
  return {from:[previous.width,previous.height],to:[current.width,current.height]};
 }
+
+/* A confirmed playback observation is not a downloadable item. Never infer a variant list from resource counts. */
+function playerObservation(scan,report){
+ const external=Number.isSafeInteger(scan?.embedded)&&scan.embedded>0?scan.embedded:0;
+ const marked=scan?.inspection?.type==="external";
+ const meta=marked?report?.metadata:null;
+ const video=Number.isSafeInteger(meta?.video)&&meta.video>0?meta.video:0;
+ const audio=Number.isSafeInteger(meta?.audio)&&meta.audio>0?meta.audio:0;
+ const protocol=meta&&(video||audio)?frameDiagnosis(meta):null;
+ const resolution=video===1&&Number.isSafeInteger(meta.width)&&meta.width>0&&Number.isSafeInteger(meta.height)&&meta.height>0?[meta.width,meta.height]:null;
+ return {external:Math.max(external,marked?1:0),marked,video,audio,protocol,resolution,downloadLinks:Number.isSafeInteger(meta?.downloadLinks)&&meta.downloadLinks>0?meta.downloadLinks:0,limited:report?.limited===true&&!!meta};
+}
