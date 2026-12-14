@@ -119,3 +119,6 @@ Diagnóstico agregado de canvas relevantes (não confirma movimento), alteraçõ
 
 ## 0.3.8 — Encerramento do assistente
 Recarregar uma extensão em outro diretório não produz o comprovante da pasta recém-preparada. Agora o assistente fecha automaticamente ao receber comprovante válido ou após 60 segundos (neste último caso registra instalação não confirmada no log). Botão Já apareceu na lista - fechar permite confirmação visual explícita, sem confundir com saúde verificada pelo instalador. A página de saúde explica a ausência de comprovante. Não há alteração em políticas do navegador. Sete verificações estáticas e sintaxe JS; sem execução PowerShell/Opera real.
+
+## 0.3.9 — Página para Word
+Ferramentas > Página inteira → Word (.docx). Pacote OOXML local, editável, com texto, títulos, fontes, tamanhos, negrito, itálico, código e imagens carregadas que o navegador permite ler. Tabelas linearizadas; não replica exatamente CSS, não expande conteúdo fechado, não percorre links ou iframes. Sem fetch adicional, macros ou relações externas. Imagens inacessíveis são sinalizadas. Limites: 30 mil nós, 750 mil caracteres, 80 imagens, 4 MiB de base64 de imagens, 24 MiB ZIP. Salva no caminho de documentos existente com título da página. 4001 verificações sintéticas, sem validação Word/Opera real. Sem novas permissões.
