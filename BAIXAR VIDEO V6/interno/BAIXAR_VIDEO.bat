@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 title Baixador de Video V6
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 rem ---- 1) ambiente Python proprio (.venv) - so na primeira vez
 if not exist ".venv\Scripts\python.exe" (
@@ -42,4 +42,4 @@ if errorlevel 1 (
 )
 
 rem ---- 4) abre a janela (sem console)
-start "" ".venv\Scripts\pythonw.exe" "%~dp0baixar.py"
+start "" ".venv\Scripts\pythonw.exe" "%~dp0..\baixar.py"

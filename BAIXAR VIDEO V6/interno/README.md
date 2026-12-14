@@ -1,0 +1,1 @@
+Auxiliares internos e código do iniciador. Entrada normal: BAIXAR_VIDEOS.exe na pasta superior. Preservados scripts antigos para manutenção.

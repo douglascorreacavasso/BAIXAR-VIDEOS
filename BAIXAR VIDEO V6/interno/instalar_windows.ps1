@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
-$root = $PSScriptRoot
+$root = Split-Path -Parent $PSScriptRoot
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'BAIXAR VIDEOS | Instalador'
 $form.Size = New-Object System.Drawing.Size(620,480)
@@ -92,12 +92,19 @@ $go.Add_Click({
   $script:busy=$true;$script:result=0;$go.Enabled=$false;$quit.Enabled=$false
   try {
     Step 5 'Verificando os arquivos locais'
-    foreach($f in @('baixar.py','requirements.txt','baixador\app.py','ABRIR_BAIXAR_VIDEOS.vbs')){if(-not(Test-Path -LiteralPath (Join-Path $root $f))){throw "Arquivo ausente: $f"}}
+    foreach($f in @('baixar.py','requirements.txt','baixador\app.py','interno\ABRIR_BAIXAR_VIDEOS.vbs')){if(-not(Test-Path -LiteralPath (Join-Path $root $f))){throw "Arquivo ausente: $f"}}
     [void](New-Item -ItemType Directory -Force -Path (Join-Path $root 'dados'))
     Add-Content -LiteralPath $log -Value ("=== "+(Get-Date -Format o)+" ===")
     RefreshPath
     $venv=Join-Path $root '.venv\Scripts\python.exe'
-    if(-not(Test-Path -LiteralPath $venv)){
+    $venvOk=$false
+    if(Test-Path -LiteralPath $venv){try{& $venv -c 'import sys; print(sys.version)' 2>$null | Out-Null;$venvOk=($LASTEXITCODE -eq 0)}catch{}}
+    if(-not $venvOk){
+      $old=Join-Path $root '.venv'
+      if(Test-Path -LiteralPath $old){
+        $backup=Join-Path $root ('.venv-invalida-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+        Move-Item -LiteralPath $old -Destination $backup
+      }
       Step 15 'Verificando Python 3.12'
       $py=FindPython
       if(-not $py){
@@ -130,10 +137,10 @@ $go.Add_Click({
     Step 94 'Criando atalho no Menu Iniciar e na Area de Trabalho'
     $wsh=New-Object -ComObject WScript.Shell
     foreach($dest in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){
-      if($dest){$lnk=$wsh.CreateShortcut((Join-Path $dest 'BAIXAR VIDEOS V6.lnk'));$lnk.TargetPath=(Join-Path $env:WINDIR 'System32\wscript.exe');$lnk.Arguments='"'+(Join-Path $root 'ABRIR_BAIXAR_VIDEOS.vbs')+'"';$lnk.WorkingDirectory=$root;$lnk.IconLocation=$icon+',0';$lnk.Save()}
+      if($dest){$lnk=$wsh.CreateShortcut((Join-Path $dest 'BAIXAR VIDEOS V6.lnk'));$lnk.TargetPath=(Join-Path $root 'BAIXAR_VIDEOS.exe');$lnk.Arguments='';$lnk.WorkingDirectory=$root;$lnk.IconLocation=$icon+',0';$lnk.Save()}
     }
     Step 100 'Preparacao concluida. A abertura real precisa ser conferida.'
-    if([System.Windows.Forms.MessageBox]::Show($form,'Abrir o BAIXAR VIDEOS agora?','Instalacao','YesNo','Question') -eq 'Yes'){Start-Process wscript.exe -ArgumentList ('"'+(Join-Path $root 'ABRIR_BAIXAR_VIDEOS.vbs')+'"')}
+    Start-Process -FilePath (Join-Path $root 'BAIXAR_VIDEOS.exe');$script:busy=$false;$form.Close()
   } catch {try{Add-Content -LiteralPath $log -Value ("ERROR "+$_.Exception.Message)}catch{};Fail $_.Exception.Message}
   finally {$script:busy=$false;$go.Enabled=$true;$quit.Enabled=$true}
 })

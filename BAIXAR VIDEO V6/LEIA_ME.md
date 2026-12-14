@@ -1,6 +1,10 @@
+# Baixador de Vídeo V6 — entrada única
+
+Abra **BAIXAR_VIDEOS.exe** na pasta completa do Desktop. O iniciador usa o ambiente existente se estiver válido; caso contrário abre o instalador gráfico interno. A instalação pode precisar de internet, Python e FFmpeg. Os atalhos são recriados para o EXE durante a instalação; se um atalho antigo não funcionar, abra o EXE da pasta. Scripts antigos ficam em `interno/`. Nenhum vídeo ou dado foi movido.
+
 # Baixador de Vídeo V6
 
-Abra com **BAIXAR_VIDEO.bat** (na 1ª vez ele prepara tudo sozinho; depois atualiza o yt-dlp uma vez por dia).
+Histórico: o BAT antigo está em `interno/BAIXAR_VIDEO.bat`; use o EXE para a operação normal.
 
 ## Como usar
 1. Cole um ou vários links na caixa (pode colar a conversa inteira do WhatsApp: ele acha os links).
@@ -30,4 +34,4 @@ Backup das versões antigas: `E:\BACKUPS_CLAUDE\BAIXAR_VIDEOS_V1_a_V5_2026-11-15
 Testes: `testes\` (gerador de páginas, servidor local de sites falsos, baterias).
 
 ## Instalacao grafica local (Windows) — experimental
-Execute `INSTALAR_WINDOWS.vbs` na pasta V6. `INSTALAR_WINDOWS.bat` e um iniciador alternativo. O assistente usa os arquivos locais, verifica Python 3.12/winget, cria ou reaproveita .venv, instala bibliotecas e FFmpeg, testa importacoes, gera atalhos com icone original e oferece abrir a janela. Requer internet para dependencias ausentes; nao e um pacote offline. As porcentagens indicam etapas concluidas, nao bytes; a barra fica indeterminada durante comandos. Log: `dados/instalacao.log`. `ABRIR_BAIXAR_VIDEOS.vbs` abre a janela local, `DESINSTALAR_ATALHOS.vbs` remove somente atalhos. O BAT original permanece disponivel e continua com seu fluxo anterior. Scripts nao homologados em Windows; sem EXE compilado ou desinstalacao integral. Nenhum dado existente e removido pelo instalador.
+Histórico: `interno/INSTALAR_WINDOWS.vbs` e `interno/INSTALAR_WINDOWS.bat` são auxiliares internos. O assistente usa os arquivos locais, verifica Python 3.12/winget, cria ou reaproveita .venv, instala bibliotecas e FFmpeg, testa importacoes, gera atalhos com icone original e oferece abrir a janela. Requer internet para dependencias ausentes; nao e um pacote offline. As porcentagens indicam etapas concluidas, nao bytes; a barra fica indeterminada durante comandos. Log: `dados/instalacao.log`. `ABRIR_BAIXAR_VIDEOS.vbs` abre a janela local, `DESINSTALAR_ATALHOS.vbs` remove somente atalhos. O BAT original permanece disponivel e continua com seu fluxo anterior. Scripts nao homologados em Windows; sem EXE compilado ou desinstalacao integral. Nenhum dado existente e removido pelo instalador.

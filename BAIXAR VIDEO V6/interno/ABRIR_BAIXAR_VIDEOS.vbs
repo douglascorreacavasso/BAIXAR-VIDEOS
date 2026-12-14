@@ -2,11 +2,11 @@ Option Explicit
 Dim sh, fs, folder, exe, app, env, userPath, systemPath
 Set sh = CreateObject("WScript.Shell")
 Set fs = CreateObject("Scripting.FileSystemObject")
-folder = fs.GetParentFolderName(WScript.ScriptFullName)
+folder = fs.GetParentFolderName(fs.GetParentFolderName(WScript.ScriptFullName))
 exe = fs.BuildPath(folder, ".venv\Scripts\pythonw.exe")
 app = fs.BuildPath(folder, "baixar.py")
 If Not fs.FileExists(exe) Or Not fs.FileExists(app) Then
-  sh.Run "wscript.exe " & Chr(34) & fs.BuildPath(folder, "INSTALAR_WINDOWS.vbs") & Chr(34), 0, False
+  sh.Run "wscript.exe " & Chr(34) & fs.BuildPath(folder, "interno\INSTALAR_WINDOWS.vbs") & Chr(34), 0, False
   WScript.Quit
 End If
 On Error Resume Next

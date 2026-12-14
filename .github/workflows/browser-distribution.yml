@@ -3,7 +3,7 @@ on:
   push:
     paths:
       - 'extensao-navegadores/**'
-      - 'BAIXAR VIDEO V6/instalar_windows.ps1'
+      - 'BAIXAR VIDEO V6/interno/**'
       - '.github/workflows/browser-distribution.yml'
   workflow_dispatch:
 permissions:

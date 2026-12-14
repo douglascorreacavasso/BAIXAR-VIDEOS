@@ -2,7 +2,7 @@ param([string]$PackageDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $repo=Split-Path -Parent $root
-$files=@((Join-Path $root 'interno\legado\instalar_navegador.ps1'),(Join-Path $root 'interno\GERAR_PACOTES.ps1'),(Join-Path $repo 'BAIXAR VIDEO V6\instalar_windows.ps1'))
+$files=@((Join-Path $root 'interno\legado\instalar_navegador.ps1'),(Join-Path $root 'interno\GERAR_PACOTES.ps1'),(Join-Path $repo 'BAIXAR VIDEO V6\interno\instalar_windows.ps1'))
 foreach($file in $files){
  $tokens=$null;$errors=$null
  [void][System.Management.Automation.Language.Parser]::ParseFile($file,[ref]$tokens,[ref]$errors)
@@ -10,6 +10,7 @@ foreach($file in $files){
  Write-Host "Sintaxe PowerShell OK: $file"
 }
 if(@(Get-ChildItem -LiteralPath $root -File | Where-Object {$_.Extension -in @('.bat','.vbs','.ps1')}).Count){throw 'Script solto na raiz da extensao'}
+if(@(Get-ChildItem -LiteralPath (Join-Path $repo 'BAIXAR VIDEO V6') -File | Where-Object {$_.Extension -in @('.bat','.vbs','.ps1')}).Count){throw 'Script solto na raiz Desktop'}
 if(-not $PackageDirectory){exit 0}
 $manifest=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw|ConvertFrom-Json
 Add-Type -AssemblyName System.IO.Compression.FileSystem
