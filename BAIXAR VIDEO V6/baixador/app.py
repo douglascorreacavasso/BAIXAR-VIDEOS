@@ -232,10 +232,6 @@ class App:
         raiz.after(120, self._ciclo)
         raiz.protocol("WM_DELETE_WINDOW", self.fechar)
 
-    def abrir_laboratorio(self):
-        from .laboratorio_ui import abrir_laboratorio
-        abrir_laboratorio(self.raiz)
-
     # ---------------------------------------------------------------- montagem (refeita ao trocar o tema)
     def montar(self):
         r = self.raiz
@@ -269,7 +265,6 @@ class App:
         Botao(dir_, "", I["config"], self.abrir_config, "fantasma", tamanho=12, dica="Configurações").pack(side="right", padx=2)
         Botao(dir_, "", I["sol"] if tema.escuro() else I["lua"], self.trocar_tema, "fantasma", tamanho=12,
               dica="Tema claro / escuro").pack(side="right", padx=2)
-        Botao(dir_, "Laboratório", I["lista"], self.abrir_laboratorio, "secundario", tamanho=9).pack(side="right", padx=4)
         self.status_amb = tk.Frame(dir_, bg=C["painel"])
         self.status_amb.pack(side="right", padx=10)
         self._pintar_ambiente(getattr(self, "_amb", None))

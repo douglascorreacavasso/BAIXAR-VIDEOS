@@ -88,6 +88,12 @@ def extensao(url: str) -> str:
     except Exception:
         return ""
     caminho = unquote(p.path or "").lower()
+    # Reconhecer a barra final somente para extensões de mídia já suportadas.
+    # O endereço original não é modificado.
+    if caminho.endswith("/"):
+        final = re.search(r"\.([a-z0-9]{2,5})$", caminho.rstrip("/"))
+        if final and final.group(1) in EXT_PROGRESSIVO | EXT_AUDIO:
+            return final.group(1)
     m = re.search(r"\.([a-z0-9]{2,5})$", caminho)
     if m:
         return m.group(1)

@@ -33,7 +33,7 @@ function visualStats(roots){
  for(const doc of roots.filter(r=>!r.host)){try{for(const a of doc.getAnimations().slice(0,100)){const el=a.effect?.target;if(el&&a.playState==="running"&&largeVisual(el))animations.add(el);if(animations.size>=100)break;}}catch{}if(animations.size>=100)break;}
  result.cssMotion=animations.size;return result;
 }
-let picked=null,pickerStop=null;
+let picked=null,pickedPage="",pickerStop=null;
 function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),blocked=new Set();pruneDocuments(roots);for(const doc of roots)for(const v of doc.querySelectorAll("video,audio"))if(restrictedMedia(v)){for(const u of [v.currentSrc,v.src,...[...v.querySelectorAll("source[src]")].map(s=>s.src)])if(urlOf(u))blocked.add(u);}const add=(url,k,t,hint="",meta={})=>{if(k&&urlOf(url)&&!blocked.has(url)&&map.size<1000&&!map.has(url))map.set(url,{url,kind:k,title:t||fileTitle(url,hint,""),hint,...meta});};let unsupported=0,embedded=0,encryptedCapable=0;const materials=new Map(),controls=new Map();visibleControls=new Map();
  for(const doc of roots){
   watchDocument(doc);const owner=doc.ownerDocument||doc;const ctx=mediaContext(owner);if(doc!==owner)ctx.primary=null;
@@ -128,7 +128,7 @@ function pageWord(){
 /* User-driven DOM inspector. Restricts the ordinary scan; never extracts hidden stream URLs. */
 function inspection(items){
  if(!picked)return null;
- if(!picked.isConnected){picked=null;return null;}
+ if(!picked.isConnected||pickedPage!==location.href){picked=null;return null;}
  const el=picked,tag=el.localName,urls=new Set(),mediaEls=[];
  const addNode=n=>{
   if(["video","audio"].includes(n.localName)){mediaEls.push(n);if(restrictedMedia(n))return;const m=media(n);if(m)urls.add(m.url);else if(!n.src&&!n.currentSrc)for(const s of n.querySelectorAll("source[src]")){if(directMediaFormat(s.src,n.localName,s.type))urls.add(s.src);}}
@@ -137,7 +137,7 @@ function inspection(items){
   else if(["object","embed","iframe","frame"].includes(n.localName))urls.add(n.data||n.src);
  };
  addNode(el);
- const roots=openRoots([el],32,8000);
+ const roots=openRoots(el.shadowRoot?[el,el.shadowRoot]:[el],32,8000);
  let seen=0;for(const root of roots){for(const n of root.querySelectorAll("video,audio,img,a[href],object,embed,iframe,frame")){if(++seen>300)break;addNode(n);}if(seen>300)break;}
  let accessible=false;if(["iframe","frame"].includes(tag)){try{const doc=el.contentDocument;if(doc&&doc.location.origin===location.origin){accessible=true;for(const n of doc.querySelectorAll("video,audio,img,a[href],object,embed")){if(++seen>300)break;addNode(n);}}}catch{}}
  const admitted=scopedItems(items,[...urls]);
@@ -168,7 +168,7 @@ function startPicker(){
  function paint(e){last={x:e.clientX,y:e.clientY};if(frame)return;frame=requestAnimationFrame(()=>{frame=0;target=hit(last.x,last.y);if(!target){box.style.display="none";return;}const r=target.getBoundingClientRect();Object.assign(box.style,{display:"block",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});tip.textContent="<"+target.localName+"> · "+Math.round(r.width)+" × "+Math.round(r.height)+" · clique para marcar | Esc cancela";});}
  function stop(){clearTimeout(deadline);if(frame)cancelAnimationFrame(frame);document.removeEventListener("keydown",key,true);window.removeEventListener("pagehide",stop);host.remove();pickerStop=null;}
  function key(e){if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();stop();}}
- layer.addEventListener("pointermove",paint);layer.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();const selected=hit(e.clientX,e.clientY);if(selected&&selected.isConnected)picked=selected;stop();notify();if(picked){const notice=document.createElement("div");notice.style.cssText="position:fixed;top:12px;right:12px;z-index:2147483647;background:#101827;color:white;border:1px solid #42ead3;padding:12px;border-radius:8px;font:14px system-ui;pointer-events:none;";notice.textContent="Elemento marcado. Reabra BAIXAR VIDEOS para ver o diagnóstico.";document.documentElement.append(notice);setTimeout(()=>notice.remove(),3500);}});
+ layer.addEventListener("pointermove",paint);layer.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();const selected=hit(e.clientX,e.clientY);if(selected&&selected.isConnected){picked=selected;pickedPage=location.href;}stop();notify();if(picked){const notice=document.createElement("div");notice.style.cssText="position:fixed;top:12px;right:12px;z-index:2147483647;background:#101827;color:white;border:1px solid #42ead3;padding:12px;border-radius:8px;font:14px system-ui;pointer-events:none;";notice.textContent="Elemento marcado. Reabra BAIXAR VIDEOS para ver o diagnóstico.";document.documentElement.append(notice);setTimeout(()=>notice.remove(),3500);}});
  document.addEventListener("keydown",key,true);window.addEventListener("pagehide",stop,{once:true});deadline=setTimeout(stop,60000);pickerStop=stop;
 }
 
