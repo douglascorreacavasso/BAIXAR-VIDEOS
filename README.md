@@ -4,7 +4,7 @@
 ## Versões / Editions
 
 - [Desktop V6](BAIXAR%20VIDEO%20V6/) — versão existente, preservada / existing version, preserved.
-- [Extensão para navegadores / Browser extension](extensao-navegadores/README.md) — 0.3.0 experimental, código-fonte MV3 para Chrome, Opera e Firefox. Instalação de desenvolvimento, não homologada. / Experimental source code, developer installation, not validated.
+- [Extensão para navegadores / Browser extension](extensao-navegadores/README.md) — 0.3.1 experimental, código-fonte MV3 para Chrome, Opera e Firefox. Instalação de desenvolvimento, não homologada. / Experimental source code, developer installation, not validated.
 
 Idealização e desenvolvimento / Author: Douglas Corrêa Cavasso.
 

@@ -81,3 +81,20 @@ function feedbackCounts(model,key){const row=model?.[key];return [0,1].map(i=>Nu
 function learnFeedback(model,v,positive){const next={...model},key=feedbackKey(v),counts=feedbackCounts(next,key);counts[positive?0:1]=Math.min(1000,counts[positive?0:1]+1);next[key]=counts;return next;}
 function feedbackScore(model,v){const [yes,no]=feedbackCounts(model,feedbackKey(v));return (yes+2)/(yes+no+4);}
 function rankFeedback(items,model){return items.map((v,i)=>({v,i,score:feedbackScore(model,v)})).sort((a,b)=>b.score-a.score||a.i-b.i).map(x=>x.v);}
+
+function resourceEvidence(entry,tag){
+ if(!entry||!["video","audio","image"].includes(tag)||entry.initiatorType!== (tag==="image"?"img":tag))return null;
+ const type=String(entry.contentType||"").split(";")[0].trim().toLowerCase();
+ if(entry.responseStatus!==200||!type.startsWith(tag+"/"))return null;
+ const format=tag==="image"?({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/avif":"avif"})[type]:mediaFormat(type);
+ if(typeof format!=="string"||!format)return null;
+ // Resource Timing body size is not necessarily the full downloadable file.
+ return {mime:type,format,observed:true};
+}
+function bestEvidence(entries,tag){
+ for(let i=entries.length-1;i>=0;i--){const e=resourceEvidence(entries[i],tag);if(e)return e;}return null;
+}
+function mediaTypePriority(v){return ({video:0,audio:1,file:2,image:3})[v.kind]??9;}
+function rankWithinType(items,model){
+ return items.map((v,i)=>({v,i,p:mediaTypePriority(v),score:feedbackScore(model,v)})).sort((a,b)=>a.p-b.p||b.score-a.score||a.i-b.i).map(x=>x.v);
+}

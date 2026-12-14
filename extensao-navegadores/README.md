@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.3.0 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.3.1 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -95,3 +95,6 @@ Popup de 510×570 CSS px, controles avançados recolhidos, categorias com contag
 
 ## 0.3.0 — Miniaturas, detecção dinâmica e aprendizado local
 Miniaturas de imagens HTTP(S) e posters de vídeo, dimensões reais de imagens e aviso de falha de prévia. Busca em frames de mesma origem (até 32 documentos), fontes HTML de mídia direta e formato MIME declarado em source; sem extração de blobs, segmentos ou DRM. Atualização por MutationObserver e eventos de mídia com debounce de 120 ms e conexão ao popup, fallback de 5 s. Modelo de feedback opcional e local (contagens por tipo/formato, priorização probabilística na ordem Por tipo); avaliações no reprodutor, reset, sem URLs e desativado em navegação privada. Não é rede neural nem detector treinado em sites. Sem webRequest ou novas permissões nesta etapa. Testes sintéticos de helpers e sintaxe; seis testes adicionais de URL no arquivo dependem de Node e não foram executados nesta rodada. Opera real não homologado. Atualize o Git e recarregue a pasta OPERA_CARREGAR_0.2.8 e a página.
+
+## 0.3.1 — Evidência MIME e diagnóstico
+Resource Timing/PerformanceObserver complementam a identificação de URLs HTTP(S) já presentes em elementos HTML de mídia/imagem, quando o navegador expõe MIME e status 200. Não descobre URLs fora do DOM, não usa tamanho parcial como tamanho total, não contorna CORS, DRM ou streaming segmentado. Links explícitos de download de mídia direta com extensão conhecida entram na lista; URLs associadas a proteção conhecida são excluídas. Atualização pendente durante scan é reprocessada; navegação do player acompanha filtro e aprendizado sem deslocar imagens antes de vídeos na ordenação por tipo. Diagnóstico agregado em Ferramentas, sem URLs. 20003 assertivas sintéticas executadas no avaliador JS; sintaxe/IDs conferidos. Sem novas permissões; webRequest ainda não implementado. Testes reais Opera e miniaturas dependem do servidor. Referências: https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming/contentType ; https://developer.chrome.com/docs/extensions/reference/api/webRequest .

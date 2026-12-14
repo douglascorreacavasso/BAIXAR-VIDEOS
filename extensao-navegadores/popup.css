@@ -19,3 +19,5 @@ main{display:flex;flex-direction:column;min-height:0;flex:1;gap:5px;padding:7px 
 footer{flex:none;padding:6px 12px;gap:5px;background:var(--head)}footer button{font-size:12px;padding:7px 8px;white-space:nowrap}footer .icon{font-size:20px}footer small{margin-left:auto}
 
 .card .preview{width:54px;height:48px}.card{grid-template-columns:18px 54px minmax(0,1fr) auto}.card .poster{object-fit:contain;background:var(--panel)}#imagePlayer{max-height:300px!important;object-fit:contain;background:var(--bg)!important}#feedbackPanel button{flex:1}
+
+.card .preview.thumbFailed{border-style:dashed}.card .poster{object-fit:contain}#detectorStats{font-size:12px;color:var(--muted)}
