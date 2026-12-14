@@ -84,3 +84,10 @@ api.runtime.onMessage.addListener((m,s,reply)=>{
   return {active:true,counts:{...n.counts},sizes:[...n.sizes].map(([url,bytes])=>({url,bytes}))};
  })().then(reply,e=>reply({active:false,error:String(e.message||e)}));return true;
 });
+
+// Only counts from authorized top-level documents; never starts downloads.
+api.runtime.onMessage.addListener((m,s,reply)=>{
+ if(m?.type!=="bvBadge"||s.id!==api.runtime.id||s.frameId!==0||!s.tab||s.tab.incognito)return false;
+ if(typeof m.count!=="string"||!/^(?:[1-9][0-9]?|99\+)?$/.test(m.count))return false;
+ (async()=>{const u=urlOf(s.url),tab=await api.tabs.get(s.tab.id);if(!u||tab.url!==s.url)return {ok:false};const k="bvScan:"+u.origin,p=await api.storage.local.get([k,"bvScanAll"]);if(p[k]!==true&&p.bvScanAll!==true)return {ok:false};if(!await api.permissions.contains({origins:[u.protocol+"//"+u.hostname+"/*"]}))return {ok:false};await api.action.setBadgeText({tabId:tab.id,text:m.count});return {ok:true};})().then(reply,()=>reply({ok:false}));return true;
+});

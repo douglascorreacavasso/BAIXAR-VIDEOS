@@ -177,3 +177,7 @@ function framePlan(count,fps,totalBytes){
 function bufferDecision(current,incoming,limit=64*1048576){
  return Number.isSafeInteger(current)&&current>=0&&Number.isSafeInteger(incoming)&&incoming>=0&&current<=limit&&incoming<=limit-current?current+incoming:null;
 }
+
+function badgeCount(scan){const n=(scan?.items||[]).length+(scan?.materials||[]).length+(scan?.controls||[]).length;return n>99?"99+":n?String(n):"";}
+function thumbnailDimensions(w,h){if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return null;const k=Math.min(1,192/w,108/h);return [Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))];}
+function attachmentName(label){const s=String(label||"").trim().slice(0,300);return s.match(/^(.+\.(?:json|pdf|docx?|pptx?|xlsx?|ipynb|zip|csv|txt|md|py|sql|xml|vtt|srt|rar|7z))(?=\s|$)/i)?.[1]||"";}
