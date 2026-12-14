@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.2.9 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.3.0 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -92,3 +92,6 @@ Use [LEIA_PRIMEIRO_OPERA.md](LEIA_PRIMEIRO_OPERA.md) e a pasta [OPERA_CARREGAR_0
 
 ## 0.2.9 — Interface compacta
 Popup de 510×570 CSS px, controles avançados recolhidos, categorias com contagem, lista prioritária e reprodutor em painel próprio. Tamanho ausente não ocupa uma linha. Sem mudanças no detector ou permissões. Atualize a pasta OPERA_CARREGAR_0.2.8 já instalada e recarregue a extensão; caminho preservado para manter ID. Versão anterior recuperável pelo Git. Sintaxe JS e IDs conferidos; layout no Opera real pendente.
+
+## 0.3.0 — Miniaturas, detecção dinâmica e aprendizado local
+Miniaturas de imagens HTTP(S) e posters de vídeo, dimensões reais de imagens e aviso de falha de prévia. Busca em frames de mesma origem (até 32 documentos), fontes HTML de mídia direta e formato MIME declarado em source; sem extração de blobs, segmentos ou DRM. Atualização por MutationObserver e eventos de mídia com debounce de 120 ms e conexão ao popup, fallback de 5 s. Modelo de feedback opcional e local (contagens por tipo/formato, priorização probabilística na ordem Por tipo); avaliações no reprodutor, reset, sem URLs e desativado em navegação privada. Não é rede neural nem detector treinado em sites. Sem webRequest ou novas permissões nesta etapa. Testes sintéticos de helpers e sintaxe; seis testes adicionais de URL no arquivo dependem de Node e não foram executados nesta rodada. Opera real não homologado. Atualize o Git e recarregue a pasta OPERA_CARREGAR_0.2.8 e a página.
