@@ -205,3 +205,6 @@ Correções de classificação com contagens incompletas, indicação de mudanç
 
 ## Instalador único Windows (novo)
 Use o artefato BAIXAR-VIDEOS-INSTALADOR-UNICO do workflow Single Windows installer. Um único EXE inclui a extensão, detecta navegadores instalados, mantém uma pasta permanente por navegador, atualiza arquivos e fecha automaticamente. Primeira ativação e eventual recarga seguem o gerenciador oficial do navegador; não modifica perfis. Veja [instruções](instalador-unico/README.md). Os pacotes antigos permanecem como fallback.
+
+### 0.4.19
+Instalador com pintura própria dos botões (letras brancas inclusive desabilitados), identificação da versão no título e evidência visual adicional. Popup com dimensões ampliadas e contagem distinta de vídeos diretos e transmissões observadas. Não transforma uma observação HLS em um link de download nem importa código de terceiros. Os motores locais foram preservados.

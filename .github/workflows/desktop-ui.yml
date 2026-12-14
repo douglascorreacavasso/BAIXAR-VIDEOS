@@ -1,0 +1,21 @@
+name: Desktop UI accessibility
+on:
+  push:
+    paths:
+      - 'BAIXAR VIDEO V6/baixador/tema.py'
+      - 'BAIXAR VIDEO V6/baixador/widgets.py'
+      - 'BAIXAR VIDEO V6/baixador/app.py'
+      - 'BAIXAR VIDEO V6/testes/contraste_ui.py'
+      - '.github/workflows/desktop-ui.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contrast:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python "BAIXAR VIDEO V6/testes/contraste_ui.py"

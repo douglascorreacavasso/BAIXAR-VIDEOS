@@ -195,13 +195,31 @@ internal static class Installer {
   return .2126*linear(c.R)+.7152*linear(c.G)+.0722*linear(c.B);
  }
  static double Contrast(Color a,Color b){double x=Lum(a),y=Lum(b);return (Math.Max(x,y)+.05)/(Math.Min(x,y)+.05);}
+ sealed class VisibleButton : Button {
+  bool hovered,pressed;
+  public VisibleButton(){SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer,true);}
+  protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);hovered=true;Invalidate();}
+  protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hovered=false;pressed=false;Invalidate();}
+  protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);pressed=true;Invalidate();}
+  protected override void OnMouseUp(MouseEventArgs e){base.OnMouseUp(e);pressed=false;Invalidate();}
+  protected override void OnEnabledChanged(EventArgs e){base.OnEnabledChanged(e);Invalidate();}
+  protected override void OnGotFocus(EventArgs e){base.OnGotFocus(e);Invalidate();}
+  protected override void OnLostFocus(EventArgs e){base.OnLostFocus(e);Invalidate();}
+  protected override void OnPaint(PaintEventArgs e){
+   Color fill=!Enabled?Color.FromArgb(43,57,73):pressed?FlatAppearance.MouseDownBackColor:hovered?FlatAppearance.MouseOverBackColor:BackColor;
+   e.Graphics.Clear(fill);
+   using(var pen=new Pen(Enabled?FlatAppearance.BorderColor:Color.FromArgb(116,139,159)))e.Graphics.DrawRectangle(pen,0,0,Width-1,Height-1);
+   TextRenderer.DrawText(e.Graphics,Text,Font,ClientRectangle,Color.White,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
+   if(Focused&&Enabled)ControlPaint.DrawFocusRectangle(e.Graphics,new Rectangle(4,4,Width-8,Height-8),Color.White,fill);
+  }
+ }
  static void StyleButton(Button btn,bool primary){
   btn.FlatStyle=FlatStyle.Flat;btn.UseVisualStyleBackColor=false;
-  btn.BackColor=primary?Accent:Surface;btn.ForeColor=primary?Ink:Text;
+  btn.BackColor=primary?Color.FromArgb(0,104,101):Surface;btn.ForeColor=Color.White;
   btn.FlatAppearance.BorderColor=primary?Accent:Color.FromArgb(100,129,153);
   btn.FlatAppearance.BorderSize=1;
-  btn.FlatAppearance.MouseOverBackColor=primary?Color.FromArgb(113,246,224):Color.FromArgb(44,65,86);
-  btn.FlatAppearance.MouseDownBackColor=primary?Color.FromArgb(37,193,179):Color.FromArgb(35,52,71);
+  btn.FlatAppearance.MouseOverBackColor=primary?Color.FromArgb(0,119,115):Color.FromArgb(44,65,86);
+  btn.FlatAppearance.MouseDownBackColor=primary?Color.FromArgb(0,79,77):Color.FromArgb(35,52,71);
   btn.Font=new Font("Segoe UI",10,FontStyle.Bold);btn.Cursor=Cursors.Hand;
  }
  static void SaveVisual(Form f,string directory,Button install,Button refresh,Button close,TextBox pathBox,Label title,Label status){
@@ -223,21 +241,28 @@ internal static class Installer {
    foreach(Control ctrl in f.Controls)if(ctrl.Visible)ctrl.DrawToBitmap(image,ctrl.Bounds);
    image.Save(Path.Combine(directory,"installer-ready.png"),System.Drawing.Imaging.ImageFormat.Png);
   }
+  install.Enabled=false;f.Refresh();Application.DoEvents();
+  using(var image=new Bitmap(f.ClientSize.Width,f.ClientSize.Height)){
+   using(var g=Graphics.FromImage(image))g.Clear(f.BackColor);
+   foreach(Control ctrl in f.Controls)if(ctrl.Visible)ctrl.DrawToBitmap(image,ctrl.Bounds);
+   image.Save(Path.Combine(directory,"installer-disabled.png"),System.Drawing.Imaging.ImageFormat.Png);
+  }
+  if(Contrast(Color.White,Color.FromArgb(43,57,73))<4.5)throw new Exception("Contraste desabilitado");
   File.WriteAllText(Path.Combine(directory,"controls.json"),Json.Serialize(new{width=f.ClientSize.Width,height=f.ClientSize.Height,buttons=rows}),Encoding.UTF8);
   f.Close();
  }
  [STAThread] static int Main(string[] args){
   if(args.Length==2&&args[0]=="--self-test"){try{SelfTest(args[1]);return 0;}catch(Exception e){File.WriteAllText(args[1],e.ToString());return 1;}}
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
-  var f=new Form{Text="BAIXAR-VIDEOS | Instalador",ClientSize=new Size(640,468),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,BackColor=Bg,ForeColor=Text,AutoScaleMode=AutoScaleMode.Dpi,Font=new Font("Segoe UI",10)};
+  var f=new Form{Text="BAIXAR-VIDEOS | Instalador 0.4.19",ClientSize=new Size(640,468),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,BackColor=Bg,ForeColor=Text,AutoScaleMode=AutoScaleMode.Dpi,Font=new Font("Segoe UI",10)};
   try{f.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{}
   var title=new Label{Text="Instalar BAIXAR-VIDEOS",Location=new Point(28,22),Size=new Size(584,36),Font=new Font("Segoe UI",21,FontStyle.Bold),ForeColor=Accent};
   var desc=new Label{Text="Escolha um navegador detectado neste computador.",Location=new Point(28,66),Size=new Size(584,36),ForeColor=Muted};
   var box=new ComboBox{Location=new Point(28,134),Size=new Size(410,38),DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=Surface,ForeColor=Text};
-  var refresh=new Button{Text="Verificar",Location=new Point(454,128),Size=new Size(158,44)};
+  var refresh=new VisibleButton{Text="Verificar",Location=new Point(454,128),Size=new Size(158,44)};
   var pathBox=new TextBox{Location=new Point(28,207),Size=new Size(584,52),Multiline=true,ReadOnly=true,BackColor=Surface,ForeColor=Text,BorderStyle=BorderStyle.FixedSingle,ScrollBars=ScrollBars.Vertical};
-  var install=new Button{Text="Instalar",Location=new Point(28,278),Size=new Size(410,46)};
-  var close=new Button{Text="Fechar",Location=new Point(454,278),Size=new Size(158,46)};
+  var install=new VisibleButton{Text="Instalar",Location=new Point(28,278),Size=new Size(410,46)};
+  var close=new VisibleButton{Text="Fechar",Location=new Point(454,278),Size=new Size(158,46)};
   var bar=new ProgressBar{Location=new Point(28,342),Size=new Size(584,12)};
   var status=new Label{Location=new Point(28,370),Size=new Size(584,86),Text="Verificando navegadores...",ForeColor=Text};
   StyleButton(install,true);StyleButton(refresh,false);StyleButton(close,false);

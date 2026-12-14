@@ -9,10 +9,10 @@ const css=fs.readFileSync(path.join(root,"popup.css"),"utf8");
  const browser=await chromium.launch({headless:true});
  const results=[];
  try{
-  for(const [width,height] of [[510,570],[420,460],[360,380]])for(const theme of ["dark","light"])for(const expanded of [false,true]){
-   const page=await browser.newPage({viewport:{width,height}});
+  for(const [width,height] of [[580,590],[420,460],[360,380]])for(const theme of ["dark","light"])for(const expanded of [false,true]){
+   const page=await browser.newPage({viewport:{width,height},reducedMotion:"reduce"});
    try{
-    await page.setContent(html);await page.addStyleTag({content:css});
+    await page.setContent(html);await page.addStyleTag({content:css});await page.mouse.move(0,0);
     await page.evaluate(({theme,expanded})=>{
      if(theme==="light")document.body.classList.add("light");
      for(const id of ["inspectionBar","playerObservation","framePanel","playerObservationAction"])document.getElementById(id).hidden=false;

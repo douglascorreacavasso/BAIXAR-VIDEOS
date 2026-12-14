@@ -29,7 +29,7 @@ class Botao(tk.Canvas):
         espaco = 8 if (texto and icone) else 0
         alt = altura or int(tamanho * 3.3)
         larg = largura or (larg_txt + larg_ico + espaco + int(tamanho * 2.6))
-        super().__init__(mestre, width=larg, height=alt, highlightthickness=0, bd=0, bg=self.fundo_pai, cursor="hand2")
+        super().__init__(mestre, width=larg, height=alt, highlightthickness=0, bd=0, bg=self.fundo_pai, cursor="hand2", takefocus=1)
         self.texto, self.icone, self.comando, self.tipo, self.raio = texto, icone, comando, tipo, raio
         self.larg, self.alt, self.esp, self.l_ico, self.l_txt = larg, alt, espaco, larg_ico, larg_txt
         self.ativo = True
@@ -39,6 +39,10 @@ class Botao(tk.Canvas):
         self.bind("<Enter>", lambda e: self._hover(True))
         self.bind("<Leave>", lambda e: self._hover(False))
         self.bind("<ButtonRelease-1>", self._clique)
+        self.bind("<FocusIn>", lambda e: self._desenhar())
+        self.bind("<FocusOut>", lambda e: self._desenhar())
+        self.bind("<Return>", self._tecla)
+        self.bind("<space>", self._tecla)
         if dica:
             Dica(self, dica)
 
@@ -60,6 +64,8 @@ class Botao(tk.Canvas):
         self.delete("all")
         fundo, txt, borda = self._cores()
         _ret_arredondado(self, 1, 1, self.larg - 1, self.alt - 1, self.raio, fill=fundo, outline=borda or fundo)
+        if self.focus_get() is self and self.ativo:
+            _ret_arredondado(self, 2, 2, self.larg - 2, self.alt - 2, self.raio, fill="", outline=C["texto"], width=2)
         total = self.l_ico + self.esp + self.l_txt
         x = (self.larg - total) / 2
         if self.icone:
@@ -76,9 +82,14 @@ class Botao(tk.Canvas):
         if self.ativo and self.comando and 0 <= e.x <= self.larg and 0 <= e.y <= self.alt:
             self.comando()
 
+    def _tecla(self, _e=None):
+        if self.ativo and self.comando:
+            self.comando()
+        return "break"
+
     def habilitar(self, v: bool):
         self.ativo = v
-        self.configure(cursor="hand2" if v else "arrow")
+        self.configure(cursor="hand2" if v else "arrow", takefocus=int(v))
         self._desenhar()
 
     def mudar(self, texto=None, icone=None, tipo=None):
@@ -88,6 +99,11 @@ class Botao(tk.Canvas):
             self.icone = icone
         if tipo is not None:
             self.tipo = tipo
+        self.l_txt = self.f_txt.measure(self.texto) if self.texto else 0
+        self.l_ico = self.f_ico.measure(self.icone) if self.icone else 0
+        self.esp = 8 if self.texto and self.icone else 0
+        self.larg = max(self.larg, self.l_txt + self.l_ico + self.esp + 20)
+        self.configure(width=self.larg)
         self._desenhar()
 
 

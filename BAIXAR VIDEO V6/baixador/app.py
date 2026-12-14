@@ -253,13 +253,13 @@ class App:
         txt.pack(side="left")
         l1 = tk.Frame(txt, bg=C["painel"])
         l1.pack(anchor="w")
-        tk.Label(l1, text="Baixador de Vídeo", font=(FONTE_FORTE, 16), bg=C["painel"], fg=C["texto"]).pack(side="left")
+        tk.Label(l1, text="BAIXAR VIDEOS", font=(FONTE_FORTE, 18), bg=C["painel"], fg=C["texto"]).pack(side="left")
         Pilula(l1, f"V{VERSAO}", C["destaque"]).pack(side="left", padx=8, pady=(4, 0))
-        self.lbl_pasta = tk.Label(txt, text=f"salvando em  {self.cfg['pasta_destino']}", font=(FONTE, 9), bg=C["painel"],
+        self.lbl_pasta = tk.Label(txt, text="Pasta de destino  ›", font=(FONTE, 9), bg=C["painel"],
                                   fg=C["suave"], cursor="hand2")
         self.lbl_pasta.pack(anchor="w")
         self.lbl_pasta.bind("<Button-1>", lambda e: self.abrir_pasta())
-        Dica(self.lbl_pasta, "Abrir a pasta dos vídeos (troque em Configurações)")
+        Dica(self.lbl_pasta, "Abrir pasta: " + str(self.cfg["pasta_destino"]))
         dir_ = tk.Frame(topo, bg=C["painel"])
         dir_.pack(side="right", padx=16)
         Botao(dir_, "", I["config"], self.abrir_config, "fantasma", tamanho=12, dica="Configurações").pack(side="right", padx=2)
@@ -276,17 +276,18 @@ class App:
         cart.pack(fill="x")
         cab = tk.Frame(cart, bg=C["painel"])
         cab.pack(fill="x", padx=18, pady=(14, 6))
-        tk.Label(cab, text="Links", font=(FONTE_FORTE, 12), bg=C["painel"], fg=C["texto"]).pack(side="left")
+        tk.Label(cab, text="01  /  Adicionar links", font=(FONTE_FORTE, 13), bg=C["painel"], fg=C["texto"]).pack(side="left")
         self.lbl_contagem = tk.Label(cab, text="", font=(FONTE, 9), bg=C["painel"], fg=C["suave"])
         self.lbl_contagem.pack(side="left", padx=10)
         Botao(cab, "Colar", I["colar"], self.colar, "fantasma", tamanho=9).pack(side="right")
         Botao(cab, "Limpar", I["limpar"], self.limpar_caixa, "fantasma", tamanho=9).pack(side="right", padx=4)
-        tk.Frame(cab, bg=C["borda"], width=1, height=20).pack(side="right", padx=12)
+        opcoes = tk.Frame(cart, bg=C["painel"])
+        opcoes.pack(fill="x", padx=18, pady=(8, 12))
         self.v_perg = tk.BooleanVar(value=self.cfg.get("perguntar_na_duvida", True))
-        Chave(cab, "Perguntar na dúvida", self.v_perg, lambda v: self._guardar("perguntar_na_duvida", v),
+        Chave(opcoes, "Perguntar na dúvida", self.v_perg, lambda v: self._guardar("perguntar_na_duvida", v),
               dica="Quando a página tem dois vídeos parecidos, mostra os dois para você escolher.").pack(side="right", padx=(16, 0))
         self.v_compat = tk.BooleanVar(value=self.cfg.get("mp4_compativel", True))
-        Chave(cab, "MP4 que toca em tudo", self.v_compat, lambda v: self._guardar("mp4_compativel", v),
+        Chave(opcoes, "MP4 que toca em tudo", self.v_compat, lambda v: self._guardar("mp4_compativel", v),
               dica="Converte vídeos AV1/VP9 para H.264 (toca no celular, TV e Windows). Demora mais em vídeos longos.").pack(side="right")
         borda_txt = tk.Frame(cart, bg=C["borda"], padx=1, pady=1)
         borda_txt.pack(fill="x", padx=18)
@@ -327,7 +328,7 @@ class App:
         # ---- lista
         cab2 = tk.Frame(corpo, bg=C["fundo"])
         cab2.pack(fill="x", pady=(16, 6))
-        tk.Label(cab2, text="Downloads", font=(FONTE_FORTE, 12), bg=C["fundo"], fg=C["texto"]).pack(side="left")
+        tk.Label(cab2, text="02  /  Downloads", font=(FONTE_FORTE, 13), bg=C["fundo"], fg=C["texto"]).pack(side="left")
         self.lbl_resumo = tk.Label(cab2, text="", font=(FONTE, 9), bg=C["fundo"], fg=C["suave"])
         self.lbl_resumo.pack(side="left", padx=10)
         Botao(cab2, "Abrir pasta", I["pasta"], self.abrir_pasta, "fantasma", tamanho=9, fundo=C["fundo"]).pack(side="right")

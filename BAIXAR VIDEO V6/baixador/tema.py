@@ -17,7 +17,7 @@ ESCURO = {
 CLARO = {
     "fundo": "#EEF2F8", "painel": "#FFFFFF", "painel2": "#F4F7FB", "painel3": "#E4EAF3", "borda": "#D3DCE8",
     "texto": "#14243A", "suave": "#55677F", "fraco": "#52657D", "destaque": "#1555B6", "destaque_hover": "#194FA4",
-    "destaque_txt": "#FFFFFF", "verde": "#13864F", "amarelo": "#B7791F", "vermelho": "#C8464A", "roxo": "#7046C8",
+    "destaque_txt": "#FFFFFF", "verde": "#08623B", "amarelo": "#805100", "vermelho": "#A52B37", "roxo": "#7046C8",
     "trilho": "#E1E8F2", "selecao": "#CFE0F7", "entrada": "#FAFBFD", "sombra": "#D9E0EA",
 }
 TEMAS = {"escuro": ESCURO, "claro": CLARO}
