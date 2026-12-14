@@ -167,3 +167,6 @@ Uma nova autorização invalida o relatório anterior antes de solicitar permiss
 
 ### 0.4.14 — Robustez de miniaturas diretas
 A miniatura de arquivo direto já admitido aguarda o fim da busca de posição e ignora elementos em erro. Um JPEG acima do limite é recomprimido uma única vez; exceções de segurança continuam sem tentativa de contorno. A fonte e a restrição são verificadas novamente antes de aceitar a imagem. O painel usa índice por URL para evitar buscas repetidas na lista. Testes simulam o código real de geração com canvas e mídia falsos. Não inclui captura de mídia externa nem altera a política de admissão.
+
+### 0.4.15 — Interpretação da transmissão e variação de resolução
+Com base em duas amostras reais de diagnóstico (vídeo de 615 s; HLS, blob, segmentos e ausência de link explícito; 1920×1080 pausado e 1280×720 em reprodução), acrescenta classificação da disponibilidade de arquivo direto e indicação de mudança de resolução entre leituras do mesmo documento. A variação é compatível com streaming adaptativo, mas não demonstra sua causa. Ausência de restrição observada não comprova autorização ou ausência de proteção. O painel continua sem capturar mídia externa. O relatório inclui o novo campo access. Testes usam dados numéricos sem endereços nem conteúdo privado.

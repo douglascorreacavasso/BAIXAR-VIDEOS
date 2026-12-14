@@ -317,7 +317,7 @@ function frameDiagnosticReport(s,at,version){
  for(const k of ["video","audio","playing","paused","buffering","ended","notReady","errors","restricted","poster","posterReady","frameReady","downloadLinks","hls","dash","segments","caption","shadowRoots","width","height","position","duration","blob","errorAborted","errorNetwork","errorDecode","errorUnsupported","errorUnknown","networkEmpty","networkIdle","networkLoading","networkNoSource"]){
   const v=s[k];clean[k]=Number.isSafeInteger(v)&&v>=0?v:null;
  }
- return {version:typeof version==="string"&&/^\d+\.\d+\.\d+$/.test(version)?version:"unknown",timestamp:new Date(at).toISOString(),classification:frameDiagnosis(clean),preview:framePreviewStatus(clean),limited:s.limited===true,metadata:clean};
+ return {version:typeof version==="string"&&/^\d+\.\d+\.\d+$/.test(version)?version:"unknown",timestamp:new Date(at).toISOString(),classification:frameDiagnosis(clean),preview:framePreviewStatus(clean),access:frameAccessSummary(clean),limited:s.limited===true,metadata:clean};
 }
 
 /* Bound thumbnail memory to currently admitted direct video candidates. */
@@ -336,4 +336,20 @@ function admitThumbnailResponses(response,requested,eligible){
   out.set(x.url,x.jpeg);
  }
  return out;
+}
+
+/* Playback evidence and an explicitly offered download are distinct. */
+function frameAccessSummary(s){
+ if(!s||!(s.video+s.audio))return "no-media";
+ if(s.restricted>0)return "restricted";
+ if(s.downloadLinks>0)return "site-download-control";
+ if(s.hls>0||s.dash>0||s.segments>0)return "stream-no-direct";
+ if(s.blob>0)return "blob-no-direct";
+ return "direct-unconfirmed";
+}
+function frameResolutionChange(previous,current){
+ if(!previous||!current||!current.documentId||previous.documentId!==current.documentId)return null;
+ if(![previous.width,previous.height,current.width,current.height].every(v=>Number.isSafeInteger(v)&&v>0))return null;
+ if(previous.width===current.width&&previous.height===current.height)return null;
+ return {from:[previous.width,previous.height],to:[current.width,current.height]};
 }
