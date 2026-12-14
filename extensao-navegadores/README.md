@@ -177,3 +177,5 @@ Disponível utilitário local independente para playlists VOD MPEG-TS claras, ex
 O laboratório possui também inicializador Windows ABRIR_HLS.bat, cancelamento cooperativo e registro de progresso. Consulte a documentação do módulo. Não modifica o navegador nem automatiza captura de players externos.
 
 O motor HLS local agora publica o arquivo final apenas após concluir a montagem, inclui SHA-256 e possui teste HTTP local de integridade, cancelamento e concorrência de destino. Mantém a exigência de playlists explícitas autorizadas.
+
+Ferramenta adicional do laboratório: VERIFICAR_TS.bat, para comparar o SHA-256 do arquivo local com o relatório original e detectar problemas estruturais básicos, sem rede.
