@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.3.4 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.3.5 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -107,3 +107,6 @@ Ferramentas > Conversor local abre uma aba da extensão para selecionar mídia l
 
 ## 0.3.4 — Títulos, materiais e confirmação de instalação
 Títulos associados ao elemento, legenda, artigo ou título da página para mídia principal (heurística); nome original como fallback, preservação da extensão e sanitização existentes. Links visíveis de material/recursos e endpoints explícitos sem extensão confirmada aparecem como Abrir, não como arquivo confirmado; não entram em lotes. Não lê dados privados de players externos nem extrai streams. Instalador gera desafio por tentativa; página de saúde grava comprovante JSON local em Downloads quando há desafio válido. Espera termina após dois minutos; conferência manual disponível. Confirma saúde da extensão, não downloads nem perfil específico. 7000 assertivas sintéticas, sintaxe JS e IDs verificadas; Windows, Opera e páginas reais não executados. Desktop preservado.
+
+## 0.3.5 — Controles de materiais e associação de títulos
+Reconhece botões e controles visíveis de materiais mesmo sem href, incluindo contexto semântico de seção. Exibe Localizar, que somente rola e focaliza o controle original; não clica nem deduz endpoints. Links e controles continuam fora do lote de arquivos. Título principal não é atribuído a vídeos menores quando o player dominante é restrito, nem a áudio ou elementos invisíveis. Contadores, busca e limpeza incluem os controles. Tempo limite do instalador não marca instalação como concluída. 4496 combinações sintéticas e 4656 assertivas executadas, sintaxe JS e IDs conferidos. Não testado no Opera/Windows real; players externos não são extraídos. Sem novas permissões. Desktop e conversor preservados.

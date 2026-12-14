@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $root = $PSScriptRoot
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'BAIXAR VIDEOS | Instalador 0.3.4'
+$form.Text = 'BAIXAR VIDEOS | Instalador 0.3.5'
 $form.Size = New-Object System.Drawing.Size(660,710)
 $form.StartPosition = 'CenterScreen'
 $form.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#101827')
@@ -227,7 +227,7 @@ function ShowDetection {
  if(-not $name){$pathLabel.Text='Escolha um navegador.';$go.Enabled=$false;return}
  $exe=FindBrowser $name
  if($exe){$pathLabel.Text=$exe;$go.Enabled=$true;Log "Executavel selecionado: $name $exe"}
- else{$pathLabel.Text='Nao localizado. Use Localizar .exe ou abra a pagina de extensoes manualmente.';$go.Enabled=$true;Log "Nao localizado: $name"}
+ else{$pathLabel.Text='Nao localizado para a variante selecionada. Confira Opera versus Opera GX, ou use Localizar .exe.';$go.Enabled=$true;Log "Nao localizado: $name"}
 }
 $box.Add_SelectedIndexChanged({$confirmTimer.Stop();$confirmButton.Enabled=$false;$script:ticket=$null;$script:manualPath=$null;$script:preparedPath=$null;$preparedLabel.Text='Pasta preparada: aguardando.';$progress.Value=0;ShowDetection})
 $detect.Add_Click({$script:manualPath=$null;ShowDetection})
@@ -283,8 +283,8 @@ $confirmTimer.Add_Tick({
  foreach($dir in @(ReceiptFolders)){if(ConfirmReceipt (Join-Path $dir (ReceiptName))){return}}
  if([datetime]::UtcNow -ge $script:deadline){
   $confirmTimer.Stop()
-  Step 100 'Preparacao concluida. Confirmacao do navegador nao recebida.'
-  $hint.Text='Sem espera infinita. Na extensao, use Ferramentas > Verificar instalacao; depois confira o comprovante.'
+  Step 90 'Tempo limite atingido. Pasta pronta; instalacao nao confirmada.'
+  $hint.Text='Espera encerrada. Pode fechar. Para confirmar depois, use Ferramentas > Verificar instalacao e Conferir comprovante.'
  }
 })
 $confirmButton.Add_Click({

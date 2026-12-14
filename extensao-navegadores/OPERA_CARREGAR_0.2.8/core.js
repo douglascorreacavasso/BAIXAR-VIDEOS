@@ -119,3 +119,18 @@ function meaningfulTitle(v){const s=String(v||"").replace(/[\u0000-\u001f\u007f]
 function pickTitle(e){for(const [source,v] of [["element",e.element],["caption",e.caption],["heading",e.heading],["page",e.primary?e.page:""]]){const title=meaningfulTitle(v);if(title)return {title,titleSource:source};}return {title:String(e.fallback||"Arquivo"),titleSource:"filename"};}
 function primaryIndex(weights){if(!weights.length)return -1;if(weights.length===1)return 0;const a=weights.map((w,i)=>({i,w:Number.isFinite(w)?Math.max(0,w):0})).sort((x,y)=>y.w-x.w);return a[0].w>=57600&&a[0].w>=2*a[1].w?a[0].i:-1;}
 function materialLabel(s){return /\b(?:materiais|material|apostilas?|handouts?|worksheets?|recursos|resources|anexos?|attachments?|slides|pdf)\b/i.test(String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,""));}
+
+/* Material controls are navigation, not direct files. */
+function materialControlLabel(label,context,visible,disabled){
+ if(!visible||disabled)return "";
+ const name=String(label||"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,300);
+ if(!name||/^https?:\/\//i.test(name))return "";
+ if(materialLabel(name))return name;
+ return materialLabel(context)&&/^(?:abrir|acessar|baixar|download|open|access|link|ver|visualizar)(?:\s|$)/i.test(name)?name:"";
+}
+function dominantMediaIndex(items){
+ const weights=items.map(v=>v.visible&&v.kind==="video"&&Number.isFinite(v.area)?Math.max(0,v.area):0);
+ if(!weights.some(w=>w>0))return -1;
+ return primaryIndex(weights);
+}
+function materialResults(items,q,hidden){q=String(q||"").trim().toLowerCase();return (items||[]).filter(v=>v&&typeof v.title==="string"&&!hidden.has(v.url||v.key)&&v.title.toLowerCase().includes(q));}
