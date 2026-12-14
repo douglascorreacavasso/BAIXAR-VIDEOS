@@ -161,3 +161,6 @@ A lista de arquivos diretos invalida miniaturas e tentativas quando o vídeo sai
 
 ### 0.4.12 — Diagnóstico de falhas de reprodução
 Diferencia erros de interrupção, rede, decodificação, formato/fonte incompatível e desconhecido por códigos padronizados do elemento de mídia. Registra os estados de rede sem copiar mensagens livres nem endereços. Corrige a omissão do contador blob no relatório sanitizado, permitindo que a classificação exportada corresponda à classificação do painel. Não adiciona captura ou extração de conteúdo externo. A validação prática em navegador permanece necessária.
+
+### 0.4.13 — Testes integrados do painel de diagnóstico
+Uma nova autorização invalida o relatório anterior antes de solicitar permissão. A recusa não deixa o painel em estado de espera e uma resposta de permissão cancelada não reativa a sessão. Respostas de injeção sem correspondência de frame/documento são recusadas. A mudança de página durante a inspeção encerra a sessão e limpa o relatório. A suíte de integração exercita o código real do painel com APIs de navegador simuladas (não é um teste em Opera/Chrome real). Não altera admissão ou captura de mídia externa.

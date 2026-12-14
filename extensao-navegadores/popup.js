@@ -62,9 +62,11 @@ async function inspectFrame(start=false){
  if(!snapshot.path){$("frameStats").textContent=tr("Endereço declarado do frame indisponível.","Declared frame address unavailable.");return;}
  if(start){
   const request=++frameRequest;
+  frameSession=null;clearFrameSample();$("frameStats").textContent=tr("Aguardando autorização do navegador…","Waiting for browser permission…");
   const u=new URL(i.frameOrigin);
-  if(!await api.permissions.request({permissions:["webNavigation"],origins:[u.protocol+"//"+u.hostname+"/*"]}))throw Error(tr("Permissão não concedida.","Permission not granted."));
-   if(request!==frameRequest)return;
+  const granted=await api.permissions.request({permissions:["webNavigation"],origins:[u.protocol+"//"+u.hostname+"/*"]});
+  if(request!==frameRequest)return;
+  if(!granted){$("frameStats").textContent=tr("Permissão não concedida.","Permission not granted.");return;}
   if(!sameFrameSelection(snapshot,currentFrameSelection())||(await api.tabs.get(tab.id)).url!==snapshot.page)throw Error(tr("Marcação mudou durante a autorização; tente novamente.","Selection changed during permission request; retry."));
   if(request!==frameRequest)return;
   frameSession=snapshot;clearFrameSample();
@@ -80,8 +82,10 @@ async function inspectFrame(start=false){
   if(!isCurrent())return;
   if(frames.length!==1){clearFrameSample(false);$("frameStats").textContent=frames.length?tr("Vários frames com o mesmo caminho; associação ambígua.","Multiple frames of the same origin; ambiguous association."):tr("Frame marcado não localizado ou redirecionado; marque novamente.","Frame not found or origin changed.");return;}
   const frame=frames[0];const target=frame.documentId?{tabId:tab.id,documentIds:[frame.documentId]}:{tabId:tab.id,frameIds:[frame.frameId]};
-  const [result]=await api.scripting.executeScript({target,func:frameMediaMetadata,args:[snapshot.origin,snapshot.path]});
-  if(!isCurrent()||(await api.tabs.get(tab.id)).url!==snapshot.page)return;
+  const results=await api.scripting.executeScript({target,func:frameMediaMetadata,args:[snapshot.origin,snapshot.path]});
+  const result=Array.isArray(results)&&results.length===1?results[0]:null;
+  if(!isCurrent())return;
+  if((await api.tabs.get(tab.id)).url!==snapshot.page){if(isCurrent()){frameSession=null;clearFrameSample();$("frameStats").textContent=tr("Página mudou; marque novamente.","Page changed; mark again.");}return;}
   // The page may replace an iframe while the top-level URL remains unchanged.
   const liveScan=await api.tabs.sendMessage(tab.id,{type:"scan"},{frameId:0});
   if(!isCurrent())return;
@@ -94,7 +98,8 @@ async function inspectFrame(start=false){
   if(fresh.length!==1||fresh[0].frameId!==frame.frameId||(frame.documentId&&fresh[0].documentId!==frame.documentId)){
    clearFrameSample(false);$("frameStats").textContent=tr("Player mudou durante a leitura; diagnóstico anterior descartado.","Player changed during probe; previous diagnostics discarded.");return;
   }
-  const s=result?.result;if(!s)throw Error(tr("Frame não acessível.","Frame inaccessible."));
+  if(!result||result.frameId!==frame.frameId||(frame.documentId&&result.documentId&&result.documentId!==frame.documentId))throw Error(tr("Resposta de frame incompatível.","Mismatched frame response."));
+  const s=result.result;if(!s)throw Error(tr("Frame não acessível.","Frame inaccessible."));
   const previewLabels={restricted:tr("Prévia indisponível: mídia restrita.","Preview unavailable: restricted media."),"poster-declared":tr("Imagem de capa declarada; conteúdo ainda não verificado.","Poster declared; image not verified."),"frame-ready":tr("Quadro de vídeo disponível no player; miniatura não extraída.","Video frame ready in player; thumbnail not extracted."),"poster-unconfirmed":tr("Sinal de imagem de capa, sem confirmação.","Unconfirmed poster signal."),waiting:tr("Aguardando dados de imagem do vídeo.","Waiting for video image data."),"no-video":tr("Nenhum vídeo identificado para prévia.","No video identified for preview.")};
   $("framePreviewStatus").textContent=previewLabels[framePreviewStatus(s)]+(s.downloadLinks>0?" · "+s.downloadLinks+tr(" link(s) explícito(s) de download no player; use o controle original do site."," explicit download link(s) in player; use the original site control."): " · "+tr("Nenhum link explícito de download observado.","No explicit download link observed."));
   const errorParts=[
