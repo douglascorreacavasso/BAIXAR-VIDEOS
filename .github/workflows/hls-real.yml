@@ -1,0 +1,32 @@
+name: HLS real media end-to-end
+on:
+  push:
+    paths:
+      - 'extensao-navegadores/ferramentas-hls/**'
+      - 'extensao-navegadores/testes/real/**'
+      - '.github/workflows/hls-real.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -version
+          ffprobe -version
+      - name: Generate own HLS fixtures, download, remux and decode
+        run: node extensao-navegadores/testes/real/hls-end-to-end.cjs hls-real-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hls-real-evidence
+          path: hls-real-evidence/
+          if-no-files-found: warn
