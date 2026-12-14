@@ -48,3 +48,6 @@ CONVERTER_MP4.bat ou node converter-mp4.cjs entrada.ts saida.mp4. Requer Node.js
 
 ## Central local Windows
 Abra CENTRAL_HLS.bat para acessar processamento HLS autorizado, verificação TS, conversão MP4, diagnóstico de dependências e documentação em um único menu. Os BATs anteriores permanecem disponíveis. A verificação de ambiente não instala programas nem consulta a rede. Node.js 22+ é necessário; FFmpeg é opcional para as duas primeiras operações e necessário para conversão. A central não integra o popup do navegador. Correção Windows: o arquivo MP4 temporário é aberto em modo leitura/escrita antes de sincronizar, evitando EPERM em fsync com um descritor somente leitura. A saída continua protegida contra sobrescrita.
+
+## Fila de arquivos locais
+CENTRAL_HLS.bat opção 6 ou FILA_LOCAL.bat permite verificar ou converter até 100 arquivos TS da pasta escolhida, sem recursão. Processamento sequencial, relatório JSON individual da fila, continuidade após falhas e preservação dos arquivos originais. Destinos MP4 existentes são ignorados. Não extrai mídia de sites nem instala dependências. Cancelamento é cooperativo entre trabalhos; uma verificação local em andamento pode terminar antes de parar. O relatório contém nomes dos arquivos locais; revise antes de compartilhar.

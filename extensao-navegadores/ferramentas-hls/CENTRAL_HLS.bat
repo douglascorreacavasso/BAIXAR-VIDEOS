@@ -12,10 +12,12 @@ echo 2. Verificar arquivo TS local
 echo 3. Converter arquivo TS local para MP4
 echo 4. Verificar dependencias
 echo 5. Abrir documentacao
+echo 6. Fila de arquivos locais
 echo 0. Sair
 echo.
-choice /C 123450 /N /M "Escolha uma opcao: "
-if errorlevel 6 exit /b 0
+choice /C 1234560 /N /M "Escolha uma opcao: "
+if errorlevel 7 exit /b 0
+if errorlevel 6 goto QUEUE
 if errorlevel 5 goto DOC
 if errorlevel 4 goto CHECK
 if errorlevel 3 goto CONVERT
@@ -37,4 +39,7 @@ pause
 goto MENU
 :DOC
 notepad.exe "%~dp0README.md"
+goto MENU
+:QUEUE
+call "%~dp0FILA_LOCAL.bat"
 goto MENU

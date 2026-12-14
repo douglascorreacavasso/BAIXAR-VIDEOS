@@ -71,6 +71,12 @@ jobs:
           if ($errors.Count -gt 0) { throw ($errors | Out-String) }
           $environment = & ./extensao-navegadores/ferramentas-hls/VERIFICAR_AMBIENTE.ps1 | ConvertFrom-Json
           if (-not $environment.nodeReady -or -not $environment.hlsReady -or -not $environment.verifyReady) { throw 'Local environment check failed' }
+          node --check extensao-navegadores/ferramentas-hls/fila-local.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Queue syntax failed' }
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'extensao-navegadores/ferramentas-hls/FILA_LOCAL.ps1').Path,[ref]$tokens,[ref]$errors)
+          if ($errors.Count -gt 0) { throw ($errors | Out-String) }
           Compress-Archive -Path extensao-navegadores/ferramentas-hls/* -DestinationPath BAIXAR-VIDEOS-HLS-local.zip
           Get-FileHash BAIXAR-VIDEOS-HLS-local.zip -Algorithm SHA256 | Format-List | Out-File BAIXAR-VIDEOS-HLS-local.sha256
       - uses: actions/upload-artifact@v4

@@ -183,3 +183,5 @@ Ferramenta adicional do laboratório: VERIFICAR_TS.bat, para comparar o SHA-256 
 O laboratório local inclui CONVERTER_MP4.bat para remultiplexar TS local em MP4, preservando o original. Requer FFmpeg no PATH. Não integra a extensão.
 
 A central Windows CENTRAL_HLS.bat reúne as três ferramentas locais e um diagnóstico de dependências. Corrigida a abertura do MP4 temporário para fsync no Windows; a validação automatizada deve confirmar a correção.
+
+A central agora inclui uma fila sequencial de verificação e conversão de arquivos TS locais, com relatório e tratamento de falhas por trabalho.
