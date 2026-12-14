@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 $root = $PSScriptRoot
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'BAIXAR VIDEOS | Instalador'
-$form.Size = New-Object System.Drawing.Size(620,480)
+$form.Size = New-Object System.Drawing.Size(660,620)
 $form.StartPosition = 'CenterScreen'
 $form.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#101827')
 $form.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#E7FAFF')
@@ -23,21 +23,21 @@ $desc.Location = New-Object System.Drawing.Point(20,65)
 $desc.Size = New-Object System.Drawing.Size(565,100)
 $form.Controls.Add($desc)
 $progress = New-Object System.Windows.Forms.ProgressBar
-$progress.Location = New-Object System.Drawing.Point(20,275)
+$progress.Location = New-Object System.Drawing.Point(20,410)
 $progress.Size = New-Object System.Drawing.Size(565,25)
 $form.Controls.Add($progress)
 $status = New-Object System.Windows.Forms.Label
-$status.Location = New-Object System.Drawing.Point(20,310)
+$status.Location = New-Object System.Drawing.Point(20,445)
 $status.Size = New-Object System.Drawing.Size(565,65)
 $form.Controls.Add($status)
 $go = New-Object System.Windows.Forms.Button
-$go.Location = New-Object System.Drawing.Point(20,385)
+$go.Location = New-Object System.Drawing.Point(20,520)
 $go.Size = New-Object System.Drawing.Size(235,36)
 $go.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#15555C')
 $form.Controls.Add($go)
 $quit = New-Object System.Windows.Forms.Button
 $quit.Text = 'Fechar'
-$quit.Location = New-Object System.Drawing.Point(455,385)
+$quit.Location = New-Object System.Drawing.Point(475,520)
 $quit.Size = New-Object System.Drawing.Size(130,36)
 $quit.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#26384A')
 $quit.Add_Click({$form.Close()})
@@ -60,28 +60,127 @@ $desc.Text="Prepare a extensao local no Chrome, Opera ou Firefox. O navegador ex
 $go.Text='Aceitar e preparar'
 $box=New-Object System.Windows.Forms.ComboBox
 $box.Location=New-Object System.Drawing.Point(20,172);$box.Size=New-Object System.Drawing.Size(350,32)
-$box.DropDownStyle='DropDownList';[void]$box.Items.AddRange(@('Chrome','Opera','Firefox'));$box.SelectedIndex=0;$form.Controls.Add($box)
+$box.DropDownStyle='DropDownList';[void]$box.Items.AddRange(@('Chrome','Opera','Opera GX','Firefox'));$box.SelectedIndex=-1;$form.Controls.Add($box)
 $hint=New-Object System.Windows.Forms.Label
 $hint.Location=New-Object System.Drawing.Point(20,211);$hint.Size=New-Object System.Drawing.Size(565,55)
-$hint.Text='Chrome/Opera: modo desenvolvedor, carregar sem compactacao. Firefox: carregar temporariamente o manifest.json.'
+$hint.Text='Escolha o navegador. O assistente procura os processos abertos e mostra o executavel. A confirmacao final ocorre no navegador.'
 $form.Controls.Add($hint)
 $log=Join-Path $env:LOCALAPPDATA 'BAIXAR-VIDEOS-navegador.log'
 $ico=Join-Path $root 'icone.ico'
 if(Test-Path $ico){$form.Icon=New-Object System.Drawing.Icon($ico)}
-function FindBrowser([string]$name){
-  $exe=@{'Chrome'='chrome.exe';'Opera'='opera.exe';'Firefox'='firefox.exe'}[$name]
-  $cmd=Get-Command $exe -ErrorAction SilentlyContinue
-  if($cmd){return $cmd.Source}
-  foreach($reg in @("HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\$exe","HKLM:\Software\Microsoft\Windows\CurrentVersion\App Paths\$exe","HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\$exe")){
-    if(Test-Path $reg){$v=(Get-Item $reg).GetValue('');if($v -and (Test-Path -LiteralPath $v)){return $v}}
-  }
-  foreach($p in @($env:ProgramFiles,${env:ProgramFiles(x86)},$env:LOCALAPPDATA)){
-    if(-not $p){continue}
-    $rel=@{'Chrome'=@('Google\Chrome\Application\chrome.exe');'Opera'=@('Programs\Opera\launcher.exe','Programs\Opera GX\launcher.exe','Opera\launcher.exe');'Firefox'=@('Mozilla Firefox\firefox.exe')}[$name]
-    foreach($r in $rel){$v=Join-Path $p $r;if(Test-Path -LiteralPath $v){return $v}}
-  }
-  return $null
+$script:manualPath=$null
+$pathLabel=New-Object System.Windows.Forms.TextBox
+$pathLabel.Location=New-Object System.Drawing.Point(20,270)
+$pathLabel.Size=New-Object System.Drawing.Size(600,48)
+$pathLabel.Multiline=$true;$pathLabel.ReadOnly=$true
+$form.Controls.Add($pathLabel)
+$detect=New-Object System.Windows.Forms.Button
+$detect.Text='Detectar novamente'
+$detect.Location=New-Object System.Drawing.Point(20,325)
+$detect.Size=New-Object System.Drawing.Size(175,34)
+$form.Controls.Add($detect)
+$browse=New-Object System.Windows.Forms.Button
+$browse.Text='Localizar .exe'
+$browse.Location=New-Object System.Drawing.Point(205,325)
+$browse.Size=New-Object System.Drawing.Size(145,34)
+$form.Controls.Add($browse)
+$folderButton=New-Object System.Windows.Forms.Button
+$folderButton.Text='Abrir pasta da extensao'
+$folderButton.Location=New-Object System.Drawing.Point(360,325)
+$folderButton.Size=New-Object System.Drawing.Size(245,34)
+$folderButton.Add_Click({Start-Process explorer.exe -ArgumentList ('"'+$root+'"')})
+$form.Controls.Add($folderButton)
+$copyButton=New-Object System.Windows.Forms.Button
+$copyButton.Text='Copiar caminho da extensao'
+$copyButton.Location=New-Object System.Drawing.Point(20,368)
+$copyButton.Size=New-Object System.Drawing.Size(235,34)
+$copyButton.Add_Click({try{$target=if($box.SelectedItem -eq 'Firefox'){Join-Path $root 'manifest.json'}else{$root};[System.Windows.Forms.Clipboard]::SetText($target);$status.Text='Caminho copiado. Cole no seletor do navegador.'}catch{Fail $_.Exception.Message}})
+$form.Controls.Add($copyButton)
+foreach($button in @($detect,$browse,$folderButton,$copyButton)){$button.BackColor=[System.Drawing.ColorTranslator]::FromHtml('#26384A')}
+function Log([string]$line){try{Add-Content -LiteralPath $log -Value ("$(Get-Date -Format o) "+$line) -ErrorAction Stop}catch{}}
+function BrowserFromPath([string]$path){
+ if(-not $path){return $null}
+ $leaf=[IO.Path]::GetFileName($path)
+ if($leaf -ieq 'chrome.exe'){return 'Chrome'}
+ if($leaf -ieq 'firefox.exe'){return 'Firefox'}
+ if($leaf -iin @('opera.exe','launcher.exe')){
+  if($path -match '(?i)opera[ _-]*gx'){return 'Opera GX'}
+  if($leaf -ieq 'opera.exe' -or $path -match '(?i)opera'){return 'Opera'}
+ }
+ return $null
 }
+function PreferLauncher([string]$path){
+ if([IO.Path]::GetFileName($path) -ieq 'opera.exe'){
+  $parent=Split-Path -Parent $path
+  foreach($dir in @($parent,(Split-Path -Parent $parent))){
+   if($dir){$candidate=Join-Path $dir 'launcher.exe';if(Test-Path -LiteralPath $candidate -PathType Leaf){return $candidate}}
+  }
+ }
+ return $path
+}
+function RunningBrowsers {
+ $found=@()
+ foreach($proc in @(Get-Process -Name chrome,opera,firefox -ErrorAction SilentlyContinue)){
+  try{$p=$proc.Path}catch{$p=$null}
+  if(-not $p){continue}
+  $name=BrowserFromPath $p
+  if($name -and (Test-Path -LiteralPath $p -PathType Leaf)){$found += [pscustomobject]@{Name=$name;Path=(PreferLauncher $p)}}
+ }
+ try{
+ foreach($proc in @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='opera.exe' OR Name='firefox.exe'" -ErrorAction SilentlyContinue)){
+  $p=$proc.ExecutablePath;$name=BrowserFromPath $p
+  if($name -and $p -and (Test-Path -LiteralPath $p -PathType Leaf)){$found += [pscustomobject]@{Name=$name;Path=(PreferLauncher $p)}}
+ }
+ }catch{Log 'CIM indisponivel; usando outras formas de deteccao.'}
+ return @($found | Sort-Object Name,Path -Unique)
+}
+function FindBrowser([string]$name){
+ if($script:manualPath -and (Test-Path -LiteralPath $script:manualPath -PathType Leaf)){return $script:manualPath}
+ $running=@(RunningBrowsers | Where-Object {$_.Name -eq $name})
+ if($running.Count){Log "Processo aberto: $name $($running[0].Path)";return $running[0].Path}
+ $exe=@{'Chrome'='chrome.exe';'Opera'='opera.exe';'Opera GX'='opera.exe';'Firefox'='firefox.exe'}[$name]
+ $cmd=Get-Command $exe -ErrorAction SilentlyContinue
+ if($cmd -and (BrowserFromPath $cmd.Source) -eq $name){return (PreferLauncher $cmd.Source)}
+ $keys=@($exe)
+ if($name -like 'Opera*'){$keys+= 'launcher.exe'}
+ foreach($key in $keys){
+  foreach($reg in @("HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\$key","HKLM:\Software\Microsoft\Windows\CurrentVersion\App Paths\$key","HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\$key")){
+   if(Test-Path $reg){$v=(Get-Item $reg).GetValue('');if($v){$v=$v.Trim('"');if((BrowserFromPath $v) -eq $name -and (Test-Path -LiteralPath $v -PathType Leaf)){return (PreferLauncher $v)}}}
+  }
+ }
+ $roots=@($env:ProgramFiles,[Environment]::GetEnvironmentVariable('ProgramFiles(x86)'),$env:LOCALAPPDATA)
+ $rel=@{'Chrome'=@('Google\Chrome\Application\chrome.exe');'Opera'=@('Programs\Opera\launcher.exe','Opera\launcher.exe','Programs\Opera\opera.exe','Opera\opera.exe');'Opera GX'=@('Programs\Opera GX\launcher.exe','Opera GX\launcher.exe','Programs\Opera GX\opera.exe','Opera GX\opera.exe');'Firefox'=@('Mozilla Firefox\firefox.exe')}[$name]
+ foreach($p in $roots){if(-not $p){continue};foreach($r in $rel){$v=Join-Path $p $r;if(Test-Path -LiteralPath $v -PathType Leaf){return $v}}}
+ return $null
+}
+function ShowDetection {
+ $name=[string]$box.SelectedItem
+ if(-not $name){$pathLabel.Text='Escolha um navegador.';$go.Enabled=$false;return}
+ $exe=FindBrowser $name
+ if($exe){$pathLabel.Text=$exe;$go.Enabled=$true;Log "Executavel selecionado: $name $exe"}
+ else{$pathLabel.Text='Nao localizado. Use Localizar .exe ou abra a pagina de extensoes manualmente.';$go.Enabled=$true;Log "Nao localizado: $name"}
+}
+$box.Add_SelectedIndexChanged({$script:manualPath=$null;ShowDetection})
+$detect.Add_Click({$script:manualPath=$null;ShowDetection})
+$browse.Add_Click({
+ if(-not $box.SelectedItem){return}
+ $dialog=New-Object System.Windows.Forms.OpenFileDialog
+ $dialog.Filter='Executaveis (*.exe)|*.exe'
+ $dialog.Title='Selecione o executavel do navegador escolhido'
+ $dialog.CheckFileExists=$true
+ try{if($dialog.ShowDialog($form) -eq 'OK'){
+  $leaf=[IO.Path]::GetFileName($dialog.FileName)
+  $allowed=@{'Chrome'=@('chrome.exe');'Opera'=@('opera.exe','launcher.exe');'Opera GX'=@('opera.exe','launcher.exe');'Firefox'=@('firefox.exe')}[[string]$box.SelectedItem]
+  if($allowed -inotcontains $leaf){[void][System.Windows.Forms.MessageBox]::Show($form,'Nome de executavel incompativel.','BAIXAR VIDEOS');return}
+  $script:manualPath=$dialog.FileName;ShowDetection
+ }}finally{$dialog.Dispose()}
+})
+$form.Add_Shown({
+ $open=@(RunningBrowsers | Select-Object -ExpandProperty Name -Unique)
+ if($open.Count -eq 1){$box.SelectedItem=$open[0];$status.Text='Navegador aberto detectado automaticamente.'}
+ elseif($open.Count -gt 1){$status.Text='Navegadores abertos: '+($open -join ', ')+'. Escolha o desejado.';$go.Enabled=$false}
+ else{$status.Text='Escolha o navegador instalado.';$go.Enabled=$false}
+})
 $go.Add_Click({
   $script:busy=$true;$script:result=0;$go.Enabled=$false;$quit.Enabled=$false
   try{
@@ -93,14 +192,16 @@ $go.Add_Click({
     if($name -eq 'Firefox' -and -not $manifest.background.scripts){throw 'Este pacote foi preparado para Chrome/Opera. Use a pasta original ou o pacote Firefox.'}
     if($name -ne 'Firefox' -and -not $manifest.background.service_worker){throw 'Este pacote foi preparado para Firefox. Use a pasta original ou o pacote Chrome/Opera.'}
     $exe=FindBrowser $name
-    $url=@{'Chrome'='chrome://extensions/';'Opera'='opera://extensions/';'Firefox'='about:debugging#/runtime/this-firefox'}[$name]
+    $url=@{'Chrome'='chrome://extensions/';'Opera'='opera://extensions/';'Opera GX'='opera://extensions/';'Firefox'='about:debugging#/runtime/this-firefox'}[$name]
     $target=if($name -eq 'Firefox'){Join-Path $root 'manifest.json'}else{$root}
     [System.Windows.Forms.Clipboard]::SetText($target)
     Step 75 'Caminho local copiado para a area de transferencia'
-    if($exe){Start-Process -FilePath $exe -ArgumentList $url}else{[void][System.Windows.Forms.MessageBox]::Show($form,"Navegador nao localizado. Abra-o e digite: $url",'Abrir manualmente')}
+    if(-not $exe){throw "Navegador nao localizado. Use Localizar .exe ou abra $url no navegador existente. O caminho da extensao ja foi copiado."}
+    Log "Abrindo $name pelo executavel: $exe"
+    Start-Process -FilePath $exe -ArgumentList $url -ErrorAction Stop
     $steps=if($name -eq 'Firefox'){"Clique em Carregar extensao temporaria e cole o caminho do manifest.json. O Firefox remove esta instalacao ao reiniciar."}else{"Ative Modo desenvolvedor, clique em Carregar sem compactacao e cole o caminho da pasta. Confirme as permissoes no navegador."}
     [void][System.Windows.Forms.MessageBox]::Show($form,"$steps`n`n$target",'Confirmacao no navegador')
-    Step 100 'Assistente concluido. Instalacao no navegador ainda nao confirmada.'
+    Step 90 'Aguardando confirmacao no navegador. Instalacao nao confirmada.'
     Add-Content -LiteralPath $log -Value ("$(Get-Date -Format o) $name $($manifest.version) assistente concluido; instalacao manual pendente")
   }catch{try{Add-Content -LiteralPath $log -Value $_.Exception.Message}catch{};Fail $_.Exception.Message}
   finally{$script:busy=$false;$go.Enabled=$true;$quit.Enabled=$true}

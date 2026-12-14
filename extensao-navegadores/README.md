@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.2.4 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.2.5 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -70,3 +70,8 @@ Abra INSTALAR_NAVEGADOR.vbs (interface grafica) dentro desta pasta. INSTALAR_NAV
 - Identificador efêmero do documento evita reutilizar seleção e aceitar lotes após recarga da mesma URL, no ponto de validação. Frame principal explícito e prevenção de verificações automáticas sobrepostas. Não elimina toda corrida de navegação durante transferências nem detecta mudanças de rota sem recarregar. Após atualizar a extensão, recarregue as páginas abertas.
 - `GERAR_PACOTES.bat` / `GERAR_PACOTES.ps1`: gerador local Windows de três ZIPs em `pacotes/`, com manifesto específico por navegador, lista explícita de 19 arquivos, assistente incluso, verificação de entradas e SHA-256. Extrair o ZIP e executar o assistente. Não são CRX/XPI assinados, não substituem a confirmação do navegador. Nenhum ZIP gerado ou validado nesta rodada (PowerShell/Windows não executados). Referência: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background .
 - 1000 verificações assíncronas com APIs simuladas executadas no avaliador JS; teste reproduzível `node testes/document.test.cjs`. Sintaxe JS e referências de IDs conferidas. Instalação real, ZIPs, assinatura e downloads E2E não homologados. Desktop e instaladores existentes preservados.
+
+## 0.2.5 — Correção do instalador Windows
+- Busca o executável de processos abertos via Get-Process e CIM, depois PATH, App Paths e diretórios usuais. Opera GX como opção separada; caminhos personalizados podem ser escolhidos manualmente. A classificação Opera/GX depende do nome do caminho.
+- Mostra o executável encontrado, permite detectar novamente, localizar EXE, copiar caminho da extensão e abrir a pasta. Se não encontrar o navegador, informa falha (não 100%). Abre a página de extensões; carregamento descompactado e confirmação são manuais, sem alterar políticas. Log em `%LOCALAPPDATA%/BAIXAR-VIDEOS-navegador.log`. Fonte: https://help.opera.com/en/extensions/testing/ .
+- Revisão estática; Windows/PowerShell e instalação real não executados nesta rodada. Desktop V6, gerador de pacotes e ícone original preservados. Sem EXE ou pacote assinado. NÃO HOMOLOGADA.
