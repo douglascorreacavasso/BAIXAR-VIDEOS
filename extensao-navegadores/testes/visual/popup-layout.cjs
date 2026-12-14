@@ -31,6 +31,15 @@ const css=fs.readFileSync(path.join(root,"popup.css"),"utf8");
     const prefix=width+"x"+height+"-"+theme+"-"+(expanded?"open":"closed");
     await page.locator("main").evaluate(el=>el.scrollTop=0);
     await page.screenshot({path:path.join(out,prefix+"-top.png")});
+    const contrast=await page.evaluate(()=>{
+      const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number);
+      const lum=c=>c.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+      return [...document.querySelectorAll('button:not(:disabled):not(.icon)')].filter(b=>b.getClientRects().length).map(b=>{
+        const s=getComputedStyle(b),a=lum(rgb(s.color)),z=lum(rgb(s.backgroundColor));
+        return {text:b.textContent,ratio:(Math.max(a,z)+.05)/(Math.min(a,z)+.05)};
+      });
+    });
+    for(const c of contrast)assert.ok(c.ratio>=4.5,prefix+" insufficient contrast: "+c.text+" "+c.ratio);
     const geometry=await page.evaluate(()=>{
       const main=document.querySelector("main"),footer=document.querySelector("footer"),r=footer.getBoundingClientRect(),m=main.getBoundingClientRect();
       return {overflow:main.scrollHeight>main.clientHeight,horizontal:document.documentElement.scrollWidth<=innerWidth+1,footerVisible:r.top>=0&&r.bottom<=innerHeight+1,mainAboveFooter:m.bottom<=r.top+1,footerTop:r.top};

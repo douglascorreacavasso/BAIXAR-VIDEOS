@@ -22,6 +22,17 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: douglascorreacavasso/CIS
+          ref: 27ee8c72721517dadf7801598f1a1265be7b9cb1
+          path: .cis-audit
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CIS audit dependencies
+        run: python -m pip install numpy opencv-python-headless
       - name: Compile and test both executables
         shell: powershell
         run: |
@@ -34,6 +45,8 @@ jobs:
             if ($scripts.Count -ne 0) { throw "Scripts soltos: $folder" }
             if (@(Get-ChildItem -LiteralPath $folder -Filter '*.exe' -File).Count -ne 1) { throw "Esperado exatamente um EXE: $folder" }
           }
+      - name: Evaluate native rendered installer with CIS
+        run: python extensao-navegadores/testes/visual/cis-audit.py evidencia-instalador .cis-audit
       - uses: actions/upload-artifact@v4
         with:
           name: BAIXAR-VIDEOS-DOIS-EXECUTAVEIS
