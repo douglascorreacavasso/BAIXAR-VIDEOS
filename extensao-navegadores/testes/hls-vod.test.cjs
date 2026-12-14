@@ -16,7 +16,7 @@ const text="#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:5\n#EXTINF:5,\na.ts
  try{
   await assert.rejects(assemble("https://example.test/index.m3u8",output,{fetcher}));assert.equal(requests.length,0);
   const result=await assemble("https://example.test/index.m3u8",output,{authorized:true,fetcher});
-  assert.deepEqual(result,{segments:2,duration:9,bytes:1128});assert.deepEqual(await fs.readFile(output),Buffer.concat([ts,ts]));
+  assert.deepEqual(result,{segments:2,duration:9,bytes:1128,sha256:require("node:crypto").createHash("sha256").update(Buffer.concat([ts,ts])).digest("hex")});assert.deepEqual(await fs.readFile(output),Buffer.concat([ts,ts]));
   await assert.rejects(assemble("https://example.test/index.m3u8",output,{authorized:true,fetcher}));assert.equal((await fs.stat(output)).size,1128);
   await assert.rejects(assemble("https://example.test/index.m3u8",badout,{authorized:true,fetcher:async url=>new Response(url.endsWith(".m3u8")?text:Buffer.alloc(564))}));await assert.rejects(fs.stat(badout));
   console.log("HLS VOD: parser, protecao, integridade, montagem e limpeza aprovados");

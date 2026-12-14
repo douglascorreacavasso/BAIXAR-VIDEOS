@@ -1,6 +1,7 @@
 "use strict";
 const fs=require("node:fs/promises");
 const path=require("node:path");
+const {createHash,randomUUID}=require("node:crypto");
 function parseVod(text){
  if(typeof text!=="string"||text.length>1048576)throw Error("Playlist invalida ou muito grande");
  const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -44,7 +45,7 @@ async function fetchBounded(url,max,fetcher=fetch,signal){
  const timeout=AbortSignal.timeout(60000);
  const combined=signal?AbortSignal.any([signal,timeout]):timeout;
  const response=await fetcher(url.href,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:combined});
- if(!response.ok||response.status!==200||!response.body)throw Error("Resposta HTTP invalida");
+ if(!response.ok||response.status!==200||!response.body){await response.body?.cancel().catch(()=>{});throw Error("Resposta HTTP invalida");}
  const declared=Number(response.headers.get("content-length"));
  if(declared>max){await response.body.cancel();throw Error("Limite de bytes excedido");}
  const chunks=[];let count=0;
@@ -65,22 +66,32 @@ async function assemble(url,output,options={}){
  const urls=playlist.segments.map(s=>validateUrl(s,u.href));
  options.signal?.throwIfAborted();
  const target=path.resolve(output);
- let handle,created=false,bytes=0,complete=false;
+ // Refuse an existing target early, and enforce non-overwrite again at publication.
+ try{await fs.lstat(target);throw Error("Arquivo de destino ja existe");}catch(e){if(e.code!=="ENOENT")throw e;}
+ const partial=path.join(path.dirname(target),".bv-"+randomUUID()+".part");
+ const hash=createHash("sha256");
+ let handle,created=false,bytes=0;
  try{
-  handle=await fs.open(target,"wx");created=true;
+  handle=await fs.open(partial,"wx");created=true;
   for(let i=0;i<urls.length;i++){
    options.signal?.throwIfAborted();
    const segment=await fetchBounded(urls[i],Math.min(64*1024*1024,1024*1024*1024-bytes),fetcher,options.signal);
    options.signal?.throwIfAborted();
    if(!isTransportStream(segment))throw Error("Segmento nao e MPEG-TS claro suportado");
-   await handle.writeFile(segment);bytes+=segment.length;
+   await handle.writeFile(segment);hash.update(segment);bytes+=segment.length;
    options.progress?.({current:i+1,total:urls.length,bytes});
   }
   options.signal?.throwIfAborted();
-  await handle.sync();options.signal?.throwIfAborted();complete=true;
-  return {segments:urls.length,duration:playlist.duration,bytes};
+  await handle.sync();
+  await handle.close();handle=null;
+  options.signal?.throwIfAborted();
+  const sha256=hash.digest("hex");
+  // Same-directory hard link publishes a complete file atomically and never replaces an existing target.
+  // Filesystems without hard links fail closed rather than silently using an unsafe overwrite.
+  await fs.link(partial,target);
+  return {segments:urls.length,duration:playlist.duration,bytes,sha256};
  }finally{
-  try{if(handle)await handle.close();}finally{if(created&&!complete)await fs.unlink(target).catch(()=>{});}
+  try{if(handle)await handle.close();}finally{if(created)await fs.unlink(partial).catch(()=>{});}
  }
 }
 module.exports={parseVod,isTransportStream,validateUrl,assemble};
