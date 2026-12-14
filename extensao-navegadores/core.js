@@ -44,3 +44,26 @@ function canRetryAuto(d){if(!d)return true;if(d.state==="interrupted"){return ![
 function hashStatus(actual,expected,seen){const e=String(expected||"").trim().toLowerCase();if(e&&!/^[0-9a-f]{64}$/.test(e))return "invalid";if(e&&e!==actual)return "mismatch";if(seen.has(actual))return "duplicate";return e?"match":"computed";}
 function batchSlots(active,limit=3){return Math.max(0,Math.min(3,Math.floor(Number.isFinite(limit)?limit:3))-Math.max(0,Math.floor(Number.isFinite(active)?active:3)));}
 function validRelativePath(p){return typeof p==="string"&&p.length>0&&p.length<=240&&p.split("/").every(s=>s&&s!=="."&&s!==".."&&!/[\u0000-\u001f\\:*?"<>|]/.test(s)&&!/[. ]$/.test(s));}
+
+
+/* Only candidates in the fresh top-frame scan may start a new manual transfer. */
+function admitScanned(items,scanned){
+ const allowed=new Set((Array.isArray(scanned)?scanned:[]).filter(x=>x&&typeof x.url==="string"&&!x.protected).map(x=>x.url));
+ const seen=new Set(),indices=new Set(),accepted=[],rejected=[];
+ for(const v of items){
+  if(!v||!Number.isInteger(v.index)||v.index<0||indices.has(v.index)){continue;}
+  indices.add(v.index);
+  if(typeof v.url!=="string"||!allowed.has(v.url)||seen.has(v.url)||!validRelativePath(v.filename)){rejected.push(v.index);continue;}
+  seen.add(v.url);accepted.push(v);
+ }
+ return {accepted,rejected};
+}
+function sortMedia(items,mode){
+ const priority={video:0,audio:1,file:2,image:3};
+ const title=(a,b)=>String(a.title||"").localeCompare(String(b.title||""),undefined,{numeric:true,sensitivity:"base"});
+ const out=items.slice();
+ if(mode==="type")out.sort((a,b)=>(priority[a.kind]??9)-(priority[b.kind]??9)||title(a,b));
+ if(mode==="name")out.sort(title);
+ if(mode==="resolution")out.sort((a,b)=>(Number.isFinite(b.height)?b.height:0)-(Number.isFinite(a.height)?a.height:0)||title(a,b));
+ return out;
+}

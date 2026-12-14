@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.2.2 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.2.3 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -60,3 +60,8 @@ Abra INSTALAR_NAVEGADOR.vbs (interface grafica) dentro desta pasta. INSTALAR_NAV
 - Corrige seleção de itens ocultos, submissões simultâneas no popup, revalidação da aba após busca, restauração de foco/rolagem e retomada de atualização após falha inicial. Marcar visíveis e desmarcar todos.
 - Miniatura quando o próprio elemento de vídeo fornece poster HTTP(S) da mesma origem; sem extrair quadros nem contornar proteção. Consulta manual de tamanho para até seis arquivos diretos da mesma origem, HEAD sem credenciais, sem redirecionamento, timeout por arquivo, rejeita respostas parciais, comprimidas e HTML. Tamanho informado pelo servidor, não verificação de integridade; pode estar indisponível. Nenhuma nova permissão. Instaladores e V6 preservados.
 - Sintaxe, referências de IDs e teste sintético de 100.000 casos do parser de tamanho no avaliador JS. Sem homologação de navegador, rede real ou Windows.
+
+## 0.2.3 — 2026-12-14
+- Ordenação persistente por tipo (vídeos primeiro), nome, resolução ou ordem da página. Contagem por categoria e navegação no reprodutor seguindo a ordenação. Não modifica a ordem original dos dados.
+- Antes de iniciar lote ou gravar fila persistente, o worker pede nova leitura do frame principal, verifica a aba antes/depois, rejeita itens que sumiram, proteção conhecida, duplicatas no lote e caminhos inválidos. Falha de leitura impede admissão. Não detecta toda forma de proteção; não verifica novamente após persistência, e não representa autorização de cópia. Corrige duplicação do menu de contexto na atualização.
+- 200004 assertivas em 100000 iterações sintéticas e quatro verificações de ordenação no avaliador JS. Reprodução: node testes/admission.test.cjs. Node local e APIs reais não executados nesta rodada; sem homologação de instalação ou downloads. Instaladores, ícones e desktop preservados.

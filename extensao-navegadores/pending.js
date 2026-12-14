@@ -28,7 +28,7 @@ async function pendingMessage(m,s){
  if(m.type==="enqueue"){
   if(!popup||s.tab||!Array.isArray(m.items)||m.items.length>1000||m.consent!==true)return {error:"Invalid request"};
   const tab=await api.tabs.get(m.tabId);if(tab.incognito||tab.url!==m.page)return {error:"Page changed or private tab"};
-  const r=queuePlan(queueRecover(await getJobs(),Date.now()),m.items,Date.now(),()=>crypto.randomUUID());await putJobs(r.jobs);
+  const plan=admitScanned(m.items,await freshCandidates(m.tabId,m.page));const r=queuePlan(queueRecover(await getJobs(),Date.now()),plan.accepted,Date.now(),()=>crypto.randomUUID());r.rejected.push(...plan.rejected);await putJobs(r.jobs);
   await schedulePending();try{await drainPending();}catch{ /* saved jobs remain recoverable */ }
   return {accepted:r.accepted,rejected:r.rejected};
  }

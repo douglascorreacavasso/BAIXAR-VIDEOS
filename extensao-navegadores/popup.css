@@ -2,3 +2,5 @@
 .brand strong{display:flex;align-items:center;gap:8px}.brandIcon{width:30px;height:30px;object-fit:contain}
 
 .card .preview{position:relative;overflow:hidden}.card .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.compact button{font-size:12px;padding:6px}.card .preview:focus-visible{z-index:1}
+
+#types{display:block;color:var(--muted);font-size:12px;margin:6px 0}#sort{font-size:13px}
