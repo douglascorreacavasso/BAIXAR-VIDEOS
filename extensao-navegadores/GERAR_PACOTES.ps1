@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 $root=$PSScriptRoot
 $manifest=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw | ConvertFrom-Json
 if($manifest.manifest_version -ne 3 -or $manifest.version -notmatch '^\d+\.\d+\.\d+$'){throw 'Manifesto invalido'}
-$names=@('manifest.json','popup.html','popup.css','popup.js','core.js','content.js','background.js','pending.js','history.html','history.css','history.js','verify.html','verify.js','instalado.html','instalado.js','icone.png','icone.ico','README.md','INSTALAR_NAVEGADOR.vbs','INSTALAR_NAVEGADOR.bat','instalar_navegador.ps1','INSTALAR_CHROME.bat','INSTALAR_OPERA.bat','INSTALAR_OPERA_GX.bat','INSTALAR_FIREFOX.bat','INSTALAR_EDGE.bat','INSTALAR_BRAVE.bat','INSTALAR_VIVALDI.bat')
+$names=@('manifest.json','popup.html','popup.css','popup.js','core.js','content.js','background.js','pending.js','history.html','history.css','history.js','verify.html','verify.js','instalado.html','instalado.js','converter.html','converter.js','converter.css','icone.png','icone.ico','README.md','INSTALAR_NAVEGADOR.vbs','INSTALAR_NAVEGADOR.bat','instalar_navegador.ps1','INSTALAR_CHROME.bat','INSTALAR_OPERA.bat','INSTALAR_OPERA_GX.bat','INSTALAR_FIREFOX.bat','INSTALAR_EDGE.bat','INSTALAR_BRAVE.bat','INSTALAR_VIVALDI.bat')
 foreach($name in $names){if(-not(Test-Path -LiteralPath (Join-Path $root $name) -PathType Leaf)){throw "Arquivo ausente: $name"}}
 [void](New-Item -ItemType Directory -Path $OutputDirectory -Force)
 $out=(Resolve-Path -LiteralPath $OutputDirectory).Path

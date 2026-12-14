@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.3.2 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.3.3 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -101,3 +101,6 @@ Resource Timing/PerformanceObserver complementam a identificação de URLs HTTP(
 
 ## 0.3.2 — Correção de regressão no reconhecimento de mídia
 O parser anterior usava apenas o último componente do caminho, que ficava vazio para endpoints terminados em `.mp4/`. Agora reconhece a extensão do componente final não vazio somente para formatos de vídeo/áudio conhecidos, sem reescrever o endereço nem remover parâmetros. Elementos com indicação nodownload, mídia criptografada conhecida ou srcObject ficam fora da lista de arquivos diretos. Reprodutores externos são sinalizados separadamente com base em atributos do iframe, sem ler o documento de outra origem, sem tratá-los como arquivos ou prometer download. A declaração encrypted-media é capacidade do iframe, não prova DRM. Diagnóstico não guarda URLs. 13005 verificações sintéticas de caminhos/indicadores executadas no avaliador JS, cinco testes URL adicionais publicados para Node (não executados aqui). Sem novas permissões. Não foram acessados sites de exemplo, baixadas mídias ou reproduzidos conteúdos. Desktop e instaladores preservados. Opera real não homologado; WebRequest permanece pendente.
+
+## 0.3.3 — Conversor e prévia
+Ferramentas > Conversor local abre uma aba da extensão para selecionar mídia local, converter, verificar a reprodução e baixar o mesmo Blob usado na prévia. Automático tenta formatos suportados pelo navegador em sequência; seleção explícita não muda o formato silenciosamente. MP4/WebM e áudio dependem de MediaRecorder/captureStream; vídeo recodificado em tempo real, até 5 minutos, 100 MiB de entrada e 200 MiB de saída. PNG/JPEG/WebP estáticos por canvas; até 20 MP. Cancelamento, retentativa, teste de reprodução inicial, sem garantia de integridade integral ou preservação de todas as faixas. A prévia original no popup ganha retentativa. Não converte automaticamente URLs de sites nem contorna proteções; selecione um arquivo já obtido por meio autorizado. Sem novas permissões. 7000 verificações sintéticas de seleção de formato, nome e validação do Blob executadas no avaliador JS. Não foram executadas conversões reais nesta rodada. Instaladores e gerador incluem os novos arquivos; desktop e ícone preservados. NÃO HOMOLOGADA.

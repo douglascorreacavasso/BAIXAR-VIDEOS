@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $root = $PSScriptRoot
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'BAIXAR VIDEOS | Instalador 0.2.8'
+$form.Text = 'BAIXAR VIDEOS | Instalador 0.3.3'
 $form.Size = New-Object System.Drawing.Size(660,710)
 $form.StartPosition = 'CenterScreen'
 $form.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#101827')
@@ -74,7 +74,7 @@ $script:preparedPath=$null
 
 function PrepareBrowserFolder([string]$name) {
  $engine=if($name -eq 'Firefox'){'firefox'}else{'chromium'}
- $names=@('popup.html','popup.css','popup.js','core.js','content.js','background.js','pending.js','history.html','history.css','history.js','verify.html','verify.js','instalado.html','instalado.js','icone.png','icone.ico')
+ $names=@('popup.html','popup.css','popup.js','core.js','content.js','background.js','pending.js','history.html','history.css','history.js','verify.html','verify.js','instalado.html','instalado.js','converter.html','converter.js','converter.css','icone.png','icone.ico')
  $m=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw | ConvertFrom-Json
  if($m.manifest_version -ne 3 -or $m.version -notmatch '^\d+\.\d+\.\d+$'){throw 'Manifesto invalido.'}
  if($engine -eq 'firefox'){

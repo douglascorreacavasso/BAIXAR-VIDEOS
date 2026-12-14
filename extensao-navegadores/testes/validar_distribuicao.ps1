@@ -18,7 +18,7 @@ foreach($browser in @('chrome','opera','opera-gx','firefox','edge','brave','viva
  if((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ine $expected){throw "Hash incorreto: $zip"}
  $a=[IO.Compression.ZipFile]::OpenRead($zip)
  try{
-  foreach($name in @('manifest.json','popup.html','background.js','instalado.html','instalado.js','icone.png','icone.ico','INSTALAR_NAVEGADOR.bat','INSTALAR_NAVEGADOR.vbs','instalar_navegador.ps1')){if(-not $a.GetEntry($name)){throw "Ausente: $name em $browser"}}
+  foreach($name in @('manifest.json','popup.html','background.js','instalado.html','instalado.js','converter.html','converter.js','converter.css','icone.png','icone.ico','INSTALAR_NAVEGADOR.bat','INSTALAR_NAVEGADOR.vbs','instalar_navegador.ps1')){if(-not $a.GetEntry($name)){throw "Ausente: $name em $browser"}}
   $r=New-Object IO.StreamReader($a.GetEntry('manifest.json').Open())
   try{$m=$r.ReadToEnd()|ConvertFrom-Json}finally{$r.Dispose()}
   if($m.version -ne $manifest.version){throw 'Versao incorreta'}
