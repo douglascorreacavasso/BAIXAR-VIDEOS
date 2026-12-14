@@ -189,7 +189,7 @@ function toolVisible(category,allowed){return String(allowed||"").split(" ").inc
 /* Diagnostic only: no URL, token, frame pixels, cookies or media bytes leave the frame. */
 function frameMediaMetadata(expectedOrigin,expectedPath){
  if(location.origin!==expectedOrigin||(typeof expectedPath==="string"&&location.pathname!==expectedPath))return null;
- const out={video:0,audio:0,playing:0,blob:0,restricted:0,poster:0,hls:0,dash:0,segments:0,caption:0,width:0,height:0,position:null,duration:null,paused:0,buffering:0,ended:0,notReady:0,errors:0,shadowRoots:0,limited:false,downloadLinks:0,posterReady:0,frameReady:0};
+ const out={video:0,audio:0,playing:0,blob:0,restricted:0,poster:0,hls:0,dash:0,segments:0,caption:0,width:0,height:0,position:null,duration:null,paused:0,buffering:0,ended:0,notReady:0,errors:0,shadowRoots:0,limited:false,downloadLinks:0,posterReady:0,frameReady:0,errorAborted:0,errorNetwork:0,errorDecode:0,errorUnsupported:0,errorUnknown:0,networkEmpty:0,networkIdle:0,networkLoading:0,networkNoSource:0};
  // Open roots only; inspect visible page structure without collecting URLs or pixels.
  const roots=[document],seen=new Set(roots),media=[];
  let visited=0;
@@ -221,12 +221,18 @@ function frameMediaMetadata(expectedOrigin,expectedPath){
    if(out.video===1){out.position=Number.isFinite(v.currentTime)?Math.floor(v.currentTime):null;out.duration=Number.isFinite(v.duration)?Math.floor(v.duration):null;}
    else{out.position=null;out.duration=null;}
   }else out.audio++;
-  if(v.error)out.errors++;
+  if(v.error){
+   out.errors++;
+   const errorKey=({1:"errorAborted",2:"errorNetwork",3:"errorDecode",4:"errorUnsupported"})[v.error.code]||"errorUnknown";
+   out[errorKey]++;
+  }
   else if(v.ended)out.ended++;
   else if(v.readyState===0)out.notReady++;
   else if(v.paused)out.paused++;
   else if(v.readyState<3||v.seeking)out.buffering++;
   else out.playing++;
+  const networkKey=({0:"networkEmpty",1:"networkIdle",2:"networkLoading",3:"networkNoSource"})[v.networkState];
+  if(networkKey)out[networkKey]++;
   if(String(v.currentSrc||v.src||"").startsWith("blob:"))out.blob++;
   const restricted=!!(v.mediaKeys||v.controlsList?.contains("nodownload")||v.srcObject||String(v.getAttribute?.("controlslist")||"").toLowerCase().split(/\s+/).includes("nodownload"));
   if(restricted)out.restricted++;
@@ -308,7 +314,7 @@ function frameSelectionFromScan(scan,page){
 function frameDiagnosticReport(s,at,version){
  if(!s||!Number.isFinite(at)||Math.abs(at)>8640000000000000)return null;
  const clean={};
- for(const k of ["video","audio","playing","paused","buffering","ended","notReady","errors","restricted","poster","posterReady","frameReady","downloadLinks","hls","dash","segments","caption","shadowRoots","width","height","position","duration"]){
+ for(const k of ["video","audio","playing","paused","buffering","ended","notReady","errors","restricted","poster","posterReady","frameReady","downloadLinks","hls","dash","segments","caption","shadowRoots","width","height","position","duration","blob","errorAborted","errorNetwork","errorDecode","errorUnsupported","errorUnknown","networkEmpty","networkIdle","networkLoading","networkNoSource"]){
   const v=s[k];clean[k]=Number.isSafeInteger(v)&&v>=0?v:null;
  }
  return {version:typeof version==="string"&&/^\d+\.\d+\.\d+$/.test(version)?version:"unknown",timestamp:new Date(at).toISOString(),classification:frameDiagnosis(clean),preview:framePreviewStatus(clean),limited:s.limited===true,metadata:clean};

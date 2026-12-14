@@ -158,3 +158,6 @@ O painel de player externo permite copiar um JSON de metadados numéricos, estad
 
 ### 0.4.11 — Miniaturas diretas e relatório manual
 A lista de arquivos diretos invalida miniaturas e tentativas quando o vídeo sai da lista ou passa a ser restrito. Respostas tardias são descartadas quando mudam a página ou o documento e somente candidatos ainda admitidos podem receber JPEGs válidos e limitados. Se o navegador negar acesso à área de transferência, o relatório sanitizado aparece em um campo de texto selecionável para cópia manual. Não foi acrescentada captura de quadros de players externos. Validação em navegador real permanece necessária.
+
+### 0.4.12 — Diagnóstico de falhas de reprodução
+Diferencia erros de interrupção, rede, decodificação, formato/fonte incompatível e desconhecido por códigos padronizados do elemento de mídia. Registra os estados de rede sem copiar mensagens livres nem endereços. Corrige a omissão do contador blob no relatório sanitizado, permitindo que a classificação exportada corresponda à classificação do painel. Não adiciona captura ou extração de conteúdo externo. A validação prática em navegador permanece necessária.

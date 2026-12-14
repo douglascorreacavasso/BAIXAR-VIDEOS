@@ -49,7 +49,7 @@ let frameSession=null,frameBusy=false,lastFrameProbe=0,frameSample=null,frameRep
 function currentFrameSelection(){
  return tab?frameSelectionFromScan(data,tab.url):null;
 }
-function clearFrameSample(resetClock=true){frameSample=null;frameReport=null;$("copyFrameReport").disabled=true;$("frameReportText").hidden=true;$("frameReportText").value="";if(resetClock)lastFrameProbe=0;$("frameProgress").textContent="";$("framePreviewStatus").textContent="";}
+function clearFrameSample(resetClock=true){frameSample=null;frameReport=null;$("copyFrameReport").disabled=true;$("frameReportText").hidden=true;$("frameReportText").value="";if(resetClock)lastFrameProbe=0;$("frameProgress").textContent="";$("framePreviewStatus").textContent="";$("frameErrorDetails").textContent="";}
 
 function contextTools(){
  const category=$("filter").value;for(const e of document.querySelectorAll("[data-tools-for]"))e.hidden=!toolVisible(category,e.dataset.toolsFor);
@@ -97,6 +97,10 @@ async function inspectFrame(start=false){
   const s=result?.result;if(!s)throw Error(tr("Frame não acessível.","Frame inaccessible."));
   const previewLabels={restricted:tr("Prévia indisponível: mídia restrita.","Preview unavailable: restricted media."),"poster-declared":tr("Imagem de capa declarada; conteúdo ainda não verificado.","Poster declared; image not verified."),"frame-ready":tr("Quadro de vídeo disponível no player; miniatura não extraída.","Video frame ready in player; thumbnail not extracted."),"poster-unconfirmed":tr("Sinal de imagem de capa, sem confirmação.","Unconfirmed poster signal."),waiting:tr("Aguardando dados de imagem do vídeo.","Waiting for video image data."),"no-video":tr("Nenhum vídeo identificado para prévia.","No video identified for preview.")};
   $("framePreviewStatus").textContent=previewLabels[framePreviewStatus(s)]+(s.downloadLinks>0?" · "+s.downloadLinks+tr(" link(s) explícito(s) de download no player; use o controle original do site."," explicit download link(s) in player; use the original site control."): " · "+tr("Nenhum link explícito de download observado.","No explicit download link observed."));
+  const errorParts=[
+   [s.errorAborted,tr("interrompido","aborted")],[s.errorNetwork,tr("rede","network")],[s.errorDecode,tr("decodificação","decode")],[s.errorUnsupported,tr("formato/fonte incompatível","unsupported source")],[s.errorUnknown,tr("desconhecido","unknown")]
+  ].filter(([n])=>n>0).map(([n,label])=>n+" "+label);
+  $("frameErrorDetails").textContent=(errorParts.length?tr("Erros de mídia: ","Media errors: ")+errorParts.join(" · ")+". ":"")+(s.networkNoSource>0?tr("Elementos sem fonte utilizável: ","Elements without usable source: ")+s.networkNoSource+". ":"")+(s.networkLoading>0?tr("Elementos carregando: ","Loading elements: ")+s.networkLoading+".":"");
   const labels={hls:"Sinais HLS observados",dash:"Sinais DASH observados",mixed:"Sinais HLS e DASH observados",blob:"Fonte blob; transmissão não confirmada",restricted:"Restrição declarada ou conhecida",media:"Elemento multimídia identificado","no-media":"Nenhum elemento multimídia"};
   const sample={documentId:frame.documentId||null,position:s.position,playing:s.playing,at:Date.now()};
   const change=framePlaybackChange(frameSample,sample);frameSample=sample;
