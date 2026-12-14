@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.2.0 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.2.1 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -52,3 +52,6 @@ Teste executado no avaliador JavaScript: 100000 iterações sintéticas do model
 
 ## 0.2.0 — 2026-12-14
 Interface híbrida compacta: lista atualizada a cada 2 s enquanto popup visível, busca, filtros, download individual pela fila existente, prévia direta acionada pelo usuário, navegação entre prévias, abertura em outra aba, configurações e ferramentas recolhíveis, tema claro/escuro persistente. Contador atualizado durante busca e limpo ao navegar. Limpar lista oculta resultados atuais até busca manual. Resolução e duração quando fornecidas pelo elemento de mídia; tamanho indisponível, sem sondagem de rede; ícones em vez de miniaturas reais. Sem novas permissões. V6 preservada; ícone unificado original não localizado. Sem DRM ou streaming segmentado. Sintaxe e consistência de IDs verificadas no avaliador JS; instalação, UI e downloads reais não homologados.
+
+## 0.2.1 — Instalacao local (Windows)
+Abra INSTALAR_NAVEGADOR.vbs (interface grafica) dentro desta pasta. INSTALAR_NAVEGADOR.bat e apenas um iniciador alternativo. O assistente verifica arquivos, copia o caminho local e abre a pagina de extensoes do navegador escolhido. A etapa final e manual: Chrome/Opera carregar sem compactacao; Firefox carregar manifest.json temporariamente. Nao altera politicas de seguranca nem instala extensoes silenciosamente. Icones copiados do desktop V6. Em outros sistemas, siga as instrucoes manuais anteriores. Scripts nao homologados em Windows; sem pacote assinado, instalador EXE ou publicacao nas lojas.

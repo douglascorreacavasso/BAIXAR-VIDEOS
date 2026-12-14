@@ -28,3 +28,6 @@ Motores de fora: yt-dlp, ffmpeg, streamlink, Microsoft Edge (Playwright). O apre
 e o que ele aprende com o seu uso em `dados/`) é próprio do programa.
 Backup das versões antigas: `E:\BACKUPS_CLAUDE\BAIXAR_VIDEOS_V1_a_V5_2026-11-15.zip`.
 Testes: `testes\` (gerador de páginas, servidor local de sites falsos, baterias).
+
+## Instalacao grafica local (Windows) — experimental
+Execute `INSTALAR_WINDOWS.vbs` na pasta V6. `INSTALAR_WINDOWS.bat` e um iniciador alternativo. O assistente usa os arquivos locais, verifica Python 3.12/winget, cria ou reaproveita .venv, instala bibliotecas e FFmpeg, testa importacoes, gera atalhos com icone original e oferece abrir a janela. Requer internet para dependencias ausentes; nao e um pacote offline. As porcentagens indicam etapas concluidas, nao bytes; a barra fica indeterminada durante comandos. Log: `dados/instalacao.log`. `ABRIR_BAIXAR_VIDEOS.vbs` abre a janela local, `DESINSTALAR_ATALHOS.vbs` remove somente atalhos. O BAT original permanece disponivel e continua com seu fluxo anterior. Scripts nao homologados em Windows; sem EXE compilado ou desinstalacao integral. Nenhum dado existente e removido pelo instalador.

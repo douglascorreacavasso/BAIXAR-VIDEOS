@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "BAIXAR VIDEOS - Navegador",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Organize authorized direct files and media.",
   "permissions": [
     "activeTab",
@@ -25,12 +25,18 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "BAIXAR VIDEOS"
+    "default_title": "BAIXAR VIDEOS",
+    "default_icon": {
+      "128": "icone.png"
+    }
   },
   "browser_specific_settings": {
     "gecko": {
       "id": "baixar-videos@douglascorreacavasso.github",
       "strict_min_version": "121.0"
     }
+  },
+  "icons": {
+    "128": "icone.png"
   }
 }
