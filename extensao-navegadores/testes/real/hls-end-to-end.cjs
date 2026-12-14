@@ -1,6 +1,7 @@
 "use strict";
 const fs=require("node:fs/promises"),path=require("node:path"),os=require("node:os"),http=require("node:http"),assert=require("node:assert/strict"),{execFileSync}=require("node:child_process");
 const {downloadMp4}=require("../../ferramentas-hls/baixar-mp4.cjs");
+const {readJob,catalog,executeJob}=require("../../ferramentas-hls/hls-job.cjs");
 const evidence=path.resolve(process.argv[2]||"hls-real-evidence");
 const results=[];
 function ff(args){return execFileSync("ffmpeg",["-hide_banner","-loglevel","error","-nostdin",...args],{stdio:["ignore","pipe","pipe"],timeout:120000});}
@@ -59,6 +60,18 @@ function inspect(file,width,height,audio){
    await fs.copyFile(output,path.join(evidence,name+".mp4"));
    results.push({name,expected:"MP4 decodable",status:"passed",...probe});console.log(name+" passed");
   }
+  // Import a portable job and resolve the declared quality before invoking the real MP4 engine.
+  const taskFile=path.join(dir,"BAIXAR-VIDEOS-HLS.json");
+  await fs.writeFile(taskFile,JSON.stringify({schema:"bv-hls-job/1",url:base+"master.m3u8",format:"mp4",quality:"best"}));
+  const job=await readJob(taskFile);
+  const choices=await catalog(job,{authorized:true});
+  assert.deepEqual(choices.qualities.map(q=>q.height),[1080,720,360,240]);
+  const jobOutput=path.join(dir,"job-720.mp4");
+  const jr=await executeJob(job,jobOutput,{authorized:true,quality:"720"});
+  assert.equal(jr.status,"complete");
+  const jobProbe=inspect(jobOutput,1280,720,true);
+  await fs.copyFile(jobOutput,path.join(evidence,"job-720.mp4"));
+  results.push({name:"job-720",expected:"import, catalog, MP4 decodable",status:"passed",...jobProbe});
   const negatives=[["live","best"],["key","best"],["missing","best"],["corrupt","best"],["query","best"],["cross","best"],["redirect","best"],["master","999"]];
   for(const [source,quality] of negatives){
    const name="reject-"+source,output=path.join(dir,name+".mp4");

@@ -1,0 +1,10 @@
+"use strict";
+const fs=require("node:fs"),assert=require("node:assert/strict");
+const {parseJob,catalog,executeJob}=require("../ferramentas-hls/hls-job.cjs");
+const {hlsExportJob}=new Function(fs.readFileSync(__dirname+"/../core.js","utf8")+"\nreturn {hlsExportJob};")();
+const url="https://example.test/master.m3u8",page="https://example.test/page",scan={playlists:[{url}]};
+const job=hlsExportJob(scan,page,url,true);assert.ok(job);assert.deepEqual(parseJob(JSON.stringify(job)),job);
+assert.equal(hlsExportJob(scan,page,url,false),null);assert.equal(hlsExportJob({playlists:[]},page,url,true),null);
+assert.equal(hlsExportJob(scan,"https://other.test",url,true),null);
+for(const invalid of [{...job,url:url+"?token=x"},{...job,url:"file:///a.m3u8"},{...job,url:"https://example.test/a.mp4"},{...job,quality:"999"},{...job,format:"ts"},{...job,command:"anything"}])assert.throws(()=>parseJob(JSON.stringify(invalid)));
+(async()=>{await assert.rejects(catalog(job,{authorized:false}));await assert.rejects(executeJob(job,"x.mp4",{authorized:false}));console.log("13 job handoff checks passed")})().catch(e=>{console.error(e);process.exitCode=1});

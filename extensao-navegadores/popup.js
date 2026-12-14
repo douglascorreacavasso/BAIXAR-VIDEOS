@@ -204,9 +204,25 @@ function renderDesk(items,tally){
  if(!["all","video"].includes(desk)||data.inspection)return;
  for(const p of data.playlists||[]){
   if(!declaredPlaylist(p.url,tab?.url,true)||hidden.has(p.url))continue;
-  const row=document.createElement("div"),name=document.createElement("div"),copy=document.createElement("button");
+  const row=document.createElement("div"),name=document.createElement("div"),copy=document.createElement("button"),job=document.createElement("button");
   row.className="playlistRow";name.textContent=p.title+" · M3U8";copy.textContent=tr("Copiar link","Copy link");
   copy.onclick=async()=>{try{await navigator.clipboard.writeText(p.url);status(tr("Link copiado. Use a central HLS local para MP4, se autorizado.","Link copied. Use the local HLS center for MP4, if authorized."));}catch{status(tr("Não foi possível copiar.","Could not copy."));}};
-  row.append(name,copy);list.append(row);list.hidden=false;
+  job.textContent=tr("Preparar MP4","Prepare MP4");
+  job.onclick=async()=>{
+   job.disabled=true;
+   try{
+    if(!confirm(tr("Você possui autorização para baixar esta playlist?","Are you authorized to download this playlist?")))return;
+    const live=await api.tabs.get(tab.id);
+    if(live.url!==tab.url)throw Error(tr("Página mudou.","Page changed."));
+    const fresh=await api.tabs.sendMessage(tab.id,{type:"scan"},{frameId:0});
+    if(fresh?.documentToken!==data.documentToken||(await api.tabs.get(tab.id)).url!==tab.url)throw Error(tr("Página mudou.","Page changed."));
+    const task=hlsExportJob(fresh,tab.url,p.url,true);
+    if(!task)throw Error(tr("Playlist não está mais disponível.","Playlist no longer available."));
+    const a=document.createElement("a"),obj=URL.createObjectURL(new Blob([JSON.stringify(task,null,2)],{type:"application/json"}));
+    a.href=obj;a.download="BAIXAR-VIDEOS-HLS.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(obj),30000);
+    status(tr("Tarefa JSON preparada. Na Central HLS local, importe o arquivo e escolha a qualidade.","JSON task prepared. Import it in the local HLS center and choose quality."));
+   }catch(e){status(String(e.message||e));}finally{job.disabled=false;}
+  };
+  row.append(name,copy,job);list.append(row);list.hidden=false;
  }
 }

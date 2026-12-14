@@ -214,3 +214,6 @@ Mesas Vídeos, Áudios, Imagens, Fotos e Docs, além da central Todos. Varredura
 
 ### 0.4.21 — Janela estável e regressão de roteamento
 Popup com tamanho intrínseco de 620×600, sem regra circular de redução baseada no viewport inicial. Botão ⤢ abre central independente de 1040×780 (ajustável pelo sistema) vinculada à aba de origem. O contrato anterior de seleção por região foi restaurado; deskScope aplica o filtro da bancada sem alterar a função original. A central ampliada passa pelo mesmo controle de candidatos frescos e valida o remetente/aba. Não inclui extração de URLs ocultas de transmissão externa. O diagnóstico HLS continua diferente de uma transferência disponível.
+
+### 0.4.22 — passagem de tarefa HLS autorizada
+A bancada Vídeos oferece Preparar MP4 para playlist declarada pelo site e confirmada pelo usuário. Exporta JSON de tarefa local, sem cookies ou parâmetros; a central HLS existente importa esse arquivo, consulta variantes reais e chama o motor MP4 existente. Requer Node 22+, FFmpeg e abertura manual da central local. Não é integração nativa automática; não extrai endereços não oferecidos nem comprova suporte à transmissão específica de terceiros. O laboratório testa também importação de tarefa, catálogo e MP4 real.

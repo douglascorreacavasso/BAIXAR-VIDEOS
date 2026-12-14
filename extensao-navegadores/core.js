@@ -394,3 +394,9 @@ function deskSender(sender,extensionId,popupUrl,tabId){
  if(sender.url===popupUrl&&!sender.tab)return true;
  return sender.frameId===0&&sender.url===popupUrl+"?sourceTab="+tabId&&(!sender.tab||sender.tab.id!==tabId);
 }
+
+/* Export a portable task only for an explicitly offered download, not playback evidence. */
+function hlsExportJob(scan,page,url,authorized){
+ if(authorized!==true||!Array.isArray(scan?.playlists)||!scan.playlists.some(p=>p.url===url)||!declaredPlaylist(url,page,true))return null;
+ return {schema:"bv-hls-job/1",url,format:"mp4",quality:"best"};
+}
