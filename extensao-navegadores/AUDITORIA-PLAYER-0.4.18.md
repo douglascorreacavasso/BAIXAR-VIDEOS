@@ -42,3 +42,6 @@ Falhas reproduzidas antes da correção:
 
 ## Interface
 Correção de rolagem, ordem do cartão, dimensões estreitas e diagnóstico recolhível. Teste de layout em Chromium com fixture local deve verificar alcance do último controle e rodapé, sem depender de plataforma externa. O teste automatizado não demonstra download da aula nem lista de qualidades. O relatório do usuário indica 1 vídeo HLS, 1920×1080, 615 s, 4 sinais HLS e 32 segmentos, zero links explícitos. A extensão permanece sem extração de transmissão externa; o módulo local MP4 trabalha com playlists explicitamente oferecidas e autorizadas.
+
+## Teste visual automatizado
+Workflow `popup-visual.yml` utiliza Chromium real com HTML/CSS do popup e estados sintéticos, sem scripts de extensão ou acesso à Rocketseat. São 12 cenários (três tamanhos de janela, dois temas e diagnóstico aberto/fechado). Verifica rolagem, ausência de transbordamento horizontal, rodapé visível e estável e alcance dos últimos controles; salva capturas de tela e JSON como artefato do GitHub Actions. A execução depende da validação no runner e não foi confirmada neste commit.
