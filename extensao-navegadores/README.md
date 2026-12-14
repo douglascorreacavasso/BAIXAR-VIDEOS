@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.3.7 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.3.8 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -116,3 +116,6 @@ Percorre Shadow DOM aberto com limites (96 raízes, 30 mil nós), além de docum
 
 ## 0.3.7 — Diagnóstico visual e sequências locais
 Diagnóstico agregado de canvas relevantes (não confirma movimento), alterações sustentadas de atributos src/srcset em imagens e animações CSS ativas; sem leitura de pixels da página, gravação de sites ou captura de áudio da aba. Janela de 5 s, até 16 amostras por elemento em WeakMap, até 200 candidatos por varredura, limpeza ao desconectar popup. Conversor local recebe 2–120 imagens próprias PNG/JPEG/WebP, ordena pelo nome, converte em vídeo sem áudio (MP4/WebM conforme suporte), até 1280×720, 1–12 fps e 64 MiB de entrada/saída, 20 MP por imagem decodificada. Cancela ao ocultar a aba, expirar prazo ou exceder limite; libera tracks, canvas, referências e URLs temporárias; resultado verificado usa a mesma URL de objeto no preview/download, botão de limpeza. Não mede RAM total do navegador. Links diretos de legendas VTT/SRT passam pela classificação de documentos. Não intercepta fetch/XHR, tokens, chaves ou streams de terceiros, nem contorna restrições. 16013 cenários e 23297 assertivas de helpers executados; sintaxe e IDs verificados, sem gravação real em navegador. Sem novas permissões.
+
+## 0.3.8 — Encerramento do assistente
+Recarregar uma extensão em outro diretório não produz o comprovante da pasta recém-preparada. Agora o assistente fecha automaticamente ao receber comprovante válido ou após 60 segundos (neste último caso registra instalação não confirmada no log). Botão Já apareceu na lista - fechar permite confirmação visual explícita, sem confundir com saúde verificada pelo instalador. A página de saúde explica a ausência de comprovante. Não há alteração em políticas do navegador. Sete verificações estáticas e sintaxe JS; sem execução PowerShell/Opera real.

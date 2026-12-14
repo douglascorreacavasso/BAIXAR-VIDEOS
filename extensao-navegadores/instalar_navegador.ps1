@@ -5,8 +5,8 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $root = $PSScriptRoot
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'BAIXAR VIDEOS | Instalador 0.3.7'
-$form.Size = New-Object System.Drawing.Size(660,710)
+$form.Text = 'BAIXAR VIDEOS | Instalador 0.3.8'
+$form.Size = New-Object System.Drawing.Size(660,750)
 $form.StartPosition = 'CenterScreen'
 $form.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#101827')
 $form.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#E7FAFF')
@@ -57,7 +57,7 @@ function Fail([string]$message) {
 }
 
 $title.Text='Instalar extensao | Navegador'
-$desc.Text='1. Preparar arquivos. 2. Abrir gerenciador de extensoes. 3. Carregar manualmente. A verificacao pode salvar um comprovante JSON local em Downloads; espera limitada a dois minutos.'
+$desc.Text='1. Preparar arquivos. 2. Abrir gerenciador de extensoes. 3. Carregar manualmente. A verificacao pode salvar um comprovante JSON local em Downloads; fechamento automatico apos 60 segundos, mesmo sem comprovante.'
 $go.Text='Preparar e abrir extensoes'
 $box=New-Object System.Windows.Forms.ComboBox
 $box.Location=New-Object System.Drawing.Point(20,172);$box.Size=New-Object System.Drawing.Size(350,32)
@@ -229,7 +229,7 @@ function ShowDetection {
  if($exe){$pathLabel.Text=$exe;$go.Enabled=$true;Log "Executavel selecionado: $name $exe"}
  else{$pathLabel.Text='Nao localizado para a variante selecionada. Confira Opera versus Opera GX, ou use Localizar .exe.';$go.Enabled=$true;Log "Nao localizado: $name"}
 }
-$box.Add_SelectedIndexChanged({$confirmTimer.Stop();$confirmButton.Enabled=$false;$script:ticket=$null;$script:manualPath=$null;$script:preparedPath=$null;$preparedLabel.Text='Pasta preparada: aguardando.';$progress.Value=0;ShowDetection})
+$box.Add_SelectedIndexChanged({$confirmTimer.Stop();$confirmButton.Enabled=$false;$manualConfirm.Enabled=$false;$script:ticket=$null;$script:manualPath=$null;$script:preparedPath=$null;$preparedLabel.Text='Pasta preparada: aguardando.';$progress.Value=0;ShowDetection})
 $detect.Add_Click({$script:manualPath=$null;ShowDetection})
 $browse.Add_Click({
  if(-not $box.SelectedItem){return}
@@ -260,9 +260,8 @@ function ConfirmReceipt([string]$file){
   $r=Get-Content -LiteralPath $file -Raw|ConvertFrom-Json
   if($r.nonce -cne $script:ticket.nonce -or $r.version -cne $script:ticket.version -or $r.ok -ne $true -or $r.id -notmatch '^[a-zA-Z0-9@._{}-]{1,150}$'){return $false}
   $confirmTimer.Stop();$confirmButton.Enabled=$false
-  Step 100 ('Extensao confirmada: '+$r.version+'. Servico de fundo respondeu.')
-  $hint.Text='Pode fechar. A verificacao nao testa downloads reais.'
   Log ('Confirmacao local recebida: '+$r.version)
+  Finish-Installer 'confirmada por comprovante' 100
   return $true
  }catch{return $false}
 }
@@ -276,16 +275,37 @@ $confirmButton.Text='Conferir comprovante'
 $confirmButton.Location=New-Object System.Drawing.Point(265,600)
 $confirmButton.Size=New-Object System.Drawing.Size(200,36)
 $confirmButton.Enabled=$false;$form.Controls.Add($confirmButton)
+$manualConfirm=New-Object System.Windows.Forms.Button
+$manualConfirm.Text='Ja apareceu na lista - fechar'
+$manualConfirm.Location=New-Object System.Drawing.Point(20,645)
+$manualConfirm.Size=New-Object System.Drawing.Size(585,34)
+$manualConfirm.Enabled=$false
+$manualConfirm.Add_Click({
+ if(-not $script:preparedPath){return}
+ Finish-Installer 'confirmacao visual pelo usuario; saude nao verificada pelo instalador' 100
+})
+$form.Controls.Add($manualConfirm)
+function Finish-Installer([string]$reason,[int]$pct){
+ $confirmTimer.Stop()
+ $progress.Value=$pct
+ $status.Text=$reason
+ Log ('Encerrando assistente: '+$reason)
+ $script:busy=$false
+ $form.Close()
+}
 $confirmTimer=New-Object System.Windows.Forms.Timer
 $confirmTimer.Interval=1200
 $confirmTimer.Add_Tick({
  if(-not $script:ticket){$confirmTimer.Stop();return}
- foreach($dir in @(ReceiptFolders)){if(ConfirmReceipt (Join-Path $dir (ReceiptName))){return}}
  if([datetime]::UtcNow -ge $script:deadline){
-  $confirmTimer.Stop()
-  Step 90 'Tempo limite atingido. Pasta pronta; instalacao nao confirmada.'
-  $hint.Text='Espera encerrada. Pode fechar. Para confirmar depois, use Ferramentas > Verificar instalacao e Conferir comprovante.'
+  Finish-Installer 'prazo encerrado; pasta pronta; instalacao nao confirmada' 90
+  return
  }
+ try{
+  foreach($dir in @(ReceiptFolders)){if(ConfirmReceipt (Join-Path $dir (ReceiptName))){return}}
+ }catch{Log ('Comprovante ainda indisponivel: '+$_.Exception.Message)}
+ $left=[Math]::Max(0,[Math]::Ceiling(($script:deadline-[datetime]::UtcNow).TotalSeconds))
+ $status.Text="Pasta pronta. Fechamento automatico em $left s. Se a extensao ja aparece na lista, use o botao abaixo."
 })
 $confirmButton.Add_Click({
  if(-not $script:ticket){return}
@@ -296,7 +316,7 @@ $confirmButton.Add_Click({
 $form.Add_FormClosed({$confirmTimer.Stop();$confirmTimer.Dispose()})
 
 $go.Add_Click({
-  $confirmTimer.Stop();$confirmButton.Enabled=$false;$script:ticket=$null
+  $confirmTimer.Stop();$confirmButton.Enabled=$false;$manualConfirm.Enabled=$false;$script:ticket=$null
   $script:busy=$true;$script:result=0;$go.Enabled=$false;$quit.Enabled=$false;$box.Enabled=$false;$detect.Enabled=$false;$browse.Enabled=$false;$copyButton.Enabled=$false;$folderButton.Enabled=$false;$urlButton.Enabled=$false
   try{
     Step 15 'Verificando o pacote local'
@@ -323,9 +343,9 @@ $go.Add_Click({
     $steps=if($name -eq 'Firefox'){"Clique em Carregar extensao temporaria e cole o caminho do manifest.json. O Firefox remove esta instalacao ao reiniciar."}else{"Ative Modo desenvolvedor, clique em Carregar sem compactacao e cole o caminho da pasta. Confirme as permissoes no navegador."}
     $hint.Text=$steps
     $fallback=if($name -like 'Opera*'){'No Opera, pressione Ctrl+Shift+E se abrir Discagem Rapida.'}else{"Se abrir a pagina inicial, digite $url na barra de enderecos."}
-    Step 90 'Aguardando comprovante local por ate dois minutos.'
+    Step 90 'Pasta pronta. Fechamento automatico em 60 segundos.'
     $status.Text=$fallback+' Carregue a pasta. Na pagina de verificacao, salve o comprovante se solicitado.'
-    $script:deadline=[datetime]::UtcNow.AddMinutes(2);$confirmButton.Enabled=$true;$confirmTimer.Start()
+    $script:deadline=[datetime]::UtcNow.AddSeconds(60);$confirmButton.Enabled=$true;$manualConfirm.Enabled=$true;$confirmTimer.Start()
     Log "$name $($manifest.version) preparacao concluida; instalacao manual pendente"
   }catch{try{Add-Content -LiteralPath $log -Value $_.Exception.Message}catch{};Fail $_.Exception.Message}
   finally{$script:busy=$false;$go.Enabled=$true;$quit.Enabled=$true;$box.Enabled=$true;$detect.Enabled=$true;$browse.Enabled=$true;$copyButton.Enabled=$true;$folderButton.Enabled=$true;$urlButton.Enabled=$true}
