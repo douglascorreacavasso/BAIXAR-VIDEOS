@@ -1,3 +1,7 @@
+# BAIXAR VIDEOS — Navegador
+
+**Entrada única: INSTALAR_BAIXAR_VIDEOS.exe.** Scripts antigos em `interno/legado/`, ferramentas de distribuição em `interno/`. Os ZIPs por navegador contêm somente a extensão e sua documentação. A pasta OPERA_CARREGAR_0.2.8 mantém o caminho original por compatibilidade. A ativação inicial segue as regras do navegador. O restante deste documento registra o histórico; referências antigas a scripts na raiz são históricas.
+
 # BAIXAR VIDEOS — Navegador / Browser 0.3.8 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 

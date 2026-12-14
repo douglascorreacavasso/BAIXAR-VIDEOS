@@ -34,7 +34,7 @@ jobs:
         run: ./extensao-navegadores/testes/validar_distribuicao.ps1
       - name: Build browser ZIPs
         shell: powershell
-        run: ./extensao-navegadores/GERAR_PACOTES.ps1
+        run: ./extensao-navegadores/interno/GERAR_PACOTES.ps1
       - name: Verify packaged manifest and SHA-256
         shell: powershell
         run: ./extensao-navegadores/testes/validar_distribuicao.ps1 -PackageDirectory ./extensao-navegadores/pacotes

@@ -1,6 +1,6 @@
 @echo off
 setlocal
-set "BV_DIR=%~dp0OPERA_CARREGAR_0.2.8"
+set "BV_DIR=%~dp0..\..\OPERA_CARREGAR_0.2.8"
 if not exist "%BV_DIR%\manifest.json" (
   echo Pasta incompleta. Atualize o repositorio.
   pause

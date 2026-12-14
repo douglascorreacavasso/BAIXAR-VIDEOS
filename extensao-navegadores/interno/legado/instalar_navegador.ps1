@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
-$root = $PSScriptRoot
+$root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'BAIXAR VIDEOS | Instalador 0.4.4'
 $form.Size = New-Object System.Drawing.Size(660,750)
