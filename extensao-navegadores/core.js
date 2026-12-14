@@ -266,3 +266,17 @@ function selectedFrameCandidates(frames,expectedOrigin,expectedPath){
   try{const u=new URL(f.url);return u.origin===expectedOrigin&&u.pathname===expectedPath;}catch{return false;}
  });
 }
+
+/* Keep playback samples tied to one marked element and one frame document. */
+function sameFrameSelection(a,b){
+ return !!a&&!!b&&a.origin===b.origin&&a.path===b.path&&a.revision===b.revision&&a.page===b.page&&a.token===b.token;
+}
+function framePlaybackChange(previous,current){
+ if(!previous||!current||!current.documentId||previous.documentId!==current.documentId)return "first";
+ const a=previous.position,b=current.position;
+ if(!Number.isFinite(a)||!Number.isFinite(b))return "unknown";
+ if(b<a-1)return "rewind";
+ if(b>a)return "advanced";
+ if(current.playing>0&&current.at-previous.at>=4000)return "stationary";
+ return "unchanged";
+}

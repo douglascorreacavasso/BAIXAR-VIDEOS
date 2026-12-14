@@ -143,3 +143,6 @@ O diagnóstico opcional procura apenas frames filhos diretos cujo caminho declar
 
 ### 0.4.6 — Estado real do player externo
 O painel de diagnóstico também fica acessível em Todos. O diagnóstico distingue reprodução, pausa, carregamento/busca, ausência de metadados, fim e erro, e examina Shadow DOM aberto com limites explícitos. A identificação não concede acesso a arquivos restritos e não captura pixels. O rodapé agora coincide com o manifesto. Os testes sintéticos não substituem validação em Opera/Chrome/Firefox.
+
+### 0.4.7 — Progresso e troca do player
+O painel compara amostras de posição apenas quando pertencem ao mesmo documento de frame identificado pelo navegador. Informa avanço, retrocesso, posição estacionária ou indisponível, sem declarar falha com base em uma única leitura. Valida novamente o frame após a inspeção para evitar exibir resultados de um player substituído enquanto a página permanece aberta. Mudanças de seleção, encerramento e erros limpam a amostra anterior. Não muda as regras de download nem captura conteúdo de mídia. A validação em navegador real e a geração de pacotes permanecem pendentes.
