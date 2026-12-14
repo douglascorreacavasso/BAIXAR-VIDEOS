@@ -1,0 +1,56 @@
+name: Publish two root executables
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'extensao-navegadores/instalador-unico/**'
+      - 'extensao-navegadores/*.js'
+      - 'extensao-navegadores/*.html'
+      - 'extensao-navegadores/*.css'
+      - 'extensao-navegadores/manifest.json'
+      - 'BAIXAR VIDEO V6/interno/**'
+      - '.github/workflows/executaveis-raiz.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bv-root-exes
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test both executables
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          ./extensao-navegadores/instalador-unico/GERAR_INSTALADOR.ps1 -OutputDirectory ./extensao-navegadores
+          & './BAIXAR VIDEO V6/interno/GERAR_EXECUTAVEL.ps1'
+          if (-not (Test-Path 'extensao-navegadores/INSTALAR_BAIXAR_VIDEOS.exe') -or -not (Test-Path 'BAIXAR VIDEO V6/BAIXAR_VIDEOS.exe')) { throw 'Executavel ausente' }
+          foreach ($folder in @('extensao-navegadores','BAIXAR VIDEO V6')) {
+            $scripts = @(Get-ChildItem -LiteralPath $folder -File | Where-Object {$_.Extension -in @('.bat','.vbs','.ps1')})
+            if ($scripts.Count -ne 0) { throw "Scripts soltos: $folder" }
+            if (@(Get-ChildItem -LiteralPath $folder -Filter '*.exe' -File).Count -ne 1) { throw "Esperado exatamente um EXE: $folder" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BAIXAR-VIDEOS-DOIS-EXECUTAVEIS
+          path: |
+            extensao-navegadores/INSTALAR_BAIXAR_VIDEOS.exe
+            BAIXAR VIDEO V6/BAIXAR_VIDEOS.exe
+          if-no-files-found: error
+      - name: Publish compiled files without overwriting newer source
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "Source advanced; newer build must publish."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "extensao-navegadores/INSTALAR_BAIXAR_VIDEOS.exe" "BAIXAR VIDEO V6/BAIXAR_VIDEOS.exe"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "build: publish validated browser installer and desktop launcher"
+          git push origin HEAD:main
