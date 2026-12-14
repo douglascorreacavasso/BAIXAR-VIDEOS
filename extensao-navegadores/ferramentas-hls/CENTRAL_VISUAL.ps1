@@ -15,7 +15,7 @@ function Add-Control($type,$text,$x,$y,$w,$h) {
  $c.Text = $text
  $c.Location = New-Object Drawing.Point($x,$y)
  $c.Size = New-Object Drawing.Size($w,$h)
- if ($type -eq 'Button') { $c.ForeColor = [Drawing.Color]::Black }
+ if ($type -eq 'Button') { $c.ForeColor = [Drawing.Color]::White; $c.BackColor = [Drawing.ColorTranslator]::FromHtml('#24384B'); $c.FlatStyle='Flat'; $c.UseVisualStyleBackColor=$false }
  $form.Controls.Add($c)
  return $c
 }
@@ -36,7 +36,7 @@ $bar = Add-Control ProgressBar '' 20 190 680 24
 $state = Add-Control Label 'Pronto. Selecione uma pasta.' 20 226 680 45
 $reportButton = Add-Control Button 'Abrir pasta do relatorio' 20 290 260 36
 $reportButton.Enabled = $false
-$terminal = Add-Control Button 'Outras ferramentas / HLS' 295 290 245 36
+$terminal = Add-Control Button 'Importar HLS / MP4' 295 290 245 36
 $null = Add-Control Label 'Ate 100 arquivos TS; processamento sequencial. Originais preservados.' 20 350 680 45
 $script:process = $null
 $script:reportDir = $null
@@ -115,7 +115,7 @@ $timer.Add_Tick({
  } catch { $state.Text = 'Falha ao ler progresso. Confira a pasta do relatorio.' }
 })
 $reportButton.Add_Click({ if ($script:reportDir) { Start-Process explorer.exe -ArgumentList ('"' + $script:reportDir + '"') } })
-$terminal.Add_Click({ Start-Process -FilePath (Join-Path $PSScriptRoot 'CENTRAL_HLS.bat') })
+$terminal.Add_Click({ & (Join-Path $PSScriptRoot 'HLS_VISUAL.ps1') })
 $form.Add_FormClosing({
  param($sender,$eventArgs)
  if ($script:process -and -not $script:process.HasExited) {

@@ -62,3 +62,6 @@ Correção do inicializador: a primeira revisão MP4 introduziu duplicação do 
 
 ## Importar tarefa da extensão (0.4.22)
 Na bancada Vídeos, em uma playlist explicitamente oferecida, clique Preparar MP4 e confirme autorização. Abra a Central HLS e escolha processar playlist. Informe o caminho de BAIXAR-VIDEOS-HLS.json (ou uma URL autorizada). A central lista as resoluções declaradas e executa o motor existente. Requer Node 22+ e FFmpeg. Sem registro automático de associação de arquivos. Não aceita playlists com parâmetros, chaves, redirecionamentos ou formatos não suportados.
+
+## Mesa grafica HLS
+Abra CENTRAL_VISUAL.bat e clique Importar HLS / MP4. Selecione o JSON exportado, confirme autorizacao, consulte as resolucoes declaradas, selecione qualidade e destino novo. O worker conserva a tarefa consultada durante a sessao, exibe progresso e aceita cancelamento. A copia temporaria da tarefa e removida ao fechar normalmente. Relatorios locais permanecem. Node.js 22+ e FFmpeg necessarios. O instalador da extensao continua independente; use a pasta completa ferramentas-hls. Nao adiciona captura automatica de transmissoes de terceiros.
