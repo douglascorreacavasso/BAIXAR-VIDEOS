@@ -228,11 +228,12 @@ function frameMediaMetadata(expectedOrigin,expectedPath){
   else if(v.readyState<3||v.seeking)out.buffering++;
   else out.playing++;
   if(String(v.currentSrc||v.src||"").startsWith("blob:"))out.blob++;
-  if(v.mediaKeys||v.controlsList?.contains("nodownload")||v.srcObject||String(v.getAttribute?.("controlslist")||"").toLowerCase().split(/\s+/).includes("nodownload"))out.restricted++;
+  const restricted=!!(v.mediaKeys||v.controlsList?.contains("nodownload")||v.srcObject||String(v.getAttribute?.("controlslist")||"").toLowerCase().split(/\s+/).includes("nodownload"));
+  if(restricted)out.restricted++;
   if(v.localName==="video"){
    if(v.poster||v.hasAttribute("data-poster"))out.poster++;
-   if(v.poster&&!v.mediaKeys&&!v.srcObject&&!v.controlsList?.contains("nodownload"))out.posterReady++;
-   if(v.readyState>=2&&v.videoWidth>0&&v.videoHeight>0)out.frameReady++;
+   if(v.poster&&!restricted)out.posterReady++;
+   if(!restricted&&v.readyState>=2&&v.videoWidth>0&&v.videoHeight>0)out.frameReady++;
   }
  }
  for(const e of performance.getEntriesByType("resource").slice(-512)){
@@ -249,9 +250,8 @@ function frameMediaMetadata(expectedOrigin,expectedPath){
  return out;
 }
 function frameDiagnosis(s){
- if(!s)return "no-media";
+ if(!s||!(s.video+s.audio))return "no-media";
  if(s.restricted)return "restricted";
- if(!(s.video+s.audio))return "no-media";
  if(s.hls&&s.dash)return "mixed";
  if(s.hls)return "hls";
  if(s.dash)return "dash";

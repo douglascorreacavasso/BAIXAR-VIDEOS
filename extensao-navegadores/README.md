@@ -149,3 +149,6 @@ O painel compara amostras de posição apenas quando pertencem ao mesmo document
 
 ### 0.4.8 — Prévia e links declarados
 O painel distingue capa declarada, quadro pronto no player, ausência de dados visuais e mídia restrita. Conta somente links HTML de download explicitamente declarados e visíveis, sem copiar endereços ou conteúdo. O resultado informa a existência desses controles para uso no próprio site; não confirma autorização nem cria um arquivo. A marcação do documento principal é revalidada após a leitura do frame, incluindo navegações internas. Miniatura externa e pacotes binários ainda não produzidos.
+
+### 0.4.9 — Correção de regressão e distribuição
+Corrigida a precedência de diagnóstico quando não há mídia, restaurando o contrato dos testes existentes (falha registrada no Actions 49306422324). Mídia com restrição declarada não incrementa contadores de capa/quadro disponíveis. A verificação final do frame ocorre depois de revalidar o documento principal; erros e ambiguidades mantêm o intervalo mínimo de sondagem. O gerador de pacotes rejeita versão de rodapé divergente do manifesto. Não altera regras de admissão ou extração de mídia. Validação integral e geração dos ZIPs dependem da execução do workflow.

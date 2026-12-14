@@ -48,7 +48,7 @@ let frameSession=null,frameBusy=false,lastFrameProbe=0,frameSample=null;
 function currentFrameSelection(){
  return tab?frameSelectionFromScan(data,tab.url):null;
 }
-function clearFrameSample(){frameSample=null;lastFrameProbe=0;$("frameProgress").textContent="";$("framePreviewStatus").textContent="";}
+function clearFrameSample(resetClock=true){frameSample=null;if(resetClock)lastFrameProbe=0;$("frameProgress").textContent="";$("framePreviewStatus").textContent="";}
 
 function contextTools(){
  const category=$("filter").value;for(const e of document.querySelectorAll("[data-tools-for]"))e.hidden=!toolVisible(category,e.dataset.toolsFor);
@@ -74,21 +74,21 @@ async function inspectFrame(start=false){
   if(!api.webNavigation?.getAllFrames)throw Error(tr("API de frames indisponível.","Frame API unavailable."));
   const frames=selectedFrameCandidates(await api.webNavigation.getAllFrames({tabId:tab.id}),snapshot.origin,snapshot.path);
   if(!isCurrent())return;
-  if(frames.length!==1){clearFrameSample();$("frameStats").textContent=frames.length?tr("Vários frames com o mesmo caminho; associação ambígua.","Multiple frames of the same origin; ambiguous association."):tr("Frame marcado não localizado ou redirecionado; marque novamente.","Frame not found or origin changed.");return;}
+  if(frames.length!==1){clearFrameSample(false);$("frameStats").textContent=frames.length?tr("Vários frames com o mesmo caminho; associação ambígua.","Multiple frames of the same origin; ambiguous association."):tr("Frame marcado não localizado ou redirecionado; marque novamente.","Frame not found or origin changed.");return;}
   const frame=frames[0];const target=frame.documentId?{tabId:tab.id,documentIds:[frame.documentId]}:{tabId:tab.id,frameIds:[frame.frameId]};
   const [result]=await api.scripting.executeScript({target,func:frameMediaMetadata,args:[snapshot.origin,snapshot.path]});
   if(!isCurrent()||(await api.tabs.get(tab.id)).url!==snapshot.page)return;
   // The page may replace an iframe while the top-level URL remains unchanged.
-  const fresh=selectedFrameCandidates(await api.webNavigation.getAllFrames({tabId:tab.id}),snapshot.origin,snapshot.path);
-  if(!isCurrent())return;
   const liveScan=await api.tabs.sendMessage(tab.id,{type:"scan"},{frameId:0});
   if(!isCurrent())return;
   if(!sameFrameSelection(snapshot,frameSelectionFromScan(liveScan,snapshot.page))||(await api.tabs.get(tab.id)).url!==snapshot.page){
    frameSession=null;clearFrameSample();$("frameStats").textContent=tr("A marcação mudou. Selecione o player novamente.","Selection changed. Mark the player again.");return;
   }
   if(!isCurrent())return;
+  const fresh=selectedFrameCandidates(await api.webNavigation.getAllFrames({tabId:tab.id}),snapshot.origin,snapshot.path);
+  if(!isCurrent())return;
   if(fresh.length!==1||fresh[0].frameId!==frame.frameId||(frame.documentId&&fresh[0].documentId!==frame.documentId)){
-   clearFrameSample();$("frameStats").textContent=tr("Player mudou durante a leitura; diagnóstico anterior descartado.","Player changed during probe; previous diagnostics discarded.");return;
+   clearFrameSample(false);$("frameStats").textContent=tr("Player mudou durante a leitura; diagnóstico anterior descartado.","Player changed during probe; previous diagnostics discarded.");return;
   }
   const s=result?.result;if(!s)throw Error(tr("Frame não acessível.","Frame inaccessible."));
   const previewLabels={restricted:tr("Prévia indisponível: mídia restrita.","Preview unavailable: restricted media."),"poster-declared":tr("Imagem de capa declarada; conteúdo ainda não verificado.","Poster declared; image not verified."),"frame-ready":tr("Quadro de vídeo disponível no player; miniatura não extraída.","Video frame ready in player; thumbnail not extracted."),"poster-unconfirmed":tr("Sinal de imagem de capa, sem confirmação.","Unconfirmed poster signal."),waiting:tr("Aguardando dados de imagem do vídeo.","Waiting for video image data."),"no-video":tr("Nenhum vídeo identificado para prévia.","No video identified for preview.")};
@@ -100,7 +100,7 @@ async function inspectFrame(start=false){
   $("frameProgress").textContent=progress[change]+" · "+tr("Atualizado às ","Updated at ")+new Date(sample.at).toLocaleTimeString();
   const details=(s.width>0&&s.height>0?" · "+s.width+" × "+s.height+" px":"")+(s.position!==null&&s.position!==undefined?" · "+tr("posição ","position ")+s.position+" s"+(s.duration!==null&&s.duration!==undefined?" / "+s.duration+" s":""):"");
   $("frameStats").textContent=labels[frameDiagnosis(s)]+details+" · "+s.video+" vídeo(s) · "+s.playing+tr(" em reprodução · "," playing · ")+s.paused+tr(" pausado(s) · "," paused · ")+s.buffering+tr(" carregando/buscando · "," buffering/seeking · ")+s.notReady+tr(" sem metadados · "," without metadata · ")+s.ended+tr(" encerrado(s) · "," ended · ")+s.errors+tr(" com erro · "," errors · ")+s.shadowRoots+" Shadow DOM"+(s.limited?tr(" (busca limitada)"," (scan limited)"):"")+" · "+s.hls+" HLS · "+s.dash+" DASH · "+s.segments+" segmentos observados · "+s.poster+" poster(s) declarado(s) · "+s.caption+" sinais de legenda. Diagnóstico, não arquivo para baixar.";
- }catch(e){if(isCurrent()){clearFrameSample();$("frameStats").textContent=String(e.message||e);}}
+ }catch(e){if(isCurrent()){clearFrameSample(false);$("frameStats").textContent=String(e.message||e);}}
  finally{frameBusy=false;}
 }
 bind("inspectFrame",()=>inspectFrame(true));
