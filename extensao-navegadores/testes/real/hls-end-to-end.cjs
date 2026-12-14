@@ -62,7 +62,12 @@ function inspect(file,width,height,audio){
   }
   // Import a portable job and resolve the declared quality before invoking the real MP4 engine.
   const taskFile=path.join(dir,"BAIXAR-VIDEOS-HLS.json");
-  await fs.writeFile(taskFile,JSON.stringify({schema:"bv-hls-job/1",url:base+"master.m3u8",format:"mp4",quality:"best"}));
+  const core=await fs.readFile(path.join(__dirname,"../../core.js"),"utf8");
+  const {hlsExportJob}=new Function(core+"\nreturn {hlsExportJob};")();
+  const offered=base+"master.m3u8";
+  const task=hlsExportJob({playlists:[{url:offered}]},base+"lesson.html",offered,true);
+  assert.ok(task);
+  await fs.writeFile(taskFile,JSON.stringify(task));
   const job=await readJob(taskFile);
   const choices=await catalog(job,{authorized:true});
   assert.deepEqual(choices.qualities.map(q=>q.height),[1080,720,360,240]);

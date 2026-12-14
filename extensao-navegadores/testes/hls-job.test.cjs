@@ -7,4 +7,6 @@ const job=hlsExportJob(scan,page,url,true);assert.ok(job);assert.deepEqual(parse
 assert.equal(hlsExportJob(scan,page,url,false),null);assert.equal(hlsExportJob({playlists:[]},page,url,true),null);
 assert.equal(hlsExportJob(scan,"https://other.test",url,true),null);
 for(const invalid of [{...job,url:url+"?token=x"},{...job,url:"file:///a.m3u8"},{...job,url:"https://example.test/a.mp4"},{...job,quality:"999"},{...job,format:"ts"},{...job,command:"anything"}])assert.throws(()=>parseJob(JSON.stringify(invalid)));
-(async()=>{await assert.rejects(catalog(job,{authorized:false}));await assert.rejects(executeJob(job,"x.mp4",{authorized:false}));console.log("13 job handoff checks passed")})().catch(e=>{console.error(e);process.exitCode=1});
+assert.ok(hlsExportJob({playlists:[{url:"http://127.0.0.1:8000/a.m3u8"}]},"http://127.0.0.1:8000/test","http://127.0.0.1:8000/a.m3u8",true));
+assert.equal(hlsExportJob({playlists:[{url:"http://example.test/a.m3u8"}]},"http://example.test/test","http://example.test/a.m3u8",true),null);
+(async()=>{await assert.rejects(catalog(job,{authorized:false}));await assert.rejects(executeJob(job,"x.mp4",{authorized:false}));console.log("15 job handoff checks passed")})().catch(e=>{console.error(e);process.exitCode=1});

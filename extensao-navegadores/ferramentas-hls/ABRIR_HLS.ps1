@@ -9,10 +9,11 @@ try {
  if ($confirm -cne 'SIM') { Write-Host 'Cancelado.'; exit 2 }
  $inputSource = (Read-Host 'URL explicita M3U8 ou caminho da tarefa JSON exportada').Trim().Trim('"')
  $job = $null
- if(Test-Path -LiteralPath $inputSource -PathType Leaf){
+ if($inputSource -match '^https?://'){$url = $inputSource}
+ elseif(Test-Path -LiteralPath $inputSource -PathType Leaf){
   $job = (Resolve-Path -LiteralPath $inputSource).Path
   $url = $null
- }else{$url = $inputSource}
+ }else{throw 'Informe URL M3U8 ou arquivo JSON existente.'}
  $jobEngine = Join-Path $PSScriptRoot 'hls-job.cjs'
  $format = (Read-Host 'Formato final: Enter = MP4 (padrao); TS = arquivo original').Trim().ToUpperInvariant()
  if ($format -ne '' -and $format -ne 'MP4' -and $format -ne 'TS') { throw 'Formato invalido' }
@@ -28,6 +29,7 @@ try {
    foreach($q in $catalog.qualities){Write-Host ("  {0}p ({1}x{0}) - {2} kbps" -f $q.height,$q.width,[Math]::Round($q.bandwidth/1000))}
   }else{Write-Host 'Playlist direta; sem lista de variantes.'}
   $choice = (Read-Host 'Qualidade declarada: Enter = melhor; ou altura (ex. 720)').Trim()
+  if($choice -and $choice -notmatch '^\d{1,5}$'){throw 'Qualidade invalida'}
   if($choice -and ($catalog.type -ne 'master' -or [int]$choice -notin @($catalog.qualities | ForEach-Object {$_.height}))){throw 'Qualidade nao declarada na playlist.'}
   if ($choice) { if ($choice -notmatch '^\d{1,5}$') { throw 'Qualidade invalida' }; $quality = $choice }
  }

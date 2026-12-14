@@ -36,7 +36,11 @@ if(require.main===module){
   const job=action==="--inspect-url"?parseJob(JSON.stringify({schema:"bv-hls-job/1",url:input,format:"mp4",quality:"best"})):await readJob(input);
   if(action==="--download"){
    if(rest.length<1||rest.length>2)throw Error("Destino invalido");
-   const r=await executeJob(job,rest[0],{authorized:true,quality:rest[1]||"best"});console.log(JSON.stringify(r));if(r.status!=="complete")process.exitCode=1;
+   const controller=new AbortController(),stop=()=>controller.abort();process.once("SIGINT",stop);
+   let r;
+   try{r=await executeJob(job,rest[0],{authorized:true,quality:rest[1]||"best",signal:controller.signal,progress:p=>console.log(p.phase==="convert"?"Convertendo MP4...":p.current+"/"+p.total+" segmentos; "+p.bytes+" bytes")});}
+   finally{process.removeListener("SIGINT",stop);}
+   console.log(JSON.stringify(r));if(r.status!=="complete")process.exitCode=1;
   }else{if(rest.length)throw Error("Argumentos invalidos");console.log(JSON.stringify(await catalog(job,{authorized:true})));}
  })().catch(()=>{console.error("Tarefa ou playlist nao suportada; confira a origem autorizada e o formato.");process.exitCode=1;});
 }

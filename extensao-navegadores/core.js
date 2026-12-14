@@ -383,7 +383,8 @@ function deskInventory(scan,hidden=new Set()){
 function declaredPlaylist(url,page,explicit){
  if(!explicit)return null;
  const u=urlOf(url),p=urlOf(page);
- if(!u||!p||u.origin!==p.origin||u.protocol!=="https:"||u.search||u.hash||ext(url)!=="m3u8")return null;
+ if(!u||!p||u.origin!==p.origin||u.search||u.hash||ext(url)!=="m3u8")return null;
+ if(u.protocol!=="https:"&&!(u.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(u.hostname)))return null;
  return u.href;
 }
 
