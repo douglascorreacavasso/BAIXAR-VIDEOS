@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.2.6 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.2.7 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -78,3 +78,8 @@ Abra INSTALAR_NAVEGADOR.vbs (interface grafica) dentro desta pasta. INSTALAR_NAV
 
 ## 0.2.6 — Preparação local
 O assistente prepara uma pasta por versão em LocalAppData/BAIXAR-VIDEOS/extensoes/chromium ou firefox, com manifesto específico, sem modificar o Git. Compara hashes para reutilizar pasta idêntica e preserva versões anteriores. Copia o caminho preparado; instruções sem diálogo modal de confirmação. O navegador ainda exige carregamento manual. IDs Chromium podem mudar entre pastas; não migra preferências. Revisão estática; instalação Windows não testada.
+
+## 0.2.7 — Instalação por navegador
+Instaladores BAT específicos para Chrome, Opera, Opera GX, Firefox, Edge, Brave e Vivaldi; cada um seleciona o navegador no assistente gráfico. Opera usa opera:extensions, com alternativa oficial Ctrl+Shift+E. O assistente copia separadamente endereço do gerenciador e pasta preparada. Não simula cliques, não altera políticas, não instala silenciosamente. Após carregamento, a extensão tenta abrir instalado.html e verifica resposta do serviço de fundo; também disponível em Ferramentas > Verificar instalação. O gerador de ZIPs inclui os novos arquivos e sete destinos (não executado). Firefox temporário; Safari requer portabilidade própria, não suportado. Revisão estática, sem homologação Windows ou instalação real.
+
+Referências oficiais: https://help.opera.com/en/extensions/basics/ ; https://help.opera.com/en/latest/shortcuts/ ; https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world ; https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/getting-started/extension-sideloading ; https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/ ; https://help.vivaldi.com/desktop/appearance-customization/extensions/ .

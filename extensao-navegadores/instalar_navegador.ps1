@@ -1,10 +1,11 @@
+param([ValidateSet('Chrome','Opera','Opera GX','Firefox','Edge','Brave','Vivaldi')][string]$Browser)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $root = $PSScriptRoot
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'BAIXAR VIDEOS | Instalador'
+$form.Text = 'BAIXAR VIDEOS | Instalador 0.2.7'
 $form.Size = New-Object System.Drawing.Size(660,620)
 $form.StartPosition = 'CenterScreen'
 $form.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#101827')
@@ -56,11 +57,11 @@ function Fail([string]$message) {
 }
 
 $title.Text='Instalar extensao | Navegador'
-$desc.Text="Prepare a extensao local no Chrome, Opera ou Firefox. O navegador exige confirmacao manual para extensoes nao publicadas. Nenhuma configuracao de seguranca sera desativada."
-$go.Text='Aceitar e preparar'
+$desc.Text='1. Preparar arquivos. 2. Abrir gerenciador de extensoes. 3. Carregar manualmente. O proprio BAIXAR VIDEOS mostrara uma pagina de confirmacao quando o navegador o carregar.'
+$go.Text='Preparar e abrir extensoes'
 $box=New-Object System.Windows.Forms.ComboBox
 $box.Location=New-Object System.Drawing.Point(20,172);$box.Size=New-Object System.Drawing.Size(350,32)
-$box.DropDownStyle='DropDownList';[void]$box.Items.AddRange(@('Chrome','Opera','Opera GX','Firefox'));$box.SelectedIndex=-1;$form.Controls.Add($box)
+$box.DropDownStyle='DropDownList';[void]$box.Items.AddRange(@('Chrome','Opera','Opera GX','Firefox','Edge','Brave','Vivaldi'));$box.SelectedIndex=-1;$form.Controls.Add($box)
 $hint=New-Object System.Windows.Forms.Label
 $hint.Location=New-Object System.Drawing.Point(20,211);$hint.Size=New-Object System.Drawing.Size(565,55)
 $hint.Text='Escolha o navegador. O assistente procura os processos abertos e mostra o executavel. A confirmacao final ocorre no navegador.'
@@ -73,7 +74,7 @@ $script:preparedPath=$null
 
 function PrepareBrowserFolder([string]$name) {
  $engine=if($name -eq 'Firefox'){'firefox'}else{'chromium'}
- $names=@('popup.html','popup.css','popup.js','core.js','content.js','background.js','pending.js','history.html','history.css','history.js','verify.html','verify.js','icone.png','icone.ico')
+ $names=@('popup.html','popup.css','popup.js','core.js','content.js','background.js','pending.js','history.html','history.css','history.js','verify.html','verify.js','instalado.html','instalado.js','icone.png','icone.ico')
  $m=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw | ConvertFrom-Json
  if($m.manifest_version -ne 3 -or $m.version -notmatch '^\d+\.\d+\.\d+$'){throw 'Manifesto invalido.'}
  if($engine -eq 'firefox'){
@@ -141,15 +142,27 @@ $copyButton=New-Object System.Windows.Forms.Button
 $copyButton.Text='Copiar caminho da extensao'
 $copyButton.Location=New-Object System.Drawing.Point(20,368)
 $copyButton.Size=New-Object System.Drawing.Size(235,34)
+$urlButton=New-Object System.Windows.Forms.Button
+$urlButton.Text='Copiar endereco do gerenciador'
+$urlButton.Location=New-Object System.Drawing.Point(265,368)
+$urlButton.Size=New-Object System.Drawing.Size(340,34)
+$urlButton.Add_Click({try{if($box.SelectedItem){[System.Windows.Forms.Clipboard]::SetText((BrowserPage ([string]$box.SelectedItem)));$status.Text='Endereco copiado. Cole na barra do navegador. Depois copie o caminho da extensao.'}}catch{Fail $_.Exception.Message}})
+$form.Controls.Add($urlButton)
 $copyButton.Add_Click({try{$target=SelectedExtensionTarget;[System.Windows.Forms.Clipboard]::SetText($target);$status.Text='Caminho copiado. Cole no seletor do navegador.'}catch{Fail $_.Exception.Message}})
 $form.Controls.Add($copyButton)
-foreach($button in @($detect,$browse,$folderButton,$copyButton)){$button.BackColor=[System.Drawing.ColorTranslator]::FromHtml('#26384A')}
+foreach($button in @($detect,$browse,$folderButton,$copyButton,$urlButton)){$button.BackColor=[System.Drawing.ColorTranslator]::FromHtml('#26384A')}
 function Log([string]$line){try{Add-Content -LiteralPath $log -Value ("$(Get-Date -Format o) "+$line) -ErrorAction Stop}catch{}}
+function BrowserPage([string]$name){
+ return @{'Chrome'='chrome://extensions/';'Opera'='opera:extensions';'Opera GX'='opera:extensions';'Firefox'='about:debugging#/runtime/this-firefox';'Edge'='edge://extensions/';'Brave'='brave://extensions/';'Vivaldi'='vivaldi://extensions/'}[$name]
+}
 function BrowserFromPath([string]$path){
  if(-not $path){return $null}
  $leaf=[IO.Path]::GetFileName($path)
  if($leaf -ieq 'chrome.exe'){return 'Chrome'}
  if($leaf -ieq 'firefox.exe'){return 'Firefox'}
+ if($leaf -ieq 'msedge.exe'){return 'Edge'}
+ if($leaf -ieq 'brave.exe'){return 'Brave'}
+ if($leaf -ieq 'vivaldi.exe'){return 'Vivaldi'}
  if($leaf -iin @('opera.exe','launcher.exe')){
   if($path -match '(?i)opera[ _-]*gx'){return 'Opera GX'}
   if($leaf -ieq 'opera.exe' -or $path -match '(?i)opera'){return 'Opera'}
@@ -159,22 +172,23 @@ function BrowserFromPath([string]$path){
 function PreferLauncher([string]$path){
  if([IO.Path]::GetFileName($path) -ieq 'opera.exe'){
   $parent=Split-Path -Parent $path
-  foreach($dir in @($parent,(Split-Path -Parent $parent))){
-   if($dir){$candidate=Join-Path $dir 'launcher.exe';if(Test-Path -LiteralPath $candidate -PathType Leaf){return $candidate}}
+  $dirs=if((Split-Path -Leaf $parent) -match '^\d+(\.\d+)+$'){@((Split-Path -Parent $parent),$parent)}else{@($parent)}
+  foreach($dir in $dirs){
+   if($dir){foreach($file in @('launcher.exe','opera.exe')){$candidate=Join-Path $dir $file;if((BrowserFromPath $candidate) -eq (BrowserFromPath $path) -and (Test-Path -LiteralPath $candidate -PathType Leaf)){return $candidate}}}
   }
  }
  return $path
 }
 function RunningBrowsers {
  $found=@()
- foreach($proc in @(Get-Process -Name chrome,opera,firefox -ErrorAction SilentlyContinue)){
+ foreach($proc in @(Get-Process -Name chrome,opera,firefox,msedge,brave,vivaldi -ErrorAction SilentlyContinue)){
   try{$p=$proc.Path}catch{$p=$null}
   if(-not $p){continue}
   $name=BrowserFromPath $p
   if($name -and (Test-Path -LiteralPath $p -PathType Leaf)){$found += [pscustomobject]@{Name=$name;Path=(PreferLauncher $p)}}
  }
  try{
- foreach($proc in @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='opera.exe' OR Name='firefox.exe'" -ErrorAction SilentlyContinue)){
+ foreach($proc in @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe' OR Name='opera.exe' OR Name='firefox.exe' OR Name='msedge.exe' OR Name='brave.exe' OR Name='vivaldi.exe'" -ErrorAction SilentlyContinue)){
   $p=$proc.ExecutablePath;$name=BrowserFromPath $p
   if($name -and $p -and (Test-Path -LiteralPath $p -PathType Leaf)){$found += [pscustomobject]@{Name=$name;Path=(PreferLauncher $p)}}
  }
@@ -185,7 +199,7 @@ function FindBrowser([string]$name){
  if($script:manualPath -and (Test-Path -LiteralPath $script:manualPath -PathType Leaf)){return $script:manualPath}
  $running=@(RunningBrowsers | Where-Object {$_.Name -eq $name})
  if($running.Count){Log "Processo aberto: $name $($running[0].Path)";return $running[0].Path}
- $exe=@{'Chrome'='chrome.exe';'Opera'='opera.exe';'Opera GX'='opera.exe';'Firefox'='firefox.exe'}[$name]
+ $exe=@{'Chrome'='chrome.exe';'Opera'='opera.exe';'Opera GX'='opera.exe';'Firefox'='firefox.exe';'Edge'='msedge.exe';'Brave'='brave.exe';'Vivaldi'='vivaldi.exe'}[$name]
  $cmd=Get-Command $exe -ErrorAction SilentlyContinue
  if($cmd -and (BrowserFromPath $cmd.Source) -eq $name){return (PreferLauncher $cmd.Source)}
  $keys=@($exe)
@@ -196,7 +210,7 @@ function FindBrowser([string]$name){
   }
  }
  $roots=@($env:ProgramFiles,[Environment]::GetEnvironmentVariable('ProgramFiles(x86)'),$env:LOCALAPPDATA)
- $rel=@{'Chrome'=@('Google\Chrome\Application\chrome.exe');'Opera'=@('Programs\Opera\launcher.exe','Opera\launcher.exe','Programs\Opera\opera.exe','Opera\opera.exe');'Opera GX'=@('Programs\Opera GX\launcher.exe','Opera GX\launcher.exe','Programs\Opera GX\opera.exe','Opera GX\opera.exe');'Firefox'=@('Mozilla Firefox\firefox.exe')}[$name]
+ $rel=@{'Chrome'=@('Google\Chrome\Application\chrome.exe');'Opera'=@('Programs\Opera\launcher.exe','Opera\launcher.exe','Programs\Opera\opera.exe','Opera\opera.exe');'Opera GX'=@('Programs\Opera GX\launcher.exe','Opera GX\launcher.exe','Programs\Opera GX\opera.exe','Opera GX\opera.exe');'Firefox'=@('Mozilla Firefox\firefox.exe');'Edge'=@('Microsoft\Edge\Application\msedge.exe');'Brave'=@('BraveSoftware\Brave-Browser\Application\brave.exe');'Vivaldi'=@('Vivaldi\Application\vivaldi.exe')}[$name]
  foreach($p in $roots){if(-not $p){continue};foreach($r in $rel){$v=Join-Path $p $r;if(Test-Path -LiteralPath $v -PathType Leaf){return $v}}}
  return $null
 }
@@ -217,19 +231,20 @@ $browse.Add_Click({
  $dialog.CheckFileExists=$true
  try{if($dialog.ShowDialog($form) -eq 'OK'){
   $leaf=[IO.Path]::GetFileName($dialog.FileName)
-  $allowed=@{'Chrome'=@('chrome.exe');'Opera'=@('opera.exe','launcher.exe');'Opera GX'=@('opera.exe','launcher.exe');'Firefox'=@('firefox.exe')}[[string]$box.SelectedItem]
+  $allowed=@{'Chrome'=@('chrome.exe');'Opera'=@('opera.exe','launcher.exe');'Opera GX'=@('opera.exe','launcher.exe');'Firefox'=@('firefox.exe');'Edge'=@('msedge.exe');'Brave'=@('brave.exe');'Vivaldi'=@('vivaldi.exe')}[[string]$box.SelectedItem]
   if($allowed -inotcontains $leaf){[void][System.Windows.Forms.MessageBox]::Show($form,'Nome de executavel incompativel.','BAIXAR VIDEOS');return}
   $script:manualPath=$dialog.FileName;ShowDetection
  }}finally{$dialog.Dispose()}
 })
 $form.Add_Shown({
+ if($Browser){$box.SelectedItem=$Browser;return}
  $open=@(RunningBrowsers | Select-Object -ExpandProperty Name -Unique)
  if($open.Count -eq 1){$box.SelectedItem=$open[0];$status.Text='Navegador aberto detectado automaticamente.'}
  elseif($open.Count -gt 1){$status.Text='Navegadores abertos: '+($open -join ', ')+'. Escolha o desejado.';$go.Enabled=$false}
  else{$status.Text='Escolha o navegador instalado.';$go.Enabled=$false}
 })
 $go.Add_Click({
-  $script:busy=$true;$script:result=0;$go.Enabled=$false;$quit.Enabled=$false;$box.Enabled=$false;$detect.Enabled=$false;$browse.Enabled=$false;$copyButton.Enabled=$false;$folderButton.Enabled=$false
+  $script:busy=$true;$script:result=0;$go.Enabled=$false;$quit.Enabled=$false;$box.Enabled=$false;$detect.Enabled=$false;$browse.Enabled=$false;$copyButton.Enabled=$false;$folderButton.Enabled=$false;$urlButton.Enabled=$false
   try{
     Step 15 'Verificando o pacote local'
     $manifest=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw|ConvertFrom-Json
@@ -239,22 +254,24 @@ $go.Add_Click({
     if($name -eq 'Firefox' -and -not $manifest.background.scripts){throw 'Este pacote foi preparado para Chrome/Opera. Use a pasta original ou o pacote Firefox.'}
     if($name -ne 'Firefox' -and -not $manifest.background.service_worker){throw 'Este pacote foi preparado para Firefox. Use a pasta original ou o pacote Chrome/Opera.'}
     $exe=FindBrowser $name
-    $url=@{'Chrome'='chrome://extensions/';'Opera'='opera://extensions/';'Opera GX'='opera://extensions/';'Firefox'='about:debugging#/runtime/this-firefox'}[$name]
+    $url=BrowserPage $name
     Step 60 'Preparando pasta local compativel'
     $script:preparedPath=PrepareBrowserFolder $name
     $target=SelectedExtensionTarget
     [System.Windows.Forms.Clipboard]::SetText($target)
     Log "Pasta preparada: $script:preparedPath"
     Step 75 'Caminho local copiado para a area de transferencia'
-    if(-not $exe){throw "Navegador nao localizado. Use Localizar .exe ou abra $url no navegador existente. O caminho da extensao ja foi copiado."}
-    Log "Abrindo $name pelo executavel: $exe"
-    Start-Process -FilePath $exe -ArgumentList $url -ErrorAction Stop
+    if($exe){
+      try{Log "Abrindo $name pelo executavel: $exe";Start-Process -FilePath $exe -ArgumentList $url -ErrorAction Stop}catch{Log ('Abertura falhou: '+$_.Exception.Message)}
+    }else{Log 'Navegador nao localizado; pasta preparada para carregamento manual.'}
     $steps=if($name -eq 'Firefox'){"Clique em Carregar extensao temporaria e cole o caminho do manifest.json. O Firefox remove esta instalacao ao reiniciar."}else{"Ative Modo desenvolvedor, clique em Carregar sem compactacao e cole o caminho da pasta. Confirme as permissoes no navegador."}
     $hint.Text=$steps
-    Step 90 'Aguardando confirmacao no navegador. Instalacao nao confirmada.'
-    Add-Content -LiteralPath $log -Value ("$(Get-Date -Format o) $name $($manifest.version) assistente concluido; instalacao manual pendente")
+    $fallback=if($name -like 'Opera*'){'No Opera, pressione Ctrl+Shift+E se abrir Discagem Rapida.'}else{"Se abrir a pagina inicial, digite $url na barra de enderecos."}
+    Step 90 $fallback
+    $status.Text=$fallback+' Depois de carregar, procure a pagina de confirmacao BAIXAR VIDEOS.'
+    Log "$name $($manifest.version) preparacao concluida; instalacao manual pendente"
   }catch{try{Add-Content -LiteralPath $log -Value $_.Exception.Message}catch{};Fail $_.Exception.Message}
-  finally{$script:busy=$false;$go.Enabled=$true;$quit.Enabled=$true;$box.Enabled=$true;$detect.Enabled=$true;$browse.Enabled=$true;$copyButton.Enabled=$true;$folderButton.Enabled=$true}
+  finally{$script:busy=$false;$go.Enabled=$true;$quit.Enabled=$true;$box.Enabled=$true;$detect.Enabled=$true;$browse.Enabled=$true;$copyButton.Enabled=$true;$folderButton.Enabled=$true;$urlButton.Enabled=$true}
 })
 [void]$form.ShowDialog()
 exit $script:result

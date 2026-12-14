@@ -41,3 +41,7 @@ async function processBatch(m,s){
 if(typeof importScripts==="function")importScripts("pending.js");
 
 api.tabs.onUpdated.addListener((id,change)=>{if(change.status==='loading'||change.url)api.action.setBadgeText({tabId:id,text:''}).catch(()=>{});});
+
+// Local confirmation only; no extra permission or network request.
+api.runtime.onMessage.addListener((m,s,reply)=>{if(m?.type!=="bvHealth"||s.id!==api.runtime.id||s.url!==api.runtime.getURL("instalado.html"))return false;reply({ok:true,version:api.runtime.getManifest().version});return false;});
+api.runtime.onInstalled.addListener(details=>{if(details.reason==="install")api.tabs.create({url:api.runtime.getURL("instalado.html")}).catch(()=>{});});
