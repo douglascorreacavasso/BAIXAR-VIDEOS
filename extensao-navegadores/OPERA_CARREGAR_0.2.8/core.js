@@ -185,3 +185,46 @@ function attachmentName(label){const s=String(label||"").trim().slice(0,300);ret
 function scopedItems(items,urls){const allowed=new Set(Array.isArray(urls)?urls:[]);return (items||[]).filter(v=>allowed.has(v.url)&&!v.protected);}
 function inspectorType(tag,accessible,restricted,confirmed){if(restricted)return "restricted";if(tag==="iframe"||tag==="frame")return accessible?"frame":"external";if(tag==="video"||tag==="audio")return confirmed?"direct":"unconfirmed";if(tag==="canvas"||tag==="svg")return "visual";return confirmed?"direct":"region";}
 function toolVisible(category,allowed){return String(allowed||"").split(" ").includes(category);}
+
+/* Diagnostic only: no URL, token, frame pixels, cookies or media bytes leave the frame. */
+function frameMediaMetadata(expectedOrigin){
+ if(location.origin!==expectedOrigin)return null;
+ const out={video:0,audio:0,playing:0,blob:0,restricted:0,poster:0,hls:0,dash:0,segments:0,caption:0};
+ for(const v of [...document.querySelectorAll("video,audio")].slice(0,128)){
+  if(v.localName==="video")out.video++;else out.audio++;
+  if(!v.paused&&!v.ended&&v.readyState>=2)out.playing++;
+  if(String(v.currentSrc||v.src||"").startsWith("blob:"))out.blob++;
+  if(v.mediaKeys||v.controlsList?.contains("nodownload")||v.srcObject)out.restricted++;
+  if(v.localName==="video"&&(v.poster||v.hasAttribute("data-poster")))out.poster++;
+ }
+ for(const e of performance.getEntriesByType("resource").slice(-512)){
+  if(e.responseStatus&&!(e.responseStatus>=200&&e.responseStatus<300))continue;
+  const mime=String(e.contentType||"").split(";")[0].trim().toLowerCase();
+  let ext="";try{ext=new URL(e.name).pathname.toLowerCase().match(/\.([a-z0-9]+)\/?$/)?.[1]||"";}catch{}
+  if(["fetch","xmlhttprequest","video","audio"].includes(e.initiatorType)){
+   if(ext==="m3u8"||["application/vnd.apple.mpegurl","application/x-mpegurl","audio/mpegurl"].includes(mime))out.hls++;
+   else if(ext==="mpd"||mime==="application/dash+xml")out.dash++;
+   else if(["ts","m4s"].includes(ext)||["video/mp2t","video/iso.segment","audio/iso.segment"].includes(mime))out.segments++;
+  }
+  if(ext==="vtt"||mime==="text/vtt")out.caption++;
+ }
+ return out;
+}
+function frameDiagnosis(s){
+ if(!s||!(s.video+s.audio))return "no-media";
+ if(s.restricted)return "restricted";
+ if(s.hls&&s.dash)return "mixed";
+ if(s.hls)return "hls";
+ if(s.dash)return "dash";
+ if(s.blob)return "blob";
+ return "media";
+}
+function scopeForCategory(scan,category){
+ const items=scan?.items||[];
+ if(!scan?.inspection)return items;
+ if(category==="file")return items.filter(v=>v.kind==="file"&&!v.protected);
+ return scopedItems(items,scan.inspection.urls);
+}
+function sameOriginFrames(frames,expected,originOf){
+ return (Array.isArray(frames)?frames:[]).filter(f=>Number.isInteger(f.frameId)&&f.frameId>0&&f.documentLifecycle!=="cached"&&f.documentLifecycle!=="pending_deletion"&&originOf(f.url)===expected).slice(0,8);
+}

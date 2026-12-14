@@ -29,3 +29,5 @@ footer{flex:none;padding:6px 12px;gap:5px;background:var(--head)}footer button{f
 .card .preview{position:relative;width:78px;height:50px;overflow:hidden}.card:not(.materialLink){grid-template-columns:18px 78px minmax(0,1fr) auto}.card .poster{object-fit:contain}.playOverlay{position:absolute;right:3px;bottom:3px;padding:2px 4px;border-radius:4px;background:#141a22cc;color:white;font-size:10px;pointer-events:none}
 
 #contextActions{flex:none;margin:1px 0;display:flex}#contextActions button{flex:1}#inspectionBar{flex:none;display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:6px}#inspectionText{flex:1;line-height:1.4}#inspectionBar button{font-size:11px}body.playing #contextActions,body.playing #inspectionBar{display:none!important}[hidden]{display:none!important}
+
+#framePanel{flex:none;max-height:130px;overflow:auto}#frameStats{font-size:12px;line-height:1.4;margin:5px 0}body.playing #framePanel{display:none!important}

@@ -144,7 +144,7 @@ function inspection(items){
  const restricted=mediaEls.some(restrictedMedia);
  const type=inspectorType(tag,accessible,restricted,admitted.length>0);
  const r=el.getBoundingClientRect();
- return {tag:String(tag||"element").slice(0,40),type,count:admitted.length,urls:admitted.map(v=>v.url),width:Math.max(0,Math.round(r.width)),height:Math.max(0,Math.round(r.height))};
+ return {tag:String(tag||"element").slice(0,40),type,frameOrigin:type==="external"?urlOf(el.src)?.origin||null:null,count:admitted.length,urls:admitted.map(v=>v.url),width:Math.max(0,Math.round(r.width)),height:Math.max(0,Math.round(r.height))};
 }
 function startPicker(){
  if(pickerStop)pickerStop();
