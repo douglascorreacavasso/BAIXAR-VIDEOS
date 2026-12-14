@@ -76,12 +76,12 @@ function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),
  }
  return {documentToken,items:[...map.values()],area:area(),title:title(),materials:[...materials.values()].filter(v=>!map.has(v.url)&&!blocked.has(v.url)),controls:[...controls.values()],unsupported,embedded,encryptedCapable,frames:documents.length,shadowRoots:roots.length-documents.length,visual:visualStats(roots),selection:String(getSelection()||"").slice(0,100000)};
 }
-const ports=new Set(),watched=new Map();let changeTimer=null,badgeTimer=null,badgeEnabled=false,lastBadge=null,lastBadgeAt=0;
+const ports=new Set(),watched=new Map();let changeTimer=null,badgeTimer=null,badgeEnabled=false,lastBadge=null,lastBadgeAt=0,lastBadgePage="";
 function notify(){scheduleBadge();if(!ports.size||changeTimer!==null)return;changeTimer=setTimeout(()=>{changeTimer=null;for(const p of ports){try{p.postMessage({type:"bvChanged"});}catch{ports.delete(p);}}},120);}
 function watchDocument(doc){if(watched.has(doc))return;
  const encrypt=e=>{if(e.target?.localName==="video"||e.target?.localName==="audio"){encrypted.add(e.target);notify();}};
  doc.addEventListener("encrypted",encrypt,true);
- const events=["loadedmetadata","durationchange","load","emptied","resize"];
+ const events=["loadedmetadata","loadeddata","durationchange","load","emptied","resize"];
  const changed=e=>{if(["video","audio","source","img","iframe","frame"].includes(e.target?.localName))notify();};
  for(const event of events)doc.addEventListener(event,changed,true);
  const observer=new MutationObserver(records=>{if(ports.size&&document.visibilityState==='visible'){const now=performance.now();for(const r of records.slice(0,200)){if(r.type==='attributes'&&r.target.localName==='img'&&['src','srcset'].includes(r.attributeName))motionSamples.set(r.target,motionWindow(motionSamples.get(r.target),now,true));}}notify();});observer.observe(doc,{subtree:true,childList:true,attributes:true,characterData:true,attributeFilter:["src","srcset","poster","type","href","download","title","aria-label","content","controlslist","hidden","aria-hidden","aria-disabled","disabled"]});
@@ -90,7 +90,7 @@ function watchDocument(doc){if(watched.has(doc))return;
 function pruneDocuments(documents){const active=new Set(documents);for(const [doc,w] of watched){if(!active.has(doc)){w.observer.disconnect();w.performanceObserver?.disconnect();doc.removeEventListener("encrypted",w.encrypt,true);for(const event of w.events)doc.removeEventListener(event,w.changed,true);watched.delete(doc);}}}
 api.runtime.onConnect.addListener(port=>{if(port.name!=="bvLive"||port.sender?.id!==api.runtime.id)return;ports.add(port);port.onDisconnect.addListener(()=>{ports.delete(port);if(!ports.size)motionSamples=new WeakMap();});notify();});
 watchDocument(document);
-function scheduleBadge(){if(!badgeEnabled||badgeTimer!==null)return;badgeTimer=setTimeout(async()=>{badgeTimer=null;if(!badgeEnabled||!document.body)return;try{const result=scan(),count=badgeCount(result);if(count!==lastBadge||Date.now()-lastBadgeAt>30000){const r=await api.runtime.sendMessage({type:"bvBadge",count});if(r?.ok){lastBadge=count;lastBadgeAt=Date.now();}}}catch{}},750);}
+function scheduleBadge(){if(!badgeEnabled||badgeTimer!==null)return;badgeTimer=setTimeout(async()=>{badgeTimer=null;if(!badgeEnabled||!document.body)return;try{const result=scan(),count=badgeCount(result);if(count!==lastBadge||location.href!==lastBadgePage||Date.now()-lastBadgeAt>30000){const r=await api.runtime.sendMessage({type:"bvBadge",count});if(r?.ok){lastBadge=count;lastBadgePage=location.href;lastBadgeAt=Date.now();}}}catch{}},750);}
 async function configureBadge(){const k="bvScan:"+location.origin,p=await api.storage.local.get([k,"bvScanAll"]);badgeEnabled=!api.extension?.inIncognitoContext&&(p[k]===true||p.bvScanAll===true);lastBadge=null;if(badgeEnabled)scheduleBadge();else if(badgeTimer!==null){clearTimeout(badgeTimer);badgeTimer=null;}}
 api.storage.onChanged.addListener((changes,area)=>{if(area==="local"&&(changes["bvScan:"+location.origin]||changes.bvScanAll))configureBadge().catch(()=>{});});
 document.addEventListener("DOMContentLoaded",scheduleBadge,{once:true});window.addEventListener("pageshow",()=>{lastBadge=null;scheduleBadge();});window.addEventListener("popstate",()=>{lastBadge=null;scheduleBadge();});
@@ -99,7 +99,7 @@ configureBadge().catch(()=>{});
 function videoThumbnails(urls){
  const wanted=new Set((Array.isArray(urls)?urls:[]).filter(u=>typeof u==="string").slice(0,12)),out=[];
  for(const root of openRoots(docs()))for(const v of root.querySelectorAll("video")){
-  const u=v.currentSrc||v.src;if(!wanted.has(u)||restrictedMedia(v)||v.readyState<2||urlOf(u)?.origin!==v.ownerDocument.location.origin||!media(v))continue;
+  const u=v.currentSrc||v.src;if(!wanted.has(u)||restrictedMedia(v)||v.readyState<2||(urlOf(u)?.origin!==v.ownerDocument.location.origin&&!["anonymous","use-credentials"].includes(v.crossOrigin))||!media(v))continue;
   const dim=thumbnailDimensions(v.videoWidth,v.videoHeight);if(!dim)continue;
   const canvas=v.ownerDocument.createElement("canvas");[canvas.width,canvas.height]=dim;
   try{canvas.getContext("2d").drawImage(v,0,0,...dim);const jpeg=canvas.toDataURL("image/jpeg",.72);if(jpeg.startsWith("data:image/jpeg;base64,")&&jpeg.length<=65536){out.push({url:u,jpeg});wanted.delete(u);}}catch{}finally{canvas.width=0;canvas.height=0;}

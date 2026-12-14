@@ -125,3 +125,6 @@ Ferramentas > Página inteira → Word (.docx). Pacote OOXML local, editável, c
 
 ## 0.4.0 — Busca automática e miniaturas de vídeo
 Ajustes permite ativar varredura sem downloads automáticos para a origem atual ou todos os sites HTTP(S), mediante consentimento e permissões opcionais. Badge atualizado por eventos e varredura no carregamento; contagem inclui materiais/controles. Miniaturas: poster original ou quadro já decodificado de vídeo direto da mesma origem e sem restrição conhecida; não inicia reprodução, não grava, não tenta contornar CORS/DRM. Até 12 itens por solicitação e 48 miniaturas voláteis no popup. Controles com rótulos de anexos (ex.: Workflow.json 13.4 KiB) passam a aparecer para localizar/abrir quando não existe endereço direto confirmado. 4802 assertivas sintéticas de dimensões, contagem e rótulos; sem execução Opera. Desktop preservado. Word da 0.3.9 incluído.
+
+## 0.4.1 — Ajuste de ativação e miniaturas
+Solicita permissão durante o gesto do usuário antes de operações assíncronas; registra e mantém a preferência depois da concessão. Reenvia o contador quando o endereço muda mesmo com contagem igual. Observa loadeddata. Quadros de mídia direta de CDN só são usados quando o elemento já possui configuração CORS e o canvas permite leitura; não carrega ou força reprodução. Testes estáticos; navegador real pendente.
