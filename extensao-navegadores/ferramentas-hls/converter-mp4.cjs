@@ -28,7 +28,7 @@ async function convertLocal(input,output,options={}){
   options.signal?.throwIfAborted();
   const result=await fs.lstat(temporary);
   if(!result.isFile()||result.isSymbolicLink()||result.size<12)throw Error("MP4 vazio ou invalido");
-  const h=await fs.open(temporary,"r");
+  const h=await fs.open(temporary,"r+");
   try{const b=Buffer.alloc(12);const {bytesRead}=await h.read(b,0,12,0);if(bytesRead!==12||b.toString("ascii",4,8)!=="ftyp")throw Error("Cabecalho MP4 invalido");await h.sync();}finally{await h.close();}
   const after=await fs.lstat(input);
   if(inputStat.size!==after.size||inputStat.mtimeMs!==after.mtimeMs||inputStat.ctimeMs!==after.ctimeMs||inputStat.ino!==after.ino)throw Error("Entrada mudou durante a conversao");
