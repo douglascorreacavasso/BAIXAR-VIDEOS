@@ -99,11 +99,19 @@ window.addEventListener("pagehide",()=>{if(badgeTimer!==null){clearTimeout(badge
 configureBadge().catch(()=>{});
 function videoThumbnails(urls){
  const wanted=new Set((Array.isArray(urls)?urls:[]).filter(u=>typeof u==="string").slice(0,12)),out=[];
+ if(!wanted.size)return out;
  for(const root of openRoots(docs()))for(const v of root.querySelectorAll("video")){
-  const u=v.currentSrc||v.src;if(!wanted.has(u)||restrictedMedia(v)||v.readyState<2||(urlOf(u)?.origin!==v.ownerDocument.location.origin&&!["anonymous","use-credentials"].includes(v.crossOrigin))||!media(v))continue;
+  const u=v.currentSrc||v.src;if(!wanted.has(u)||restrictedMedia(v)||v.readyState<2||v.seeking||v.error||(urlOf(u)?.origin!==v.ownerDocument.location.origin&&!["anonymous","use-credentials"].includes(v.crossOrigin))||!media(v))continue;
   const dim=thumbnailDimensions(v.videoWidth,v.videoHeight);if(!dim)continue;
   const canvas=v.ownerDocument.createElement("canvas");[canvas.width,canvas.height]=dim;
-  try{canvas.getContext("2d").drawImage(v,0,0,...dim);const jpeg=canvas.toDataURL("image/jpeg",.72);if(jpeg.startsWith("data:image/jpeg;base64,")&&jpeg.length<=65536){out.push({url:u,jpeg});wanted.delete(u);}}catch{}finally{canvas.width=0;canvas.height=0;}
+  try{
+   const ctx=canvas.getContext("2d");if(!ctx)continue;
+   ctx.drawImage(v,0,0,...dim);
+   // Re-encode only an already admitted direct frame; never retry a security exception.
+   let jpeg=canvas.toDataURL("image/jpeg",.72);
+   if(jpeg.length>65536)jpeg=canvas.toDataURL("image/jpeg",.45);
+   if(!restrictedMedia(v)&&(v.currentSrc||v.src)===u&&validThumbnailJpeg(jpeg)){out.push({url:u,jpeg});wanted.delete(u);}
+  }catch{}finally{canvas.width=0;canvas.height=0;}
   if(!wanted.size)return out;
  }return out;
 }

@@ -326,10 +326,13 @@ function pruneThumbnailState(items,cache,attempts){
  for(const store of [cache,attempts])for(const key of store.keys())if(!eligible.has(key))store.delete(key);
  return eligible;
 }
+function validThumbnailJpeg(jpeg){
+ return typeof jpeg==="string"&&jpeg.length<=65536&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(jpeg);
+}
 function admitThumbnailResponses(response,requested,eligible){
  const wanted=new Set(requested),out=new Map();
  for(const x of (Array.isArray(response)?response:[])){
-  if(!x||!wanted.has(x.url)||!eligible.has(x.url)||typeof x.jpeg!=="string"||x.jpeg.length>65536||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.jpeg))continue;
+  if(!x||!wanted.has(x.url)||!eligible.has(x.url)||!validThumbnailJpeg(x.jpeg))continue;
   out.set(x.url,x.jpeg);
  }
  return out;

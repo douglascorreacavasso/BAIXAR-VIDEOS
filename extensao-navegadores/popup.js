@@ -27,9 +27,10 @@ async function requestThumbs(){
  if(thumbToken!==data.documentToken){thumbToken=data.documentToken;thumbnailCache.clear();thumbnailAttempts.clear();}
  pruneThumbnailState(data.items,thumbnailCache,thumbnailAttempts);
  const list=$("list"),r=list.getBoundingClientRect(),now=Date.now(),urls=[];
- for(const p of list.querySelectorAll("button.preview")){const box=p.getBoundingClientRect(),u=p.dataset.itemKey,v=data.items.find(x=>x.url===u);if(box.bottom<=r.top||box.top>=r.bottom||v?.kind!=="video"||v.protected||thumbnailCache.has(u)||now-(thumbnailAttempts.get(u)||0)<4000)continue;urls.push(u);if(urls.length>=12)break;}
+ const byUrl=new Map(data.items.map(v=>[v.url,v]));
+ for(const p of list.querySelectorAll("button.preview")){const box=p.getBoundingClientRect(),u=p.dataset.itemKey,v=byUrl.get(u);if(box.bottom<=r.top||box.top>=r.bottom||v?.kind!=="video"||v.protected||thumbnailCache.has(u)||now-(thumbnailAttempts.get(u)||0)<4000)continue;urls.push(u);if(urls.length>=12)break;}
  if(!urls.length)return;for(const u of urls)thumbnailAttempts.set(u,now);thumbBusy=true;const token=data.documentToken,page=tab.url;
- try{const res=await api.tabs.sendMessage(tab.id,{type:"bvThumbs",documentToken:token,urls},{frameId:0});if(data.documentToken!==token||res?.documentToken!==token||tab.url!==page||(await api.tabs.get(tab.id)).url!==page||data.documentToken!==token)return;let changed=false;const eligible=pruneThumbnailState(data.items,thumbnailCache,thumbnailAttempts);for(const [url,jpeg] of admitThumbnailResponses(res.thumbs,urls,eligible)){thumbnailCache.set(url,jpeg);changed=true;}while(thumbnailCache.size>48)thumbnailCache.delete(thumbnailCache.keys().next().value);if(changed)render();}finally{thumbBusy=false;}
+ try{const res=await api.tabs.sendMessage(tab.id,{type:"bvThumbs",documentToken:token,urls},{frameId:0});if(data.documentToken!==token||res?.documentToken!==token||tab.url!==page||(await api.tabs.get(tab.id)).url!==page||data.documentToken!==token||tab.url!==page)return;let changed=false;const eligible=pruneThumbnailState(data.items,thumbnailCache,thumbnailAttempts);for(const [url,jpeg] of admitThumbnailResponses(res.thumbs,urls,eligible)){thumbnailCache.set(url,jpeg);changed=true;}while(thumbnailCache.size>48)thumbnailCache.delete(thumbnailCache.keys().next().value);if(changed)render();}finally{thumbBusy=false;}
 }
 $("list").addEventListener("scroll",scheduleThumbs,{passive:true});
 async function setScanMode(all){

@@ -164,3 +164,6 @@ Diferencia erros de interrupção, rede, decodificação, formato/fonte incompat
 
 ### 0.4.13 — Testes integrados do painel de diagnóstico
 Uma nova autorização invalida o relatório anterior antes de solicitar permissão. A recusa não deixa o painel em estado de espera e uma resposta de permissão cancelada não reativa a sessão. Respostas de injeção sem correspondência de frame/documento são recusadas. A mudança de página durante a inspeção encerra a sessão e limpa o relatório. A suíte de integração exercita o código real do painel com APIs de navegador simuladas (não é um teste em Opera/Chrome real). Não altera admissão ou captura de mídia externa.
+
+### 0.4.14 — Robustez de miniaturas diretas
+A miniatura de arquivo direto já admitido aguarda o fim da busca de posição e ignora elementos em erro. Um JPEG acima do limite é recomprimido uma única vez; exceções de segurança continuam sem tentativa de contorno. A fonte e a restrição são verificadas novamente antes de aceitar a imagem. O painel usa índice por URL para evitar buscas repetidas na lista. Testes simulam o código real de geração com canvas e mídia falsos. Não inclui captura de mídia externa nem altera a política de admissão.
