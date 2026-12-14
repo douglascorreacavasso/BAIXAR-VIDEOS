@@ -47,33 +47,35 @@ bind("autoScanSite",()=>setScanMode(false));bind("autoScanAll",()=>setScanMode(t
 let frameSession=null,frameBusy=false,lastFrameProbe=0;
 function contextTools(){
  const category=$("filter").value;for(const e of document.querySelectorAll("[data-tools-for]"))e.hidden=!toolVisible(category,e.dataset.toolsFor);
- const i=data.inspection;const bar=$("inspectionBar");bar.hidden=!i||category==="file";$("framePanel").hidden=!i||i.type!=="external"||!i.frameOrigin||category!=="video";if(!i||frameSession&&(frameSession.origin!==i.frameOrigin||frameSession.page!==tab?.url||frameSession.token!==data.documentToken)){frameSession=null;$("frameStats").textContent="";}
+ const i=data.inspection;const bar=$("inspectionBar");bar.hidden=!i||category==="file";$("framePanel").hidden=!i||i.type!=="external"||!i.frameOrigin||category!=="video";if(!i||frameSession&&(frameSession.origin!==i.frameOrigin||frameSession.page!==tab?.url||frameSession.token!==data.documentToken||frameSession.path!==i.framePath||frameSession.revision!==i.selectionRevision)){frameSession=null;$("frameStats").textContent="";}
  if(i){const messages={direct:["Arquivo direto identificado","Direct file identified"],external:["Player de outra origem: arquivo direto não confirmado","External player: direct file unconfirmed"],frame:["Frame acessível; confira os arquivos identificados","Accessible frame; check identified files"],restricted:["Mídia com restrição declarada ou conhecida","Media with known or declared restriction"],unconfirmed:["Mídia sem arquivo direto confirmado","Media without confirmed direct file"],visual:["Elemento visual; não é um arquivo de vídeo","Visual element; not a video file"],region:["Região HTML selecionada","Selected HTML region"]};const msg=messages[i.type]||messages.region;$("inspectionText").textContent="<"+i.tag+"> · "+i.width+" × "+i.height+" · "+tr(...msg)+" · "+i.count+" "+tr("arquivo(s) direto(s)","direct file(s)");}
 }
 async function inspectFrame(start=false){
  const i=data.inspection;if(!i?.frameOrigin||i.type!=="external"||tab?.incognito)return;
- const snapshot={origin:i.frameOrigin,page:tab.url,token:data.documentToken};
+ const snapshot={origin:i.frameOrigin,path:i.framePath,revision:i.selectionRevision,page:tab.url,token:data.documentToken};
+ if(!snapshot.path){$("frameStats").textContent=tr("Endereço declarado do frame indisponível.","Declared frame address unavailable.");return;}
  if(start){
   const u=new URL(i.frameOrigin);
   if(!await api.permissions.request({permissions:["webNavigation"],origins:[u.protocol+"//"+u.hostname+"/*"]}))throw Error(tr("Permissão não concedida.","Permission not granted."));
   frameSession=snapshot;
  }
  if(!frameSession||frameBusy||(!start&&Date.now()-lastFrameProbe<5000))return;
- if(frameSession.page!==snapshot.page||frameSession.origin!==snapshot.origin||frameSession.token!==snapshot.token)return;
+ if(frameSession.page!==snapshot.page||frameSession.origin!==snapshot.origin||frameSession.token!==snapshot.token||frameSession.path!==snapshot.path||frameSession.revision!==snapshot.revision)return;
  frameBusy=true;lastFrameProbe=Date.now();
- const isCurrent=()=>frameSession===session&&data.documentToken===snapshot.token&&tab.url===snapshot.page&&data.inspection?.frameOrigin===snapshot.origin;
+ const isCurrent=()=>frameSession===session&&data.documentToken===snapshot.token&&tab.url===snapshot.page&&data.inspection?.frameOrigin===snapshot.origin&&data.inspection?.framePath===snapshot.path&&data.inspection?.selectionRevision===snapshot.revision;
  const session=frameSession;
  try{
   if(!api.webNavigation?.getAllFrames)throw Error(tr("API de frames indisponível.","Frame API unavailable."));
-  const frames=sameOriginFrames(await api.webNavigation.getAllFrames({tabId:tab.id}),snapshot.origin,u=>urlOf(u)?.origin);
+  const frames=selectedFrameCandidates(await api.webNavigation.getAllFrames({tabId:tab.id}),snapshot.origin,snapshot.path);
   if(!isCurrent())return;
-  if(frames.length!==1){$("frameStats").textContent=frames.length?tr("Vários frames da mesma origem; associação ambígua.","Multiple frames of the same origin; ambiguous association."):tr("Frame não localizado ou mudou de origem.","Frame not found or origin changed.");return;}
+  if(frames.length!==1){$("frameStats").textContent=frames.length?tr("Vários frames com o mesmo caminho; associação ambígua.","Multiple frames of the same origin; ambiguous association."):tr("Frame marcado não localizado ou redirecionado; marque novamente.","Frame not found or origin changed.");return;}
   const frame=frames[0];const target=frame.documentId?{tabId:tab.id,documentIds:[frame.documentId]}:{tabId:tab.id,frameIds:[frame.frameId]};
-  const [result]=await api.scripting.executeScript({target,func:frameMediaMetadata,args:[snapshot.origin]});
+  const [result]=await api.scripting.executeScript({target,func:frameMediaMetadata,args:[snapshot.origin,snapshot.path]});
   if(!isCurrent()||(await api.tabs.get(tab.id)).url!==snapshot.page)return;
   const s=result?.result;if(!s)throw Error(tr("Frame não acessível.","Frame inaccessible."));
   const labels={hls:"Sinais HLS observados",dash:"Sinais DASH observados",mixed:"Sinais HLS e DASH observados",blob:"Fonte blob; transmissão não confirmada",restricted:"Restrição declarada ou conhecida",media:"Elemento multimídia identificado","no-media":"Nenhum elemento multimídia"};
-  $("frameStats").textContent=labels[frameDiagnosis(s)]+" · "+s.video+" vídeo(s) · "+s.playing+" em reprodução · "+s.hls+" HLS · "+s.dash+" DASH · "+s.segments+" segmentos observados · "+s.poster+" poster(s) declarado(s) · "+s.caption+" sinais de legenda. Diagnóstico, não arquivo para baixar.";
+  const details=(s.width>0&&s.height>0?" · "+s.width+" × "+s.height+" px":"")+(s.position!==null&&s.position!==undefined?" · "+tr("posição ","position ")+s.position+" s"+(s.duration!==null&&s.duration!==undefined?" / "+s.duration+" s":""):"");
+  $("frameStats").textContent=labels[frameDiagnosis(s)]+details+" · "+s.video+" vídeo(s) · "+s.playing+" em reprodução · "+s.hls+" HLS · "+s.dash+" DASH · "+s.segments+" segmentos observados · "+s.poster+" poster(s) declarado(s) · "+s.caption+" sinais de legenda. Diagnóstico, não arquivo para baixar.";
  }catch(e){if(isCurrent())$("frameStats").textContent=String(e.message||e);}
  finally{frameBusy=false;}
 }

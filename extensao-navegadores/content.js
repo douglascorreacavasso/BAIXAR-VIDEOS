@@ -1,5 +1,5 @@
 (()=>{if(globalThis.__bvx)return;globalThis.__bvx=true;const api=globalThis.browser||globalThis.chrome,encrypted=new WeakSet(),sent=new WeakMap();
-const documentToken=crypto.randomUUID?.()||String(Date.now())+Math.random();const controlIds=new WeakMap();let nextControlId=0;let visibleControls=new Map();let motionSamples=new WeakMap();
+const documentToken=crypto.randomUUID?.()||String(Date.now())+Math.random();let selectionRevision=0;const controlIds=new WeakMap();let nextControlId=0;let visibleControls=new Map();let motionSamples=new WeakMap();
 const title=()=>document.querySelector('h1')?.innerText?.trim()||document.title||'Aula';
 function area(){const crumbs=[...document.querySelectorAll('.breadcrumb a,[aria-label="breadcrumb"] a,[aria-label="Breadcrumb"] a')].map(x=>x.innerText?.trim()).filter(x=>x&&!/^(home|início|inicio|dashboard)$/i.test(x)&&x!==title());return crumbs.length?[...new Set(crumbs)].slice(-5):[document.querySelector('h2')?.innerText?.trim()||location.hostname];}
 
@@ -144,7 +144,7 @@ function inspection(items){
  const restricted=mediaEls.some(restrictedMedia);
  const type=inspectorType(tag,accessible,restricted,admitted.length>0);
  const r=el.getBoundingClientRect();
- return {tag:String(tag||"element").slice(0,40),type,frameOrigin:type==="external"?urlOf(el.src)?.origin||null:null,count:admitted.length,urls:admitted.map(v=>v.url),width:Math.max(0,Math.round(r.width)),height:Math.max(0,Math.round(r.height))};
+ return {tag:String(tag||"element").slice(0,40),type,frameOrigin:type==="external"?urlOf(el.src)?.origin||null:null,framePath:type==="external"?urlOf(el.src)?.pathname||null:null,selectionRevision,count:admitted.length,urls:admitted.map(v=>v.url),width:Math.max(0,Math.round(r.width)),height:Math.max(0,Math.round(r.height))};
 }
 function startPicker(){
  if(pickerStop)pickerStop();
@@ -168,7 +168,7 @@ function startPicker(){
  function paint(e){last={x:e.clientX,y:e.clientY};if(frame)return;frame=requestAnimationFrame(()=>{frame=0;target=hit(last.x,last.y);if(!target){box.style.display="none";return;}const r=target.getBoundingClientRect();Object.assign(box.style,{display:"block",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});tip.textContent="<"+target.localName+"> · "+Math.round(r.width)+" × "+Math.round(r.height)+" · clique para marcar | Esc cancela";});}
  function stop(){clearTimeout(deadline);if(frame)cancelAnimationFrame(frame);document.removeEventListener("keydown",key,true);window.removeEventListener("pagehide",stop);host.remove();pickerStop=null;}
  function key(e){if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();stop();}}
- layer.addEventListener("pointermove",paint);layer.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();const selected=hit(e.clientX,e.clientY);if(selected&&selected.isConnected){picked=selected;pickedPage=location.href;}stop();notify();if(picked){const notice=document.createElement("div");notice.style.cssText="position:fixed;top:12px;right:12px;z-index:2147483647;background:#101827;color:white;border:1px solid #42ead3;padding:12px;border-radius:8px;font:14px system-ui;pointer-events:none;";notice.textContent="Elemento marcado. Reabra BAIXAR VIDEOS para ver o diagnóstico.";document.documentElement.append(notice);setTimeout(()=>notice.remove(),3500);}});
+ layer.addEventListener("pointermove",paint);layer.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();const selected=hit(e.clientX,e.clientY);if(selected&&selected.isConnected){picked=selected;pickedPage=location.href;selectionRevision++;}stop();notify();if(picked){const notice=document.createElement("div");notice.style.cssText="position:fixed;top:12px;right:12px;z-index:2147483647;background:#101827;color:white;border:1px solid #42ead3;padding:12px;border-radius:8px;font:14px system-ui;pointer-events:none;";notice.textContent="Elemento marcado. Reabra BAIXAR VIDEOS para ver o diagnóstico.";document.documentElement.append(notice);setTimeout(()=>notice.remove(),3500);}});
  document.addEventListener("keydown",key,true);window.addEventListener("pagehide",stop,{once:true});deadline=setTimeout(stop,60000);pickerStop=stop;
 }
 

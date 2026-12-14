@@ -187,11 +187,16 @@ function inspectorType(tag,accessible,restricted,confirmed){if(restricted)return
 function toolVisible(category,allowed){return String(allowed||"").split(" ").includes(category);}
 
 /* Diagnostic only: no URL, token, frame pixels, cookies or media bytes leave the frame. */
-function frameMediaMetadata(expectedOrigin){
- if(location.origin!==expectedOrigin)return null;
- const out={video:0,audio:0,playing:0,blob:0,restricted:0,poster:0,hls:0,dash:0,segments:0,caption:0};
+function frameMediaMetadata(expectedOrigin,expectedPath){
+ if(location.origin!==expectedOrigin||(typeof expectedPath==="string"&&location.pathname!==expectedPath))return null;
+ const out={video:0,audio:0,playing:0,blob:0,restricted:0,poster:0,hls:0,dash:0,segments:0,caption:0,width:0,height:0,position:null,duration:null};
  for(const v of [...document.querySelectorAll("video,audio")].slice(0,128)){
-  if(v.localName==="video")out.video++;else out.audio++;
+  if(v.localName==="video"){
+   out.video++;
+   if(v.videoWidth*v.videoHeight>out.width*out.height){out.width=v.videoWidth;out.height=v.videoHeight;}
+   if(out.video===1){out.position=Number.isFinite(v.currentTime)?Math.floor(v.currentTime):null;out.duration=Number.isFinite(v.duration)?Math.floor(v.duration):null;}
+   else{out.position=null;out.duration=null;}
+  }else out.audio++;
   if(!v.paused&&!v.ended&&v.readyState>=2)out.playing++;
   if(String(v.currentSrc||v.src||"").startsWith("blob:"))out.blob++;
   if(v.mediaKeys||v.controlsList?.contains("nodownload")||v.srcObject)out.restricted++;
@@ -227,4 +232,13 @@ function scopeForCategory(scan,category){
 }
 function sameOriginFrames(frames,expected,originOf){
  return (Array.isArray(frames)?frames:[]).filter(f=>Number.isInteger(f.frameId)&&f.frameId>0&&f.documentLifecycle!=="cached"&&f.documentLifecycle!=="pending_deletion"&&originOf(f.url)===expected).slice(0,8);
+}
+
+/* Match only the selected, explicitly declared iframe path; never use query strings or fragments. */
+function selectedFrameCandidates(frames,expectedOrigin,expectedPath){
+ if(typeof expectedPath!=="string"||!expectedPath.startsWith("/"))return [];
+ return (Array.isArray(frames)?frames:[]).filter(f=>{
+  if(!Number.isInteger(f.frameId)||f.frameId<=0||f.parentFrameId!==0||(f.documentLifecycle&&f.documentLifecycle!=="active"))return false;
+  try{const u=new URL(f.url);return u.origin===expectedOrigin&&u.pathname===expectedPath;}catch{return false;}
+ });
 }

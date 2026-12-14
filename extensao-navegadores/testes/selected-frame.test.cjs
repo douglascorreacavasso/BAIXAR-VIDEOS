@@ -1,0 +1,13 @@
+const fs=require("node:fs"),assert=require("node:assert/strict");
+const src=fs.readFileSync(__dirname+"/../core.js","utf8");
+const pick=new Function(src+"\nreturn selectedFrameCandidates;")();
+const origin="https://player.example",p="/embed/lesson";
+const row=(id,path=p,extra={})=>({frameId:id,parentFrameId:0,url:origin+path,documentLifecycle:"active",...extra});
+assert.deepEqual(pick([row(1),row(2,"/embed/other")],origin,p).map(f=>f.frameId),[1]);
+assert.equal(pick([row(1,p+"?token=a"),row(2,p+"?token=b")],origin,p).length,2);
+assert.equal(pick([row(1,p,{parentFrameId:4}),row(2,p,{documentLifecycle:"cached"}),row(3,p,{documentLifecycle:"prerender"}),row(4,p,{url:"https://other.example"+p}),row(0)],origin,p).length,0);
+assert.equal(pick([row(1,"/redirect")],origin,p).length,0);
+assert.equal(pick([row(1)],origin,null).length,0);
+assert.equal(pick([row(1,p+"?private=1#section")],origin,p).length,1);
+assert.equal(pick(Array.from({length:12},(_,i)=>row(i+1)),origin,p).length,12);
+console.log("7 selected-frame cases passed");
