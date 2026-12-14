@@ -202,7 +202,9 @@ function renderDesk(items,tally){
  heading.textContent=tr(...(names[desk]||names.all));detail.textContent=tr(...(hints[desk]||hints.all))+" · "+items.length+" "+tr("arquivo(s) direto(s)","direct file(s)");
  list.replaceChildren();list.hidden=true;
  if(!["all","video"].includes(desk))return;
- for(const p of data.playlists||[]){
+ const offered=(data.playlists||[]).filter(p=>declaredPlaylist(p.url,tab?.url,true)&&!hidden.has(p.url));
+ detail.textContent+=" · "+offered.length+" "+tr("playlist(s) oferecida(s)","offered playlist(s)");
+ for(const p of offered){
   if(!declaredPlaylist(p.url,tab?.url,true)||hidden.has(p.url))continue;
   const row=document.createElement("div"),name=document.createElement("div"),copy=document.createElement("button"),job=document.createElement("button");
   row.className="playlistRow";name.textContent=p.title+" · M3U8 · "+tr("oferecida na página","offered on page");copy.textContent=tr("Copiar link","Copy link");
