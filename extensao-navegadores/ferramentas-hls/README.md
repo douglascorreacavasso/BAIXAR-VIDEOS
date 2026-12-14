@@ -51,3 +51,6 @@ Abra CENTRAL_HLS.bat para acessar processamento HLS autorizado, verificação TS
 
 ## Fila de arquivos locais
 CENTRAL_HLS.bat opção 6 ou FILA_LOCAL.bat permite verificar ou converter até 100 arquivos TS da pasta escolhida, sem recursão. Processamento sequencial, relatório JSON individual da fila, continuidade após falhas e preservação dos arquivos originais. Destinos MP4 existentes são ignorados. Não extrai mídia de sites nem instala dependências. Cancelamento é cooperativo entre trabalhos; uma verificação local em andamento pode terminar antes de parar. O relatório contém nomes dos arquivos locais; revise antes de compartilhar.
+
+## Central visual (Windows)
+Abra CENTRAL_VISUAL.bat. A janela WinForms seleciona uma pasta de arquivos TS, verifica ou converte a fila local e apresenta progresso por arquivo. O botão Cancelar sinaliza o worker; a janela aguarda o término em vez de matar o processo. Relatórios e progresso ficam em uma pasta exclusiva em %LOCALAPPDATA%/BAIXAR-VIDEOS/relatorios. O botão Outras ferramentas abre o menu de terminal, incluindo o processamento HLS autorizado. Não é integração ao navegador e não captura streams externos. O teste do worker usa arquivos sintéticos; a interface gráfica precisa de validação visual no Windows.

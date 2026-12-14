@@ -185,3 +185,5 @@ O laboratório local inclui CONVERTER_MP4.bat para remultiplexar TS local em MP4
 A central Windows CENTRAL_HLS.bat reúne as três ferramentas locais e um diagnóstico de dependências. Corrigida a abertura do MP4 temporário para fsync no Windows; a validação automatizada deve confirmar a correção.
 
 A central agora inclui uma fila sequencial de verificação e conversão de arquivos TS locais, com relatório e tratamento de falhas por trabalho.
+
+Nova central visual Windows: CENTRAL_VISUAL.bat, com fila local, seleção de pasta, progresso, cancelamento e relatórios. A central de terminal permanece disponível.
