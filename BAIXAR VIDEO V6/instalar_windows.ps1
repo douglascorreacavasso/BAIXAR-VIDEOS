@@ -64,11 +64,11 @@ if(Test-Path $icon){$form.Icon=New-Object System.Drawing.Icon($icon)}
 function RefreshPath {
   $env:Path=[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')+';'+$env:Path
 }
-function Run([string]$exe,[string]$args) {
-  Add-Content -LiteralPath $log -Value ("START " + $exe + " " + $args)
+function Run([string]$exe,[string]$arguments) {
+  Add-Content -LiteralPath $log -Value ("START " + $exe + " " + $arguments)
   $out = [IO.Path]::GetTempFileName(); $err = [IO.Path]::GetTempFileName()
   try {
-    $p=Start-Process -FilePath $exe -ArgumentList $args -WorkingDirectory $root -RedirectStandardOutput $out -RedirectStandardError $err -WindowStyle Hidden -PassThru
+    $p=Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $root -RedirectStandardOutput $out -RedirectStandardError $err -WindowStyle Hidden -PassThru
     $progress.Style='Marquee'
     while(-not $p.HasExited){[System.Windows.Forms.Application]::DoEvents();Start-Sleep -Milliseconds 150}
     $p.WaitForExit()
@@ -77,8 +77,8 @@ function Run([string]$exe,[string]$args) {
     if($p.ExitCode -ne 0){throw "Comando falhou: $exe ($($p.ExitCode)). Consulte dados\instalacao.log."}
   } finally {Remove-Item -LiteralPath $out,$err -Force -ErrorAction SilentlyContinue;$progress.Style='Continuous'}
 }
-function Retry([string]$exe,[string]$args){
-  for($i=1;$i -le 2;$i++){try{Run $exe $args;return}catch{if($i -eq 2){throw};Start-Sleep -Seconds 2}}
+function Retry([string]$exe,[string]$arguments){
+  for($i=1;$i -le 2;$i++){try{Run $exe $arguments;return}catch{if($i -eq 2){throw};Start-Sleep -Seconds 2}}
 }
 function FindPython {
   $candidates=@()
