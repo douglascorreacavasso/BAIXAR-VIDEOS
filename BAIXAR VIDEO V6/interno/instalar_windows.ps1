@@ -1,3 +1,4 @@
+param([switch]$ManagedLauncher)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -140,7 +141,8 @@ $go.Add_Click({
       if($dest){$lnk=$wsh.CreateShortcut((Join-Path $dest 'BAIXAR VIDEOS V6.lnk'));$lnk.TargetPath=(Join-Path $root 'BAIXAR_VIDEOS.exe');$lnk.Arguments='';$lnk.WorkingDirectory=$root;$lnk.IconLocation=$icon+',0';$lnk.Save()}
     }
     Step 100 'Preparacao concluida. A abertura real precisa ser conferida.'
-    Start-Process -FilePath (Join-Path $root 'BAIXAR_VIDEOS.exe');$script:busy=$false;$form.Close()
+    if(-not $ManagedLauncher){Start-Process -FilePath (Join-Path $root 'BAIXAR_VIDEOS.exe')}
+    $script:busy=$false;$form.Close()
   } catch {try{Add-Content -LiteralPath $log -Value ("ERROR "+$_.Exception.Message)}catch{};Fail $_.Exception.Message}
   finally {$script:busy=$false;$go.Enabled=$true;$quit.Enabled=$true}
 })

@@ -1,1 +1,3 @@
 Auxiliares internos e código do iniciador. Entrada normal: BAIXAR_VIDEOS.exe na pasta superior. Preservados scripts antigos para manutenção.
+
+Revisao: o EXE resolve FFmpeg pelo PATH atualizado e testa o caminho absoluto; uma trava por pasta impede instalacoes concorrentes iniciadas pelo EXE. O iniciador aguarda o instalador interno e revalida o ambiente uma vez, evitando relancar o instalador em ciclo. Log local em dados/inicializador.log. A compilacao executa 13 verificacoes reais de caminhos temporarios, resolucao de executavel, identidade da trava e codigos de saida de subprocessos. Nao testa a interface Python completa nem instala dependencias no runner.
