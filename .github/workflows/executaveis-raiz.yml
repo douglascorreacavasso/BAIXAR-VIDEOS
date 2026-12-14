@@ -26,7 +26,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference='Stop'
-          ./extensao-navegadores/instalador-unico/GERAR_INSTALADOR.ps1 -OutputDirectory ./extensao-navegadores
+          ./extensao-navegadores/instalador-unico/GERAR_INSTALADOR.ps1 -OutputDirectory ./extensao-navegadores -VisualDirectory ./evidencia-instalador
           & './BAIXAR VIDEO V6/interno/GERAR_EXECUTAVEL.ps1'
           if (-not (Test-Path 'extensao-navegadores/INSTALAR_BAIXAR_VIDEOS.exe') -or -not (Test-Path 'BAIXAR VIDEO V6/BAIXAR_VIDEOS.exe')) { throw 'Executavel ausente' }
           foreach ($folder in @('extensao-navegadores','BAIXAR VIDEO V6')) {
@@ -41,6 +41,12 @@ jobs:
             extensao-navegadores/INSTALAR_BAIXAR_VIDEOS.exe
             BAIXAR VIDEO V6/BAIXAR_VIDEOS.exe
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installer-visual-evidence
+          path: evidencia-instalador/
+          if-no-files-found: warn
       - name: Publish compiled files without overwriting newer source
         if: github.ref == 'refs/heads/main'
         shell: bash

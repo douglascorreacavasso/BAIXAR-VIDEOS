@@ -189,22 +189,65 @@ internal static class Installer {
    File.WriteAllText(output,Json.Serialize(new{status="passed",assertions=n,browsers=Browsers.Length}),Encoding.UTF8);
   }finally{if(Directory.Exists(BaseDir))Directory.Delete(BaseDir,true);}
  }
+ static readonly Color Bg=Color.FromArgb(13,20,32),Surface=Color.FromArgb(24,37,53),Text=Color.FromArgb(236,245,252),Muted=Color.FromArgb(179,199,218),Accent=Color.FromArgb(66,234,211),Ink=Color.FromArgb(6,38,42);
+ static double Lum(Color c){
+  Func<int,double> linear=x=>{double n=x/255.0;return n<=0.04045?n/12.92:Math.Pow((n+0.055)/1.055,2.4);};
+  return .2126*linear(c.R)+.7152*linear(c.G)+.0722*linear(c.B);
+ }
+ static double Contrast(Color a,Color b){double x=Lum(a),y=Lum(b);return (Math.Max(x,y)+.05)/(Math.Min(x,y)+.05);}
+ static void StyleButton(Button btn,bool primary){
+  btn.FlatStyle=FlatStyle.Flat;btn.UseVisualStyleBackColor=false;
+  btn.BackColor=primary?Accent:Surface;btn.ForeColor=primary?Ink:Text;
+  btn.FlatAppearance.BorderColor=primary?Accent:Color.FromArgb(100,129,153);
+  btn.FlatAppearance.BorderSize=1;
+  btn.FlatAppearance.MouseOverBackColor=primary?Color.FromArgb(113,246,224):Color.FromArgb(44,65,86);
+  btn.FlatAppearance.MouseDownBackColor=primary?Color.FromArgb(37,193,179):Color.FromArgb(35,52,71);
+  btn.Font=new Font("Segoe UI",10,FontStyle.Bold);btn.Cursor=Cursors.Hand;
+ }
+ static void SaveVisual(Form f,string directory,Button install,Button refresh,Button close,TextBox pathBox,Label title,Label status){
+  Directory.CreateDirectory(directory);
+  f.Show();Application.DoEvents();f.Refresh();
+  var controls=new[]{install,refresh,close};
+  var rows=new List<object>();
+  foreach(Button btn in controls){
+   double ratio=Contrast(btn.ForeColor,btn.BackColor);
+   if(ratio<4.5||Contrast(btn.ForeColor,btn.FlatAppearance.MouseOverBackColor)<4.5||Contrast(btn.ForeColor,btn.FlatAppearance.MouseDownBackColor)<4.5)throw new Exception("Contraste insuficiente: "+btn.Text);
+   if(btn.Height<40||!f.ClientRectangle.Contains(btn.Bounds))throw new Exception("Geometria invalida: "+btn.Text);
+   rows.Add(new{texto=btn.Text,x=btn.Left,y=btn.Top,w=btn.Width,h=btn.Height,foreground=btn.ForeColor.ToArgb(),background=btn.BackColor.ToArgb(),contrast=ratio});
+  }
+  if(Contrast(pathBox.ForeColor,pathBox.BackColor)<4.5||Contrast(title.ForeColor,f.BackColor)<4.5||Contrast(status.ForeColor,f.BackColor)<4.5)throw new Exception("Contraste insuficiente em texto");
+  foreach(Control ctrl in f.Controls)if(ctrl.Visible&&!f.ClientRectangle.Contains(ctrl.Bounds))throw new Exception("Controle cortado: "+ctrl.Text);
+  using(var image=new Bitmap(f.ClientSize.Width,f.ClientSize.Height)){
+   using(var g=Graphics.FromImage(image))g.Clear(f.BackColor);
+   // Render the actual client controls, without the system title bar.
+   foreach(Control ctrl in f.Controls)if(ctrl.Visible)ctrl.DrawToBitmap(image,ctrl.Bounds);
+   image.Save(Path.Combine(directory,"installer-ready.png"),System.Drawing.Imaging.ImageFormat.Png);
+  }
+  File.WriteAllText(Path.Combine(directory,"controls.json"),Json.Serialize(new{width=f.ClientSize.Width,height=f.ClientSize.Height,buttons=rows}),Encoding.UTF8);
+  f.Close();
+ }
  [STAThread] static int Main(string[] args){
   if(args.Length==2&&args[0]=="--self-test"){try{SelfTest(args[1]);return 0;}catch(Exception e){File.WriteAllText(args[1],e.ToString());return 1;}}
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
-  var f=new Form{Text="BAIXAR-VIDEOS | Instalador",ClientSize=new Size(590,425),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,BackColor=Color.FromArgb(20,28,40),ForeColor=Color.White,Font=new Font("Segoe UI",10)};
+  var f=new Form{Text="BAIXAR-VIDEOS | Instalador",ClientSize=new Size(640,468),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,BackColor=Bg,ForeColor=Text,AutoScaleMode=AutoScaleMode.Dpi,Font=new Font("Segoe UI",10)};
   try{f.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{}
-  var title=new Label{Text="Instalar BAIXAR-VIDEOS",Location=new Point(20,15),Size=new Size(550,32),Font=new Font("Segoe UI",17,FontStyle.Bold),ForeColor=Color.FromArgb(66,234,211)};
-  var desc=new Label{Text="Escolha um navegador detectado neste computador.",Location=new Point(20,57),Size=new Size(550,30)};
-  var box=new ComboBox{Location=new Point(20,92),Size=new Size(420,30),DropDownStyle=ComboBoxStyle.DropDownList};
-  var refresh=new Button{Text="Verificar",Location=new Point(450,90),Size=new Size(120,32)};
-  var pathBox=new TextBox{Location=new Point(20,135),Size=new Size(550,50),Multiline=true,ReadOnly=true};
-  var install=new Button{Text="Instalar",Location=new Point(20,200),Size=new Size(180,36)};
-  var close=new Button{Text="Fechar",Location=new Point(450,200),Size=new Size(120,36)};
-  var bar=new ProgressBar{Location=new Point(20,250),Size=new Size(550,21)};
-  var status=new Label{Location=new Point(20,282),Size=new Size(550,115),Text="Verificando navegadores..."};
-  foreach(var button in new[]{refresh,install,close})button.ForeColor=Color.Black;
-  f.Controls.AddRange(new Control[]{title,desc,box,refresh,pathBox,install,close,bar,status});
+  var title=new Label{Text="Instalar BAIXAR-VIDEOS",Location=new Point(28,22),Size=new Size(584,36),Font=new Font("Segoe UI",21,FontStyle.Bold),ForeColor=Accent};
+  var desc=new Label{Text="Escolha um navegador detectado neste computador.",Location=new Point(28,66),Size=new Size(584,36),ForeColor=Muted};
+  var box=new ComboBox{Location=new Point(28,134),Size=new Size(410,38),DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat,BackColor=Surface,ForeColor=Text};
+  var refresh=new Button{Text="Verificar",Location=new Point(454,128),Size=new Size(158,44)};
+  var pathBox=new TextBox{Location=new Point(28,207),Size=new Size(584,52),Multiline=true,ReadOnly=true,BackColor=Surface,ForeColor=Text,BorderStyle=BorderStyle.FixedSingle,ScrollBars=ScrollBars.Vertical};
+  var install=new Button{Text="Instalar",Location=new Point(28,278),Size=new Size(410,46)};
+  var close=new Button{Text="Fechar",Location=new Point(454,278),Size=new Size(158,46)};
+  var bar=new ProgressBar{Location=new Point(28,342),Size=new Size(584,12)};
+  var status=new Label{Location=new Point(28,370),Size=new Size(584,86),Text="Verificando navegadores...",ForeColor=Text};
+  StyleButton(install,true);StyleButton(refresh,false);StyleButton(close,false);
+  var chooseLabel=new Label{Text="01  /  NAVEGADOR",Location=new Point(28,105),Size=new Size(410,20),ForeColor=Muted,Font=new Font("Segoe UI",9,FontStyle.Bold)};
+  var pathLabel=new Label{Text="02  /  LOCAL DOS ARQUIVOS",Location=new Point(28,183),Size=new Size(584,20),ForeColor=Muted,Font=new Font("Segoe UI",9,FontStyle.Bold)};
+  f.Controls.AddRange(new Control[]{title,desc,chooseLabel,box,refresh,pathLabel,pathBox,install,close,bar,status});
+  f.AcceptButton=install;
+  if(args.Length==2&&args[0]=="--ui-test"){
+   try{box.Items.Add("Opera GX");box.SelectedIndex=0;pathBox.Text=@"C:\Example\Opera GX\opera.exe";status.Text="Navegador encontrado. Selecione Instalar para continuar.";SaveVisual(f,args[1],install,refresh,close,pathBox,title,status);return 0;}catch(Exception ex){Directory.CreateDirectory(args[1]);File.WriteAllText(Path.Combine(args[1],"error.txt"),ex.ToString());return 1;}
+  }
   var timer=new Timer{Interval=1000};int remaining=0;bool busy=false,done=false;
   Dictionary<string,string> found=new Dictionary<string,string>();
   Action updateSelection=()=>{
@@ -234,6 +277,7 @@ internal static class Installer {
     string dest=Destination(n);bool updated=result=="updated";
     pathBox.Text=n=="Firefox"?Path.Combine(dest,"manifest.json"):dest;
     try{Clipboard.SetText(pathBox.Text);}catch{}
+    pathLabel.Text="03  /  PASTA DA EXTENSAO";
     title.Text=result=="unchanged"?"Versao ja atualizada":updated?"Arquivos atualizados":"Arquivos instalados";
     status.Text=Instructions(n,updated)+"\r\nSe nao aparecer apos esses passos, avise. Caminho acima (copiado quando disponivel).";
     done=true;remaining=18;desc.Text="Arquivos prontos. Fechamento automatico em "+remaining+" s.";timer.Start();

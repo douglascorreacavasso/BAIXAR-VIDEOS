@@ -1,4 +1,4 @@
-param([string]$OutputDirectory=(Join-Path $PSScriptRoot 'saida'))
+param([string]$OutputDirectory=(Join-Path $PSScriptRoot 'saida'),[string]$VisualDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $names=@('manifest.json','popup.html','popup.css','popup.js','docx.js','core.js','content.js','background.js','pending.js','history.html','history.css','history.js','verify.html','verify.js','instalado.html','instalado.js','converter.html','converter.js','converter.css','icone.png','icone.ico')
@@ -23,6 +23,13 @@ try {
  $r=Get-Content -LiteralPath $report -Raw|ConvertFrom-Json
  if($r.status -ne 'passed' -or $r.browsers -ne 7 -or $r.assertions -lt 73){throw 'Self-test invalido'}
  Write-Host (Get-Content -LiteralPath $report -Raw)
+ if($VisualDirectory){
+  [void](New-Item -ItemType Directory -Path $VisualDirectory -Force)
+  $visual=(Resolve-Path -LiteralPath $VisualDirectory).Path
+  $p=Start-Process -FilePath $exe -ArgumentList ('--ui-test "'+$visual+'"') -PassThru -Wait
+  if($p.ExitCode -ne 0){throw ('Visual test failed: '+(Get-Content -LiteralPath (Join-Path $visual 'error.txt') -Raw -ErrorAction SilentlyContinue))}
+  if(-not(Test-Path -LiteralPath (Join-Path $visual 'installer-ready.png'))){throw 'Visual evidence missing'}
+ }
  $dest=Join-Path $OutputDirectory 'INSTALAR_BAIXAR_VIDEOS.exe'
  Copy-Item -LiteralPath $exe -Destination $dest -Force
  $hash=(Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant()

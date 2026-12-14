@@ -10,13 +10,13 @@ from .base import DADOS_DIR
 
 ESCURO = {
     "fundo": "#0D1117", "painel": "#151B23", "painel2": "#1C2430", "painel3": "#243041", "borda": "#2C394A",
-    "texto": "#E6EDF3", "suave": "#9AA7B6", "fraco": "#66758A", "destaque": "#4C9BFF", "destaque_hover": "#6DB0FF",
-    "destaque_txt": "#06101C", "verde": "#3DD68C", "amarelo": "#F2B84B", "vermelho": "#F06A6A", "roxo": "#B48CFF",
+    "texto": "#ECF5FC", "suave": "#B3C7DA", "fraco": "#A4B5C8", "destaque": "#42EAD3", "destaque_hover": "#71F6E0",
+    "destaque_txt": "#06262A", "verde": "#3DD68C", "amarelo": "#F2B84B", "vermelho": "#F06A6A", "roxo": "#B48CFF",
     "trilho": "#243041", "selecao": "#27486E", "entrada": "#0F151D", "sombra": "#0A0E13",
 }
 CLARO = {
     "fundo": "#EEF2F8", "painel": "#FFFFFF", "painel2": "#F4F7FB", "painel3": "#E4EAF3", "borda": "#D3DCE8",
-    "texto": "#14243A", "suave": "#55677F", "fraco": "#8A99AD", "destaque": "#2563D9", "destaque_hover": "#3B78EA",
+    "texto": "#14243A", "suave": "#55677F", "fraco": "#52657D", "destaque": "#1555B6", "destaque_hover": "#194FA4",
     "destaque_txt": "#FFFFFF", "verde": "#13864F", "amarelo": "#B7791F", "vermelho": "#C8464A", "roxo": "#7046C8",
     "trilho": "#E1E8F2", "selecao": "#CFE0F7", "entrada": "#FAFBFD", "sombra": "#D9E0EA",
 }

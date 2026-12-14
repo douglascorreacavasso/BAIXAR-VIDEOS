@@ -52,7 +52,7 @@ internal static class Launcher{
   return Check(ff,"-version")&&Check(py,"-c \"import tkinter; import baixador.app\"");
  }
  static void OpenApp(){
-  using(var child=Process.Start(Info(At(@".venv\Scripts\pythonw.exe"),Quote(At("baixar.py")))){}
+  using(var child=Process.Start(Info(At(@".venv\Scripts\pythonw.exe"),Quote(At("baixar.py"))))){}
  }
  static int Install(){
   string ps=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),@"System32\WindowsPowerShell\v1.0\powershell.exe");

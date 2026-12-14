@@ -6,7 +6,8 @@ Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'BAIXAR VIDEOS | Instalador'
-$form.Size = New-Object System.Drawing.Size(620,480)
+$form.ClientSize = New-Object System.Drawing.Size(620,460)
+$form.AutoScaleMode = 'Dpi'
 $form.StartPosition = 'CenterScreen'
 $form.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#101827')
 $form.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#E7FAFF')
@@ -33,14 +34,23 @@ $status.Size = New-Object System.Drawing.Size(565,65)
 $form.Controls.Add($status)
 $go = New-Object System.Windows.Forms.Button
 $go.Location = New-Object System.Drawing.Point(20,385)
-$go.Size = New-Object System.Drawing.Size(235,36)
-$go.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#15555C')
+$go.Size = New-Object System.Drawing.Size(400,44)
+$go.FlatStyle='Flat';$go.UseVisualStyleBackColor=$false
+$go.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#42EAD3')
+$go.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#06262A')
+$go.FlatAppearance.BorderColor=$go.BackColor
+$go.FlatAppearance.MouseOverBackColor=[System.Drawing.ColorTranslator]::FromHtml('#71F6E0')
+$go.FlatAppearance.MouseDownBackColor=[System.Drawing.ColorTranslator]::FromHtml('#25C1B3')
 $form.Controls.Add($go)
 $quit = New-Object System.Windows.Forms.Button
 $quit.Text = 'Fechar'
 $quit.Location = New-Object System.Drawing.Point(455,385)
-$quit.Size = New-Object System.Drawing.Size(130,36)
-$quit.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#26384A')
+$quit.Size = New-Object System.Drawing.Size(130,44)
+$quit.FlatStyle='Flat';$quit.UseVisualStyleBackColor=$false
+$quit.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#182535')
+$quit.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#ECF5FC')
+$quit.FlatAppearance.BorderColor=[System.Drawing.ColorTranslator]::FromHtml('#648199')
+$quit.FlatAppearance.MouseOverBackColor=[System.Drawing.ColorTranslator]::FromHtml('#2C4156')
 $quit.Add_Click({$form.Close()})
 $form.Controls.Add($quit)
 $script:busy = $false
@@ -57,6 +67,7 @@ function Fail([string]$message) {
 }
 
 $title.Text='Instalar Desktop V6'
+$desc.ForeColor=[System.Drawing.ColorTranslator]::FromHtml('#B3C7DA')
 $desc.Text="Instalacao local nesta pasta. Prepara Python 3.12, ambiente virtual, bibliotecas, FFmpeg e atalho. Pode usar internet e solicitar permissao do Windows. Seus dados, videos e versoes anteriores nao serao removidos."
 $go.Text='Aceitar e instalar'
 $log = Join-Path $root 'dados\instalacao.log'
