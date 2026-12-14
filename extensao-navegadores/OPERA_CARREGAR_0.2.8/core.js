@@ -181,3 +181,7 @@ function bufferDecision(current,incoming,limit=64*1048576){
 function badgeCount(scan){const n=(scan?.items||[]).length+(scan?.materials||[]).length+(scan?.controls||[]).length;return n>99?"99+":n?String(n):"";}
 function thumbnailDimensions(w,h){if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return null;const k=Math.min(1,192/w,108/h);return [Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))];}
 function attachmentName(label){const s=String(label||"").trim().slice(0,300);return s.match(/^(.+\.(?:json|pdf|docx?|pptx?|xlsx?|ipynb|zip|csv|txt|md|py|sql|xml|vtt|srt|rar|7z))(?=\s|$)/i)?.[1]||"";}
+
+function scopedItems(items,urls){const allowed=new Set(Array.isArray(urls)?urls:[]);return (items||[]).filter(v=>allowed.has(v.url)&&!v.protected);}
+function inspectorType(tag,accessible,restricted,confirmed){if(restricted)return "restricted";if(tag==="iframe"||tag==="frame")return accessible?"frame":"external";if(tag==="video"||tag==="audio")return confirmed?"direct":"unconfirmed";if(tag==="canvas"||tag==="svg")return "visual";return confirmed?"direct":"region";}
+function toolVisible(category,allowed){return String(allowed||"").split(" ").includes(category);}

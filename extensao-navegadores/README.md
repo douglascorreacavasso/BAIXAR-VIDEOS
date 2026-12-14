@@ -128,3 +128,6 @@ Ajustes permite ativar varredura sem downloads automáticos para a origem atual 
 
 ## 0.4.1 — Ajuste de ativação e miniaturas
 Solicita permissão durante o gesto do usuário antes de operações assíncronas; registra e mantém a preferência depois da concessão. Reenvia o contador quando o endereço muda mesmo com contagem igual. Observa loadeddata. Quadros de mídia direta de CDN só são usados quando o elemento já possui configuração CORS e o canvas permite leitura; não carrega ou força reprodução. Testes estáticos; navegador real pendente.
+
+## 0.4.2 — Seletor visual e ferramentas por categoria
+Marcar elemento fecha o popup e mostra contorno sobre o elemento apontado. Clique seleciona; Esc cancela; prazo 60 s. Reabra o popup: resultados diretos já admitidos são limitados à região marcada; indicação de iframe externo, mídia restrita ou sem arquivo confirmado, dimensões e tag HTML. Não lê o interior de frames externos nem captura stream, não executa cliques na página. Limpar marcação restaura a busca. Word/TXT e lote de documentos apenas em Docs; conversor em Vídeos/Áudios/Imagens; lote da aula em Todos. 589 assertivas sintéticas de escopo, classificação e visibilidade; sem teste real Opera.
