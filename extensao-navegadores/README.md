@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.2.8 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.2.9 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -89,3 +89,6 @@ O assistente exibe o endereço do gerenciador e a pasta preparada. O gerador ver
 
 ## Opera: carregamento direto, sem instalador
 Use [LEIA_PRIMEIRO_OPERA.md](LEIA_PRIMEIRO_OPERA.md) e a pasta [OPERA_CARREGAR_0.2.8](OPERA_CARREGAR_0.2.8/). Snapshot fixo Chromium da versão 0.2.8, com arquivos reais do repositório. Não use Empacotar extensão. A pasta não precisa ser gerada pelo assistente. Instalação real não homologada.
+
+## 0.2.9 — Interface compacta
+Popup de 510×570 CSS px, controles avançados recolhidos, categorias com contagem, lista prioritária e reprodutor em painel próprio. Tamanho ausente não ocupa uma linha. Sem mudanças no detector ou permissões. Atualize a pasta OPERA_CARREGAR_0.2.8 já instalada e recarregue a extensão; caminho preservado para manter ID. Versão anterior recuperável pelo Git. Sintaxe JS e IDs conferidos; layout no Opera real pendente.
