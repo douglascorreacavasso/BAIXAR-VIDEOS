@@ -190,3 +190,5 @@ Nova central visual Windows: CENTRAL_VISUAL.bat, com fila local, seleção de pa
 
 ### 0.4.16 — Arquivos diretos e streaming separados na extensão
 A aba Vídeos diretos contabiliza somente arquivos admitidos; um cartão separado mostra a existência de player externo e, após diagnóstico, número de elementos de mídia, protocolo observado e resolução atual (não é catálogo de qualidades). Uma marcação pode ser diagnosticada automaticamente se a permissão opcional já estiver concedida, sem solicitar permissão fora de gesto do usuário. O botão Parar impede nova inspeção automática da mesma marcação na sessão. Não extrai playlists ocultas, conteúdo, credenciais ou miniaturas externas. O motor local continua separado e requer playlists explicitamente disponibilizadas para download autorizado.
+
+O inicializador local HLS oferece MP4 por padrão, com remultiplexação automática e seleção de altura em master playlists compatíveis explicitamente fornecidas para download autorizado. TS permanece opcional e é preservado em falha de conversão.

@@ -94,7 +94,7 @@ async function assemble(url,output,options={}){
   try{if(handle)await handle.close();}finally{if(created)await fs.unlink(partial).catch(()=>{});}
  }
 }
-module.exports={parseVod,isTransportStream,validateUrl,assemble};
+module.exports={parseVod,isTransportStream,validateUrl,fetchBounded,assemble};
 if(require.main===module){
  const [flag,url,out,...extra]=process.argv.slice(2);
  if(flag!=="--autorizado"||!url||!out||extra.length){console.error("Uso: node hls-vod.cjs --autorizado URL_PUBLICA.m3u8 saida.ts");process.exitCode=2;}
