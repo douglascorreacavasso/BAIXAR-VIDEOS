@@ -6,4 +6,4 @@ motores, memória por site) e o jeito de tema/ícone e de gravar o som do sistem
 do OTA-001 (copiados e adaptados, sem alterar o OTA). Os motores de download
 de fora são yt-dlp, ffmpeg, streamlink e o Microsoft Edge (via Playwright).
 """
-VERSAO = "6.0"
+VERSAO = "6.1"
