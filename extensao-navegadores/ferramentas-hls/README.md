@@ -1,0 +1,35 @@
+# HLS autorizado — primeira implementação independente
+
+## Auditoria do Video Hunter 1.0
+A amostra instalada contém 156 arquivos. O manifesto declara scripts em todos os frames, permissões amplas de hosts, serviço de background, offscreen e downloads. Há páginas separadas de popup, player e offscreen. Os bundles contêm referências a HLS/DASH e a licença do background cita hls-parser; o bundle de vídeo contém referências a mux.js. Isso demonstra componentes presentes, não comprova o caminho de execução de uma aula específica. Nenhum código proprietário ou recurso da extensão de referência foi incorporado.
+
+Fluxo estrutural de referência (inferido):
+```mermaid
+flowchart LR
+ A[Pagina e frames] --> B[Content scripts]
+ B --> C[Background]
+ D[Eventos de rede] --> C
+ C --> E[Popup / player]
+ C -. componente declarado .-> F[Offscreen]
+ C --> G[API downloads]
+```
+
+## Fluxo novo e independente
+```mermaid
+flowchart TD
+ A[URL HLS explicitamente fornecida e autorizacao] --> B[Validar URL e playlist VOD]
+ B --> C{TS sem chave e mesma origem?}
+ C -->|Nao| D[Recusar sem gravar]
+ C -->|Sim| E[Baixar segmentos em ordem]
+ E --> F[Validar MPEG-TS]
+ F --> G[Arquivo TS local]
+ F -->|Erro| H[Apagar arquivo parcial]
+```
+
+Requer Node.js 22 ou superior. Execute no terminal:
+```
+node extensao-navegadores/ferramentas-hls/hls-vod.cjs --autorizado https://example.org/video.m3u8 video.ts
+```
+O endereço acima é apenas ilustrativo. Use uma playlist publicamente fornecida pelo titular, para download autorizado. Não usa cookies, headers de autenticação, fontes ocultas, chaves de criptografia ou redirecionamentos. Aceita apenas playlists de mídia VOD finalizadas com segmentos MPEG-TS claros na mesma origem; não aceita master, fMP4, faixas separadas, byte ranges ou live. Limites: 1 MiB de playlist, 5.000 segmentos, 64 MiB por segmento e 1 GiB por execução. Não sobrescreve arquivos. O TS pode ser convertido posteriormente por ferramenta local autorizada.
+
+O módulo é um utilitário local separado, não é integrado ao popup e não extrai URLs de páginas. A reprodução da Rocketseat, miniaturas externas e paridade completa com Video Hunter não foram validadas. O teste de integração usa respostas HTTP simuladas e pacotes TS sintéticos, não vídeos de terceiros.

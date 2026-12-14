@@ -170,3 +170,6 @@ A miniatura de arquivo direto já admitido aguarda o fim da busca de posição e
 
 ### 0.4.15 — Interpretação da transmissão e variação de resolução
 Com base em duas amostras reais de diagnóstico (vídeo de 615 s; HLS, blob, segmentos e ausência de link explícito; 1920×1080 pausado e 1280×720 em reprodução), acrescenta classificação da disponibilidade de arquivo direto e indicação de mudança de resolução entre leituras do mesmo documento. A variação é compatível com streaming adaptativo, mas não demonstra sua causa. Ausência de restrição observada não comprova autorização ou ausência de proteção. O painel continua sem capturar mídia externa. O relatório inclui o novo campo access. Testes usam dados numéricos sem endereços nem conteúdo privado.
+
+### Laboratório HLS autorizado
+Disponível utilitário local independente para playlists VOD MPEG-TS claras, explicitamente fornecidas e autorizadas. Veja [documentação e auditoria de arquitetura](ferramentas-hls/README.md). Não integra o popup nesta etapa.
