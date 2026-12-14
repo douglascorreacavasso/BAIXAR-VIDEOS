@@ -1,0 +1,15 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
+const read=n=>fs.readFileSync(path.join(__dirname,"..",n),"utf8");
+const html=read("popup.html"),css=read("popup.css"),launcher=read("ferramentas-hls/ABRIR_HLS.ps1"),manifest=JSON.parse(read("manifest.json"));
+assert.ok(html.indexOf('id="playerObservation"')<html.indexOf('id="framePanel"'));
+assert.match(html,/<details id="framePanel" class="panel" hidden><summary>/);
+assert.match(css,/main\{overflow-y:auto;overflow-x:hidden/);
+assert.match(css,/#list\{flex:0 0 auto;max-height:none;min-height:42px;overflow:visible\}/);
+assert.match(css,/#framePanel,#playerObservation\{max-height:none;overflow:visible;flex:none\}/);
+assert.ok(html.includes("<small>"+manifest.version+"</small>"));
+assert.equal((launcher.match(/\$downloads = Join-Path \$HOME/g)||[]).length,1);
+assert.equal((launcher.match(/\$ErrorActionPreference = 'Stop'/g)||[]).length,1);
+assert.ok(launcher.includes("'^^".slice(0,1)+"^\\d{1,5}$'"));
+assert.ok(launcher.includes("'video.mp4'"));
+console.log("10 popup layout and launcher regression checks passed");

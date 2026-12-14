@@ -31,3 +31,19 @@ footer{flex:none;padding:6px 12px;gap:5px;background:var(--head)}footer button{f
 #contextActions{flex:none;margin:1px 0;display:flex}#contextActions button{flex:1}#inspectionBar{flex:none;display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:6px}#inspectionText{flex:1;line-height:1.4}#inspectionBar button{font-size:11px}body.playing #contextActions,body.playing #inspectionBar{display:none!important}[hidden]{display:none!important}
 
 #framePanel{flex:none;max-height:130px;overflow:auto}#frameStats{font-size:12px;line-height:1.4;margin:5px 0}body.playing #framePanel{display:none!important}
+
+/* 0.4.17: a single scrollable content area keeps controls above the fixed footer reachable. */
+main{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+main>*{flex-shrink:0;min-width:0}
+#list{flex:0 0 auto;max-height:none;min-height:42px;overflow:visible}
+#framePanel,#playerObservation{max-height:none;overflow:visible;flex:none}
+#framePanel{margin:0}
+#framePanel summary{font-size:12px;line-height:1.4}
+#framePanel .row{flex-wrap:wrap}
+#framePanel .row button{min-width:100px}
+#frameReportText{width:100%;max-width:100%;resize:vertical}
+#playerObservation p,#playerObservation small{overflow-wrap:anywhere}
+#playerObservation .row{margin-bottom:0}
+#categories button{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
+body.playing #playerObservation{display:none!important}
+body.playing #previewPanel{flex:0 0 auto;min-height:0;overflow:visible}
