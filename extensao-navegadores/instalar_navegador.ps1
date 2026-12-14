@@ -5,8 +5,8 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $root = $PSScriptRoot
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'BAIXAR VIDEOS | Instalador 0.2.7'
-$form.Size = New-Object System.Drawing.Size(660,620)
+$form.Text = 'BAIXAR VIDEOS | Instalador 0.2.8'
+$form.Size = New-Object System.Drawing.Size(660,710)
 $form.StartPosition = 'CenterScreen'
 $form.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#101827')
 $form.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#E7FAFF')
@@ -24,21 +24,21 @@ $desc.Location = New-Object System.Drawing.Point(20,65)
 $desc.Size = New-Object System.Drawing.Size(565,100)
 $form.Controls.Add($desc)
 $progress = New-Object System.Windows.Forms.ProgressBar
-$progress.Location = New-Object System.Drawing.Point(20,410)
+$progress.Location = New-Object System.Drawing.Point(20,490)
 $progress.Size = New-Object System.Drawing.Size(565,25)
 $form.Controls.Add($progress)
 $status = New-Object System.Windows.Forms.Label
-$status.Location = New-Object System.Drawing.Point(20,445)
+$status.Location = New-Object System.Drawing.Point(20,525)
 $status.Size = New-Object System.Drawing.Size(565,65)
 $form.Controls.Add($status)
 $go = New-Object System.Windows.Forms.Button
-$go.Location = New-Object System.Drawing.Point(20,520)
+$go.Location = New-Object System.Drawing.Point(20,600)
 $go.Size = New-Object System.Drawing.Size(235,36)
 $go.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#15555C')
 $form.Controls.Add($go)
 $quit = New-Object System.Windows.Forms.Button
 $quit.Text = 'Fechar'
-$quit.Location = New-Object System.Drawing.Point(475,520)
+$quit.Location = New-Object System.Drawing.Point(475,600)
 $quit.Size = New-Object System.Drawing.Size(130,36)
 $quit.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#26384A')
 $quit.Add_Click({$form.Close()})
@@ -150,6 +150,12 @@ $urlButton.Add_Click({try{if($box.SelectedItem){[System.Windows.Forms.Clipboard]
 $form.Controls.Add($urlButton)
 $copyButton.Add_Click({try{$target=SelectedExtensionTarget;[System.Windows.Forms.Clipboard]::SetText($target);$status.Text='Caminho copiado. Cole no seletor do navegador.'}catch{Fail $_.Exception.Message}})
 $form.Controls.Add($copyButton)
+$preparedLabel=New-Object System.Windows.Forms.TextBox
+$preparedLabel.Location=New-Object System.Drawing.Point(20,415)
+$preparedLabel.Size=New-Object System.Drawing.Size(600,65)
+$preparedLabel.Multiline=$true;$preparedLabel.ReadOnly=$true
+$preparedLabel.Text='Pasta preparada: aguardando.'
+$form.Controls.Add($preparedLabel)
 foreach($button in @($detect,$browse,$folderButton,$copyButton,$urlButton)){$button.BackColor=[System.Drawing.ColorTranslator]::FromHtml('#26384A')}
 function Log([string]$line){try{Add-Content -LiteralPath $log -Value ("$(Get-Date -Format o) "+$line) -ErrorAction Stop}catch{}}
 function BrowserPage([string]$name){
@@ -221,7 +227,7 @@ function ShowDetection {
  if($exe){$pathLabel.Text=$exe;$go.Enabled=$true;Log "Executavel selecionado: $name $exe"}
  else{$pathLabel.Text='Nao localizado. Use Localizar .exe ou abra a pagina de extensoes manualmente.';$go.Enabled=$true;Log "Nao localizado: $name"}
 }
-$box.Add_SelectedIndexChanged({$script:manualPath=$null;$script:preparedPath=$null;ShowDetection})
+$box.Add_SelectedIndexChanged({$script:manualPath=$null;$script:preparedPath=$null;$preparedLabel.Text='Pasta preparada: aguardando.';$progress.Value=0;ShowDetection})
 $detect.Add_Click({$script:manualPath=$null;ShowDetection})
 $browse.Add_Click({
  if(-not $box.SelectedItem){return}
@@ -258,6 +264,7 @@ $go.Add_Click({
     Step 60 'Preparando pasta local compativel'
     $script:preparedPath=PrepareBrowserFolder $name
     $target=SelectedExtensionTarget
+    $preparedLabel.Text=('Gerenciador: '+$url+[Environment]::NewLine+'Carregar: '+$target)
     [System.Windows.Forms.Clipboard]::SetText($target)
     Log "Pasta preparada: $script:preparedPath"
     Step 75 'Caminho local copiado para a area de transferencia'
@@ -268,7 +275,7 @@ $go.Add_Click({
     $hint.Text=$steps
     $fallback=if($name -like 'Opera*'){'No Opera, pressione Ctrl+Shift+E se abrir Discagem Rapida.'}else{"Se abrir a pagina inicial, digite $url na barra de enderecos."}
     Step 90 $fallback
-    $status.Text=$fallback+' Depois de carregar, procure a pagina de confirmacao BAIXAR VIDEOS.'
+    $status.Text=$fallback+' Depois de carregar, procure a pagina de confirmacao BAIXAR VIDEOS. Preparacao feita; instalacao pendente.'
     Log "$name $($manifest.version) preparacao concluida; instalacao manual pendente"
   }catch{try{Add-Content -LiteralPath $log -Value $_.Exception.Message}catch{};Fail $_.Exception.Message}
   finally{$script:busy=$false;$go.Enabled=$true;$quit.Enabled=$true;$box.Enabled=$true;$detect.Enabled=$true;$browse.Enabled=$true;$copyButton.Enabled=$true;$folderButton.Enabled=$true;$urlButton.Enabled=$true}

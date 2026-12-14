@@ -1,0 +1,45 @@
+name: Browser distribution validation
+on:
+  push:
+    paths:
+      - 'extensao-navegadores/**'
+      - 'BAIXAR VIDEO V6/instalar_windows.ps1'
+      - '.github/workflows/browser-distribution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify JavaScript syntax and regression suite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem extensao-navegadores -Filter *.js -File | ForEach-Object {
+            node --check $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Syntax failed: $($_.Name)" }
+          }
+          Get-ChildItem extensao-navegadores/testes -Filter *.test.cjs -File | ForEach-Object {
+            node $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Test failed: $($_.Name)" }
+          }
+      - name: Parse PowerShell installers
+        shell: powershell
+        run: ./extensao-navegadores/testes/validar_distribuicao.ps1
+      - name: Build browser ZIPs
+        shell: powershell
+        run: ./extensao-navegadores/GERAR_PACOTES.ps1
+      - name: Verify packaged manifest and SHA-256
+        shell: powershell
+        run: ./extensao-navegadores/testes/validar_distribuicao.ps1 -PackageDirectory ./extensao-navegadores/pacotes
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BAIXAR-VIDEOS-browser-packages
+          path: extensao-navegadores/pacotes/*
+          if-no-files-found: error

@@ -24,7 +24,15 @@ try{
   $tempZip=Join-Path $staging ($browser+'.zip')
   Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $tempZip
   $archive=[IO.Compression.ZipFile]::OpenRead($tempZip)
-  try{foreach($name in $names){if(-not $archive.GetEntry($name)){throw "ZIP incompleto: $name"}}}finally{$archive.Dispose()}
+  try{
+   if($archive.Entries.Count -ne $names.Count){throw 'Quantidade inesperada de arquivos no ZIP'}
+   foreach($name in $names){if(-not $archive.GetEntry($name)){throw "ZIP incompleto: $name"}}
+   $reader=New-Object IO.StreamReader($archive.GetEntry('manifest.json').Open())
+   try{$packed=$reader.ReadToEnd()|ConvertFrom-Json}finally{$reader.Dispose()}
+   if($packed.version -ne $manifest.version){throw 'Versao divergente no ZIP'}
+   if($browser -eq 'firefox'){if(-not $packed.background.scripts -or $packed.background.service_worker){throw 'Manifesto Firefox incorreto'}}
+   else{if(-not $packed.background.service_worker -or $packed.background.scripts -or $packed.browser_specific_settings){throw 'Manifesto Chromium incorreto'}}
+  }finally{$archive.Dispose()}
   Copy-Item -LiteralPath $tempZip -Destination $zip -Force
   $hash=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
   [IO.File]::WriteAllText($zip+'.sha256',($hash+'  '+[IO.Path]::GetFileName($zip)+[Environment]::NewLine),[Text.Encoding]::ASCII)
