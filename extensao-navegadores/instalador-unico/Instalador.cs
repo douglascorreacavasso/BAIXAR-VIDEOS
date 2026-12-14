@@ -159,8 +159,9 @@ internal static class Installer {
   var timer=new Timer{Interval=1000};int remaining=0;bool busy=false,done=false;
   Dictionary<string,string> found=new Dictionary<string,string>();
   Action updateSelection=()=>{
+   if(done){install.Enabled=false;return;}
    string n=box.SelectedItem as string;
-   install.Enabled=n!=null&&!busy&&!done;
+   install.Enabled=n!=null&&!busy;
    pathBox.Text=n==null?"":found[n];
    install.Text=n!=null&&Owned(Destination(n))?"Atualizar":"Instalar";
   };
@@ -184,8 +185,8 @@ internal static class Installer {
     string dest=Destination(n);bool updated=result=="updated";
     pathBox.Text=n=="Firefox"?Path.Combine(dest,"manifest.json"):dest;
     try{Clipboard.SetText(pathBox.Text);}catch{}
-    title.Text=updated?"Arquivos atualizados":"Arquivos instalados no computador";
-    status.Text=Instructions(n,updated)+"\r\nCaminho acima (tambem copiado, quando disponivel).";
+    title.Text=updated?"Arquivos atualizados":"Arquivos instalados";
+    status.Text=Instructions(n,updated)+"\r\nSe nao aparecer apos esses passos, avise. Caminho acima (copiado quando disponivel).";
     done=true;remaining=18;desc.Text="Arquivos prontos. Fechamento automatico em "+remaining+" s.";timer.Start();
    }catch(Exception ex){status.Text="Falha: "+ex.Message;bar.Value=0;box.Enabled=true;refresh.Enabled=true;}
    finally{busy=false;close.Enabled=true;updateSelection();}
