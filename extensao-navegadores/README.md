@@ -217,3 +217,6 @@ Popup com tamanho intrínseco de 620×600, sem regra circular de redução basea
 
 ### 0.4.22 — passagem de tarefa HLS autorizada
 A bancada Vídeos oferece Preparar MP4 para playlist declarada pelo site e confirmada pelo usuário. Exporta JSON de tarefa local, sem cookies ou parâmetros; a central HLS existente importa esse arquivo, consulta variantes reais e chama o motor MP4 existente. Requer Node 22+, FFmpeg e abertura manual da central local. Não é integração nativa automática; não extrai endereços não oferecidos nem comprova suporte à transmissão específica de terceiros. O laboratório testa também importação de tarefa, catálogo e MP4 real.
+
+### 0.4.23 — teste de integração no navegador
+Corrige remetentes de comandos da janela ampliada (marcação, miniaturas, documentos e consultas), preserva playlists explicitamente oferecidas mesmo com marcação ativa, limpa também as playlists e verifica identidade da aba/documento antes de exportar. A nova CI carrega a extensão real no Chromium com permissão de teste exclusiva para servidor local próprio, clica Preparar MP4, importa o JSON efetivamente baixado, lê as qualidades e decodifica o MP4 produzido. Não reproduz o serviço de terceiros nem comprova sua disponibilidade para download. A publicação continua com um único instalador.

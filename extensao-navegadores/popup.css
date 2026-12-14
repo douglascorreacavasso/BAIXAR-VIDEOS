@@ -69,3 +69,5 @@ html,body{width:580px;min-width:580px;max-width:none}body{height:590px}button{tr
 /* Intrinsic sizing must never depend on the action popup's initial viewport. */
 html:not(.workspace),html:not(.workspace) body{width:620px;min-width:620px;max-width:none;height:600px;min-height:600px;max-height:none}html.workspace,html.workspace body{width:100%;min-width:0;max-width:none;height:100vh;min-height:0}html.workspace main{padding:16px 24px;gap:12px}html.workspace header,html.workspace footer{padding:14px 24px}html.workspace #categories{grid-template-columns:repeat(6,minmax(0,1fr))}html.workspace .card{min-height:78px}#expandDesk{color:var(--accent)}
 @media(max-width:700px){html.workspace #categories{grid-template-columns:repeat(3,minmax(0,1fr))}html.workspace main{padding:10px 12px}html.workspace header,html.workspace footer{padding:8px 12px}}
+
+.playlistRow{flex-wrap:wrap;padding:8px 0}.playlistRow div{flex:1 1 180px}.playlistRow button{min-height:40px}html.workspace .playlistRow div{flex:1 1 280px}

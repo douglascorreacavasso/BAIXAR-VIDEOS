@@ -1,0 +1,36 @@
+name: HLS browser to MP4 integration
+on:
+  push:
+    paths:
+      - 'extensao-navegadores/core.js'
+      - 'extensao-navegadores/content.js'
+      - 'extensao-navegadores/popup.*'
+      - 'extensao-navegadores/ferramentas-hls/**'
+      - 'extensao-navegadores/testes/real/**'
+      - '.github/workflows/hls-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Run real extension and decode exported MP4
+        env:
+          BV_BROWSER_TEST: '1'
+        run: node extensao-navegadores/testes/real/hls-end-to-end.cjs hls-browser-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hls-browser-evidence
+          path: hls-browser-evidence/
+          if-no-files-found: warn

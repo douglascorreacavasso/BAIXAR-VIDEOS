@@ -42,6 +42,7 @@ function inspect(file,width,height,audio){
   await fs.writeFile(path.join(media,"redirect.m3u8"),low.replace(first,"redirect.ts"));
   server=http.createServer(async(req,res)=>{
    try{
+    if(req.url==="/lesson.html"){res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});res.end('<!doctype html><html><title>Authorized test lesson</title><main><h1>Own media fixture</h1><a id="offered" download href="/master.m3u8">Download HLS fixture</a><a href="/low.m3u8">Playback reference only</a></main></html>');return;}
     if(req.url==="/redirect.ts"){res.writeHead(302,{Location:"/"+first});res.end();return;}
     if(!/^\/[a-z0-9.-]+\.(m3u8|ts)$/.test(req.url)){res.writeHead(404);res.end();return;}
     const content=await fs.readFile(path.join(media,req.url.slice(1)));
@@ -77,6 +78,20 @@ function inspect(file,width,height,audio){
   const jobProbe=inspect(jobOutput,1280,720,true);
   await fs.copyFile(jobOutput,path.join(evidence,"job-720.mp4"));
   results.push({name:"job-720",expected:"import, catalog, MP4 decodable",status:"passed",...jobProbe});
+  if(process.env.BV_BROWSER_TEST==="1"){
+   const {browserHandoff}=require("./browser-handoff.cjs");
+   const proof=await browserHandoff({base,dir,evidence});
+   const fromBrowser=await readJob(proof);
+   const browserChoices=await catalog(fromBrowser,{authorized:true});
+   assert.deepEqual(browserChoices.qualities.map(q=>q.height),[1080,720,360,240]);
+   const output=path.join(dir,"browser-720.mp4");
+   const result=await executeJob(fromBrowser,output,{authorized:true,quality:"720"});
+   assert.equal(result.status,"complete");
+   const verified=inspect(output,1280,720,true);
+   await fs.copyFile(output,path.join(evidence,"browser-720.mp4"));
+   results.push({name:"browser-720",expected:"real extension UI export, local catalog, decoded MP4",status:"passed",...verified});
+   console.log("browser-720 passed");
+  }
   const negatives=[["live","best"],["key","best"],["missing","best"],["corrupt","best"],["query","best"],["cross","best"],["redirect","best"],["master","999"]];
   for(const [source,quality] of negatives){
    const name="reject-"+source,output=path.join(dir,name+".mp4");

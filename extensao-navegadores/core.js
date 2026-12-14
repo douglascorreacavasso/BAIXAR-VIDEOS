@@ -401,3 +401,10 @@ function hlsExportJob(scan,page,url,authorized){
  if(authorized!==true||!Array.isArray(scan?.playlists)||!scan.playlists.some(p=>p.url===url)||!declaredPlaylist(url,page,true))return null;
  return {schema:"bv-hls-job/1",url,format:"mp4",quality:"best"};
 }
+
+/* Content commands from the extension's own top-level UI, including expanded workspace. */
+function deskContentSender(sender,extensionId,popupUrl){
+ if(sender?.id!==extensionId)return false;
+ if(sender.url===popupUrl&&!sender.tab)return true;
+ return sender.frameId===0&&typeof sender.url==="string"&&sender.url.startsWith(popupUrl+"?sourceTab=")&&/^\d{1,10}$/.test(sender.url.slice((popupUrl+"?sourceTab=").length));
+}
