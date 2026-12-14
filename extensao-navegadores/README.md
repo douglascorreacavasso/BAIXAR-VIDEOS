@@ -179,3 +179,5 @@ O laboratório possui também inicializador Windows ABRIR_HLS.bat, cancelamento 
 O motor HLS local agora publica o arquivo final apenas após concluir a montagem, inclui SHA-256 e possui teste HTTP local de integridade, cancelamento e concorrência de destino. Mantém a exigência de playlists explícitas autorizadas.
 
 Ferramenta adicional do laboratório: VERIFICAR_TS.bat, para comparar o SHA-256 do arquivo local com o relatório original e detectar problemas estruturais básicos, sem rede.
+
+O laboratório local inclui CONVERTER_MP4.bat para remultiplexar TS local em MP4, preservando o original. Requer FFmpeg no PATH. Não integra a extensão.
