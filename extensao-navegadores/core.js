@@ -184,7 +184,7 @@ function attachmentName(label){const s=String(label||"").trim().slice(0,300);ret
 
 function scopedItems(items,urls){const allowed=new Set(Array.isArray(urls)?urls:[]);return (items||[]).filter(v=>allowed.has(v.url)&&!v.protected);}
 function inspectorType(tag,accessible,restricted,confirmed){if(restricted)return "restricted";if(tag==="iframe"||tag==="frame")return accessible?"frame":"external";if(tag==="video"||tag==="audio")return confirmed?"direct":"unconfirmed";if(tag==="canvas"||tag==="svg")return "visual";return confirmed?"direct":"region";}
-function toolVisible(category,allowed){return String(allowed||"").split(" ").includes(category);}
+function toolVisible(category,allowed){return String(allowed||"").split(" ").includes(category==="photo"?"image":category);}
 
 /* Diagnostic only: no URL, token, frame pixels, cookies or media bytes leave the frame. */
 function frameMediaMetadata(expectedOrigin,expectedPath){
@@ -266,9 +266,9 @@ function frameDiagnosis(s){
 }
 function scopeForCategory(scan,category){
  const items=scan?.items||[];
- if(!scan?.inspection)return items;
- if(category==="file")return items.filter(v=>v.kind==="file"&&!v.protected);
- return scopedItems(items,scan.inspection.urls);
+ if(!scan?.inspection)return items.filter(v=>deskMatches(v,category));
+ if(category==="file")return items.filter(v=>deskMatches(v,"file"));
+ return scopedItems(items,scan.inspection.urls).filter(v=>deskMatches(v,category));
 }
 function sameOriginFrames(frames,expected,originOf){
  return (Array.isArray(frames)?frames:[]).filter(f=>Number.isInteger(f.frameId)&&f.frameId>0&&f.documentLifecycle!=="cached"&&f.documentLifecycle!=="pending_deletion"&&originOf(f.url)===expected).slice(0,8);
@@ -365,4 +365,24 @@ function playerObservation(scan,report){
  const protocol=meta&&(video||audio)?frameDiagnosis({video,audio,hls:count("hls"),dash:count("dash"),blob:count("blob"),restricted:count("restricted")}):null;
  const resolution=video===1&&Number.isSafeInteger(meta.width)&&meta.width>0&&Number.isSafeInteger(meta.height)&&meta.height>0?[meta.width,meta.height]:null;
  return {external:Math.max(external,marked?1:0),marked,video,audio,protocol,resolution,downloadLinks:protocol==="restricted"?0:count("downloadLinks"),limited:report?.limited===true&&!!meta};
+}
+
+/* Specialized desks share the admission gate, never fabricate files from playback. */
+function photoEvidence(label,format){
+ return /^(jpg|jpeg|png|webp|avif|heic|tif|tiff)$/.test(String(format||"").toLowerCase())&&/\b(foto(?:grafia)?s?|photographs?|photos?|portrait|retrato)\b/i.test(String(label||"").normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+}
+function deskMatches(item,desk){
+ return !!item&&!item.protected&&(desk==="all"||desk==="photo"?desk==="all"||item.kind==="image"&&item.photo===true:item.kind===desk);
+}
+function deskInventory(scan,hidden=new Set()){
+ const items=(scan?.items||[]).filter(v=>deskMatches(v,"all")&&!hidden.has(v.url));
+ const result={all:items.length,video:0,audio:0,image:0,photo:0,file:0};
+ for(const item of items){if(Object.hasOwn(result,item.kind)&&item.kind!=="all"&&item.kind!=="photo")result[item.kind]++;if(deskMatches(item,"photo"))result.photo++;}
+ return result;
+}
+function declaredPlaylist(url,page,explicit){
+ if(!explicit)return null;
+ const u=urlOf(url),p=urlOf(page);
+ if(!u||!p||u.origin!==p.origin||u.protocol!=="https:"||u.search||u.hash||ext(url)!=="m3u8")return null;
+ return u.href;
 }

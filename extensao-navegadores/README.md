@@ -208,3 +208,6 @@ Use o artefato BAIXAR-VIDEOS-INSTALADOR-UNICO do workflow Single Windows install
 
 ### 0.4.19
 Instalador com pintura própria dos botões (letras brancas inclusive desabilitados), identificação da versão no título e evidência visual adicional. Popup com dimensões ampliadas e contagem distinta de vídeos diretos e transmissões observadas. Não transforma uma observação HLS em um link de download nem importa código de terceiros. Os motores locais foram preservados.
+
+### 0.4.20 — Bancadas multimodais
+Mesas Vídeos, Áudios, Imagens, Fotos e Docs, além da central Todos. Varredura especializada de elementos de vídeo, áudio, imagem e documentos, roteamento por categoria também nas transferências, fotografia somente quando declarada no texto do elemento (subconjunto de imagens). O total não duplica fotos. Links M3U8 com atributo download, mesma origem HTTPS e sem parâmetros são listados separadamente para copiar ao motor HLS local autorizado. A extensão não transforma sinais de reprodução em links ocultos nem incorpora código do Video Hunter. Motores HLS e Desktop permanecem intactos. Integração automática do streaming ao MP4 continua pendente.
