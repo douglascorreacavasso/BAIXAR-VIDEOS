@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.3.1 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.3.2 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -98,3 +98,6 @@ Miniaturas de imagens HTTP(S) e posters de vídeo, dimensões reais de imagens e
 
 ## 0.3.1 — Evidência MIME e diagnóstico
 Resource Timing/PerformanceObserver complementam a identificação de URLs HTTP(S) já presentes em elementos HTML de mídia/imagem, quando o navegador expõe MIME e status 200. Não descobre URLs fora do DOM, não usa tamanho parcial como tamanho total, não contorna CORS, DRM ou streaming segmentado. Links explícitos de download de mídia direta com extensão conhecida entram na lista; URLs associadas a proteção conhecida são excluídas. Atualização pendente durante scan é reprocessada; navegação do player acompanha filtro e aprendizado sem deslocar imagens antes de vídeos na ordenação por tipo. Diagnóstico agregado em Ferramentas, sem URLs. 20003 assertivas sintéticas executadas no avaliador JS; sintaxe/IDs conferidos. Sem novas permissões; webRequest ainda não implementado. Testes reais Opera e miniaturas dependem do servidor. Referências: https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming/contentType ; https://developer.chrome.com/docs/extensions/reference/api/webRequest .
+
+## 0.3.2 — Correção de regressão no reconhecimento de mídia
+O parser anterior usava apenas o último componente do caminho, que ficava vazio para endpoints terminados em `.mp4/`. Agora reconhece a extensão do componente final não vazio somente para formatos de vídeo/áudio conhecidos, sem reescrever o endereço nem remover parâmetros. Elementos com indicação nodownload, mídia criptografada conhecida ou srcObject ficam fora da lista de arquivos diretos. Reprodutores externos são sinalizados separadamente com base em atributos do iframe, sem ler o documento de outra origem, sem tratá-los como arquivos ou prometer download. A declaração encrypted-media é capacidade do iframe, não prova DRM. Diagnóstico não guarda URLs. 13005 verificações sintéticas de caminhos/indicadores executadas no avaliador JS, cinco testes URL adicionais publicados para Node (não executados aqui). Sem novas permissões. Não foram acessados sites de exemplo, baixadas mídias ou reproduzidos conteúdos. Desktop e instaladores preservados. Opera real não homologado; WebRequest permanece pendente.

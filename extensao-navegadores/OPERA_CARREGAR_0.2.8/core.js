@@ -1,6 +1,14 @@
 function urlOf(s){try{const u=new URL(s);return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?u:null;}catch{return null;}}
 function decodeName(s){try{return decodeURIComponent(s);}catch{return s;}}
-function basename(s){return decodeName(urlOf(s)?.pathname.split('/').pop()||'');}
+function pathBasename(path){
+ const parts=String(path||"").split("/");
+ const last=decodeName(parts[parts.length-1]||"");
+ if(last)return last;
+ // Some direct media endpoints retain a trailing slash after the file name.
+ const prior=decodeName(String(path||"").replace(/\/+$/,"").split("/").pop()||"");
+ return ["video","audio"].includes(typeFor(suffix(prior)))?prior:"";
+}
+function basename(s){return pathBasename(urlOf(s)?.pathname||"");}
 function suffix(s){return (String(s||'').match(/\.([a-z0-9]{1,10})$/i)?.[1]||'').toLowerCase();}
 function ext(s){return suffix(basename(s));}
 function typeFor(e){if(/^(mp4|webm|ogv|mov|m4v|mkv)$/.test(e))return 'video';if(/^(mp3|wav|ogg|m4a|flac|aac)$/.test(e))return 'audio';if(/^(png|jpe?g|gif|webp|avif|svg|bmp|tiff?|ico|heic)$/.test(e))return 'image';if(/^(pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|csv|tsv|txt|epub|md|json|xml|zip|rar|7z|tar|gz|tex|ipynb|py|js|css|sql|html?|c|cpp|java|log)$/.test(e))return 'file';return null;}
@@ -97,4 +105,12 @@ function bestEvidence(entries,tag){
 function mediaTypePriority(v){return ({video:0,audio:1,file:2,image:3})[v.kind]??9;}
 function rankWithinType(items,model){
  return items.map((v,i)=>({v,i,p:mediaTypePriority(v),score:feedbackScore(model,v)})).sort((a,b)=>a.p-b.p||b.score-a.score||a.i-b.i).map(x=>x.v);
+}
+
+function embeddedPlayerHint(title,allow,fullscreen){
+ const label=String(title||"").slice(0,300);
+ const caps=String(allow||"").split(";").map(s=>s.trim().split(/\s+/)[0].toLowerCase());
+ const encryptedCapable=caps.includes("encrypted-media");
+ const mediaHint=/\b(video|vídeo|player|reprodutor|aula|lesson)\b/i.test(label)||((fullscreen||caps.includes("fullscreen"))&&(caps.includes("autoplay")||encryptedCapable||caps.includes("picture-in-picture")));
+ return mediaHint?{encryptedCapable}:null;
 }

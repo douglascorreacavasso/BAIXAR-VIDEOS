@@ -21,3 +21,5 @@ footer{flex:none;padding:6px 12px;gap:5px;background:var(--head)}footer button{f
 .card .preview{width:54px;height:48px}.card{grid-template-columns:18px 54px minmax(0,1fr) auto}.card .poster{object-fit:contain;background:var(--panel)}#imagePlayer{max-height:300px!important;object-fit:contain;background:var(--bg)!important}#feedbackPanel button{flex:1}
 
 .card .preview.thumbFailed{border-style:dashed}.card .poster{object-fit:contain}#detectorStats{font-size:12px;color:var(--muted)}
+
+#embeddedNotice{flex:none;margin:1px 0;padding:7px 9px;border:1px solid var(--border);border-radius:7px;color:var(--muted);font-size:12px;line-height:1.35;background:var(--panel)}body.playing #embeddedNotice{display:none!important}
