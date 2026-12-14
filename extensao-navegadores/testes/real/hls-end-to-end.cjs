@@ -81,15 +81,22 @@ function inspect(file,width,height,audio){
   if(process.env.BV_BROWSER_TEST==="1"){
    const {browserHandoff}=require("./browser-handoff.cjs");
    const proof=await browserHandoff({base,dir,evidence});
-   const fromBrowser=await readJob(proof);
-   const browserChoices=await catalog(fromBrowser,{authorized:true});
+   const {runGuiJob}=require("../../ferramentas-hls/hls-gui-worker.cjs");
+   const catDir=path.join(dir,"gui-catalog"),downDir=path.join(dir,"gui-download");
+   await fs.mkdir(catDir);await fs.mkdir(downDir);
+   const browserChoices=await runGuiJob({mode:"catalog",input:proof,report:catDir,authorized:true});
+   assert.equal(browserChoices.status,"complete");
    assert.deepEqual(browserChoices.qualities.map(q=>q.height),[1080,720,360,240]);
    const output=path.join(dir,"browser-720.mp4");
-   const result=await executeJob(fromBrowser,output,{authorized:true,quality:"720"});
+   const result=await runGuiJob({mode:"download",input:path.join(catDir,"task.json"),report:downDir,output,quality:"720",authorized:true});
+   const events=(await fs.readFile(path.join(downDir,"progress.jsonl"),"utf8")).trim().split("\n").map(JSON.parse);
+   assert.ok(events.some(x=>x.current===x.total&&x.total>0));
+   assert.ok(events.some(x=>x.phase==="convert"));
+   await fs.copyFile(path.join(downDir,"progress.jsonl"),path.join(evidence,"browser-gui-progress.jsonl"));
    assert.equal(result.status,"complete");
    const verified=inspect(output,1280,720,true);
    await fs.copyFile(output,path.join(evidence,"browser-720.mp4"));
-   results.push({name:"browser-720",expected:"real extension UI export, local catalog, decoded MP4",status:"passed",...verified});
+   results.push({name:"browser-720",expected:"real extension UI export, graphical worker catalog and transfer, decoded MP4",status:"passed",...verified});
    console.log("browser-720 passed");
   }
   const negatives=[["live","best"],["key","best"],["missing","best"],["corrupt","best"],["query","best"],["cross","best"],["redirect","best"],["master","999"]];
