@@ -189,6 +189,12 @@ internal static class Installer {
    File.WriteAllText(output,Json.Serialize(new{status="passed",assertions=n,browsers=Browsers.Length}),Encoding.UTF8);
   }finally{if(Directory.Exists(BaseDir))Directory.Delete(BaseDir,true);}
  }
+ static Dictionary<string,object> ManifestFromPayload(){
+  using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("BAIXAR_PAYLOAD"))
+  using(var zip=new ZipArchive(stream,ZipArchiveMode.Read))
+  using(var reader=new StreamReader(zip.GetEntry("manifest.json").Open(),Encoding.UTF8))
+   return Json.Deserialize<Dictionary<string,object>>(reader.ReadToEnd());
+ }
  static readonly Color Bg=Color.FromArgb(13,20,32),Surface=Color.FromArgb(24,37,53),Text=Color.FromArgb(236,245,252),Muted=Color.FromArgb(179,199,218),Accent=Color.FromArgb(66,234,211),Ink=Color.FromArgb(6,38,42);
  static double Lum(Color c){
   Func<int,double> linear=x=>{double n=x/255.0;return n<=0.04045?n/12.92:Math.Pow((n+0.055)/1.055,2.4);};
@@ -254,7 +260,7 @@ internal static class Installer {
  [STAThread] static int Main(string[] args){
   if(args.Length==2&&args[0]=="--self-test"){try{SelfTest(args[1]);return 0;}catch(Exception e){File.WriteAllText(args[1],e.ToString());return 1;}}
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
-  var f=new Form{Text="BAIXAR-VIDEOS | Instalador 0.4.19",ClientSize=new Size(640,468),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,BackColor=Bg,ForeColor=Text,AutoScaleMode=AutoScaleMode.Dpi,Font=new Font("Segoe UI",10)};
+  var f=new Form{Text="BAIXAR-VIDEOS | Instalador "+VersionOf(ManifestFromPayload()),ClientSize=new Size(640,468),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,BackColor=Bg,ForeColor=Text,AutoScaleMode=AutoScaleMode.Dpi,Font=new Font("Segoe UI",10)};
   try{f.Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);}catch{}
   var title=new Label{Text="Instalar BAIXAR-VIDEOS",Location=new Point(28,22),Size=new Size(584,36),Font=new Font("Segoe UI",21,FontStyle.Bold),ForeColor=Accent};
   var desc=new Label{Text="Escolha um navegador detectado neste computador.",Location=new Point(28,66),Size=new Size(584,36),ForeColor=Muted};

@@ -23,10 +23,10 @@ async function drainPending(){
  }
 }
 async function pendingMessage(m,s){
- const popup=s.url===api.runtime.getURL("popup.html"),history=s.url===api.runtime.getURL("history.html");
+ const popup=deskSender(s,api.runtime.id,api.runtime.getURL("popup.html"),m.tabId),history=s.url===api.runtime.getURL("history.html");
  if(s.id!==api.runtime.id||(!popup&&!history))return {error:"Invalid sender"};
  if(m.type==="enqueue"){
-  if(!popup||s.tab||!Array.isArray(m.items)||m.items.length>1000||m.consent!==true)return {error:"Invalid request"};
+  if(!popup||!Array.isArray(m.items)||m.items.length>1000||m.consent!==true)return {error:"Invalid request"};
   const tab=await api.tabs.get(m.tabId);if(tab.incognito||tab.url!==m.page)return {error:"Page changed or private tab"};
   const plan=admitScanned(m.items,await freshCandidates(m.tabId,m.page,m.documentToken));const r=queuePlan(queueRecover(await getJobs(),Date.now()),plan.accepted,Date.now(),()=>crypto.randomUUID());r.rejected.push(...plan.rejected);await putJobs(r.jobs);
   await schedulePending();try{await drainPending();}catch{ /* saved jobs remain recoverable */ }

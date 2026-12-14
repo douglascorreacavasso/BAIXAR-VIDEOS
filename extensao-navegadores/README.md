@@ -211,3 +211,6 @@ Instalador com pintura própria dos botões (letras brancas inclusive desabilita
 
 ### 0.4.20 — Bancadas multimodais
 Mesas Vídeos, Áudios, Imagens, Fotos e Docs, além da central Todos. Varredura especializada de elementos de vídeo, áudio, imagem e documentos, roteamento por categoria também nas transferências, fotografia somente quando declarada no texto do elemento (subconjunto de imagens). O total não duplica fotos. Links M3U8 com atributo download, mesma origem HTTPS e sem parâmetros são listados separadamente para copiar ao motor HLS local autorizado. A extensão não transforma sinais de reprodução em links ocultos nem incorpora código do Video Hunter. Motores HLS e Desktop permanecem intactos. Integração automática do streaming ao MP4 continua pendente.
+
+### 0.4.21 — Janela estável e regressão de roteamento
+Popup com tamanho intrínseco de 620×600, sem regra circular de redução baseada no viewport inicial. Botão ⤢ abre central independente de 1040×780 (ajustável pelo sistema) vinculada à aba de origem. O contrato anterior de seleção por região foi restaurado; deskScope aplica o filtro da bancada sem alterar a função original. A central ampliada passa pelo mesmo controle de candidatos frescos e valida o remetente/aba. Não inclui extração de URLs ocultas de transmissão externa. O diagnóstico HLS continua diferente de uma transferência disponível.

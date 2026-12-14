@@ -1,0 +1,4 @@
+"use strict";const fs=require("node:fs"),assert=require("node:assert/strict");const {deskSender}=new Function(fs.readFileSync(__dirname+"/../core.js","utf8")+"\nreturn {deskSender};")();const url="chrome-extension://example/popup.html";const sender={id:"example",url};
+assert.ok(deskSender(sender,"example",url,7));assert.ok(deskSender({...sender,url:url+"?sourceTab=7",frameId:0,tab:{id:8}},"example",url,7));
+for(const bad of [{...sender,id:"other"},{...sender,url:"https://site/popup.html"},{...sender,url:url+"?sourceTab=8",frameId:0,tab:{id:9}},{...sender,url:url+"?sourceTab=7",frameId:1,tab:{id:8}},{...sender,url:url+"?sourceTab=7",frameId:0,tab:{id:7}},{...sender,tab:{id:8}}])assert.equal(deskSender(bad,"example",url,7),false);
+assert.equal(deskSender(sender,"example",url,undefined),false);console.log("9 workspace sender assertions passed");

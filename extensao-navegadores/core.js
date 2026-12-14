@@ -266,9 +266,9 @@ function frameDiagnosis(s){
 }
 function scopeForCategory(scan,category){
  const items=scan?.items||[];
- if(!scan?.inspection)return items.filter(v=>deskMatches(v,category));
- if(category==="file")return items.filter(v=>deskMatches(v,"file"));
- return scopedItems(items,scan.inspection.urls).filter(v=>deskMatches(v,category));
+ if(!scan?.inspection)return items;
+ if(category==="file")return items.filter(v=>v.kind==="file"&&!v.protected);
+ return scopedItems(items,scan.inspection.urls);
 }
 function sameOriginFrames(frames,expected,originOf){
  return (Array.isArray(frames)?frames:[]).filter(f=>Number.isInteger(f.frameId)&&f.frameId>0&&f.documentLifecycle!=="cached"&&f.documentLifecycle!=="pending_deletion"&&originOf(f.url)===expected).slice(0,8);
@@ -385,4 +385,12 @@ function declaredPlaylist(url,page,explicit){
  const u=urlOf(url),p=urlOf(page);
  if(!u||!p||u.origin!==p.origin||u.protocol!=="https:"||u.search||u.hash||ext(url)!=="m3u8")return null;
  return u.href;
+}
+
+function deskScope(scan,category){return scopeForCategory(scan,category).filter(v=>deskMatches(v,category));}
+// An expanded extension page is bound to the original tab. No external URL can act as a popup.
+function deskSender(sender,extensionId,popupUrl,tabId){
+ if(sender?.id!==extensionId||!Number.isInteger(tabId)||tabId<0)return false;
+ if(sender.url===popupUrl&&!sender.tab)return true;
+ return sender.frameId===0&&sender.url===popupUrl+"?sourceTab="+tabId&&(!sender.tab||sender.tab.id!==tabId);
 }

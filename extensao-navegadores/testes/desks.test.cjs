@@ -1,11 +1,11 @@
-"use strict";const fs=require("node:fs"),assert=require("node:assert/strict");const {photoEvidence,deskMatches,deskInventory,declaredPlaylist,scopeForCategory}=new Function("URL",fs.readFileSync(__dirname+"/../core.js","utf8")+"\nreturn {photoEvidence,deskMatches,deskInventory,declaredPlaylist,scopeForCategory};")(URL);
+"use strict";const fs=require("node:fs"),assert=require("node:assert/strict");const {photoEvidence,deskMatches,deskInventory,declaredPlaylist,deskScope}=new Function("URL",fs.readFileSync(__dirname+"/../core.js","utf8")+"\nreturn {photoEvidence,deskMatches,deskInventory,declaredPlaylist,deskScope};")(URL);
 const items=[{url:"v",kind:"video"},{url:"a",kind:"audio"},{url:"i",kind:"image"},{url:"p",kind:"image",photo:true},{url:"d",kind:"file"},{url:"blocked",kind:"video",protected:true}];
 assert.deepEqual(deskInventory({items}),{all:5,video:1,audio:1,image:2,photo:1,file:1});
 assert.equal(deskInventory({items},new Set(["p"])).photo,0);
-for(const k of ["video","audio","image","photo","file"])assert.ok(scopeForCategory({items},k).every(v=>deskMatches(v,k)));
-assert.equal(scopeForCategory({items},"photo").length,1);
-assert.equal(scopeForCategory({items,inspection:{urls:["p","v"]}},"photo").length,1);
-assert.equal(scopeForCategory({items,inspection:{urls:["p","v"]}},"file").length,1);
+for(const k of ["video","audio","image","photo","file"])assert.ok(deskScope({items},k).every(v=>deskMatches(v,k)));
+assert.equal(deskScope({items},"photo").length,1);
+assert.equal(deskScope({items,inspection:{urls:["p","v"]}},"photo").length,1);
+assert.equal(deskScope({items,inspection:{urls:["p","v"]}},"file").length,1);
 assert.equal(photoEvidence("Fotografia do jardim","jpg"),true);assert.equal(photoEvidence("logo","jpg"),false);assert.equal(photoEvidence("photo","svg"),false);
 assert.equal(declaredPlaylist("https://example.test/a.m3u8","https://example.test/page",true),"https://example.test/a.m3u8");
 assert.equal(declaredPlaylist("https://example.test/a.m3u8?token=x","https://example.test/page",true),null);

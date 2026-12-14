@@ -25,7 +25,7 @@ async function freshCandidates(tabId,page,documentToken){
  return result.items;
 }
 async function processBatch(m,s){
- if(s.id!==api.runtime.id||s.url!==api.runtime.getURL("popup.html")||s.tab||!Array.isArray(m.items)||m.items.length>1000)return {error:"Invalid batch sender"};
+ if(!deskSender(s,api.runtime.id,api.runtime.getURL("popup.html"),m.tabId)||!Array.isArray(m.items)||m.items.length>1000)return {error:"Invalid batch sender"};
  const live=await api.tabs.get(m.tabId);if(live.url!==m.page)return {error:"Page changed"};
  const plan=admitScanned(m.items,await freshCandidates(m.tabId,m.page,m.documentToken));
  const started=[],failed=plan.rejected,deferred=[];let slots=await freeSlots();
@@ -64,7 +64,7 @@ api.tabs.onRemoved.addListener(id=>networkSessions.delete(id));
 api.tabs.onUpdated.addListener((id,change)=>{if(change.url||change.status==="loading")networkSessions.delete(id);});
 api.runtime.onMessage.addListener((m,s,reply)=>{
  if(!["bvNetStart","bvNetStatus","bvNetStop"].includes(m?.type))return false;
- if(s.id!==api.runtime.id||s.url!==api.runtime.getURL("popup.html")||s.tab||!Number.isInteger(m.tabId))return false;
+ if(!deskSender(s,api.runtime.id,api.runtime.getURL("popup.html"),m.tabId))return false;
  (async()=>{
   if(m.type==="bvNetStop"){networkSessions.delete(m.tabId);return {active:false};}
   const tab=await api.tabs.get(m.tabId),u=urlOf(tab.url);

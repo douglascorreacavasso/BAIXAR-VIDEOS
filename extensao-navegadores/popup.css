@@ -49,8 +49,8 @@ body.playing #playerObservation{display:none!important}
 body.playing #previewPanel{flex:0 0 auto;min-height:0;overflow:visible}
 
 /* Keep all commands reachable in a narrow/short browser viewport. */
-@media(max-width:509px){html,body{width:100%;min-width:0;max-width:100%}header,footer{flex-wrap:wrap}footer button{white-space:normal}#categories{flex-wrap:wrap}#categories button{flex:1 1 28%}.row{flex-wrap:wrap}#inspectionBar{flex-wrap:wrap}.brand strong{min-width:0;white-space:normal;font-size:16px}}
-@media(max-height:569px){body{height:100vh;min-height:0}}
+@media(max-width:509px){html.workspace,html.workspace body{width:100%;min-width:0;max-width:100%}header,footer{flex-wrap:wrap}footer button{white-space:normal}#categories{flex-wrap:wrap}#categories button{flex:1 1 28%}.row{flex-wrap:wrap}#inspectionBar{flex-wrap:wrap}.brand strong{min-width:0;white-space:normal;font-size:16px}}
+@media(max-height:569px){html.workspace body{height:100vh;min-height:0}}
 #playerObservationHint{display:block;line-height:1.4}
 
 /* CIS-inspired contrast and hierarchy revision. Explicit foreground/background pairs. */
@@ -62,6 +62,10 @@ header{padding:12px 14px 10px}main{padding:10px 12px;gap:8px}.brand strong{lette
 
 /* 0.4.19: opaque controls, white primary text, stable intrinsic popup geometry. */
 html,body{width:580px;min-width:580px;max-width:none}body{height:590px}button{transition:none}button.primary{background:#006865!important;color:#fff!important;border-color:#42ead3!important}body.light button.primary{background:#006865!important;color:#fff!important}#categories button[aria-pressed=true]{color:var(--accent);background:var(--panel);border-color:var(--accent)}#playerObservation{padding:12px}#playerObservationText{font-size:14px;font-weight:600}#playerObservationHint{font-size:12px}#playerObservation .row button{min-height:40px}
-@media(max-width:579px){html,body{width:100%;min-width:0;max-width:100%}}@media(max-height:589px){body{height:100vh;min-height:0}}
+@media(max-width:579px){html.workspace,html.workspace body{width:100%;min-width:0;max-width:100%}}@media(max-height:589px){html.workspace body{height:100vh;min-height:0}}
 
 #deskHeader{padding:8px 10px;border-left:3px solid var(--accent)}#deskHeader strong{display:block;color:var(--accent);font-size:15px}#deskDetail{display:block;color:var(--muted);line-height:1.4;margin-top:4px}#categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#categories button{min-height:34px}.playlistRow{display:flex;align-items:center;gap:10px}.playlistRow div{flex:1;min-width:0;overflow-wrap:anywhere}.playlistRow button{flex:none}body.playing #deskHeader,body.playing #declaredPlaylists{display:none!important}
+
+/* Intrinsic sizing must never depend on the action popup's initial viewport. */
+html:not(.workspace),html:not(.workspace) body{width:620px;min-width:620px;max-width:none;height:600px;min-height:600px;max-height:none}html.workspace,html.workspace body{width:100%;min-width:0;max-width:none;height:100vh;min-height:0}html.workspace main{padding:16px 24px;gap:12px}html.workspace header,html.workspace footer{padding:14px 24px}html.workspace #categories{grid-template-columns:repeat(6,minmax(0,1fr))}html.workspace .card{min-height:78px}#expandDesk{color:var(--accent)}
+@media(max-width:700px){html.workspace #categories{grid-template-columns:repeat(3,minmax(0,1fr))}html.workspace main{padding:10px 12px}html.workspace header,html.workspace footer{padding:8px 12px}}
