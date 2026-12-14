@@ -29,3 +29,5 @@ async function processBatch(m,s){
 }
 
 if(typeof importScripts==="function")importScripts("pending.js");
+
+api.tabs.onUpdated.addListener((id,change)=>{if(change.status==='loading'||change.url)api.action.setBadgeText({tabId:id,text:''}).catch(()=>{});});
