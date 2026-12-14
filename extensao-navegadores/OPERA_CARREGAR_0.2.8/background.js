@@ -44,4 +44,4 @@ api.tabs.onUpdated.addListener((id,change)=>{if(change.status==='loading'||chang
 
 // Local confirmation only; no extra permission or network request.
 api.runtime.onMessage.addListener((m,s,reply)=>{if(m?.type!=="bvHealth"||s.id!==api.runtime.id||s.url!==api.runtime.getURL("instalado.html"))return false;reply({ok:true,version:api.runtime.getManifest().version});return false;});
-api.runtime.onInstalled.addListener(details=>{if(details.reason==="install")api.tabs.create({url:api.runtime.getURL("instalado.html")}).catch(()=>{});});
+api.runtime.onInstalled.addListener(details=>{if(details.reason==="install"||details.reason==="update")api.tabs.create({url:api.runtime.getURL("instalado.html")}).catch(()=>{});});

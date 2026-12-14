@@ -5,7 +5,7 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 $root = $PSScriptRoot
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'BAIXAR VIDEOS | Instalador 0.3.3'
+$form.Text = 'BAIXAR VIDEOS | Instalador 0.3.4'
 $form.Size = New-Object System.Drawing.Size(660,710)
 $form.StartPosition = 'CenterScreen'
 $form.BackColor = [System.Drawing.ColorTranslator]::FromHtml('#101827')
@@ -57,7 +57,7 @@ function Fail([string]$message) {
 }
 
 $title.Text='Instalar extensao | Navegador'
-$desc.Text='1. Preparar arquivos. 2. Abrir gerenciador de extensoes. 3. Carregar manualmente. O proprio BAIXAR VIDEOS mostrara uma pagina de confirmacao quando o navegador o carregar.'
+$desc.Text='1. Preparar arquivos. 2. Abrir gerenciador de extensoes. 3. Carregar manualmente. A verificacao pode salvar um comprovante JSON local em Downloads; espera limitada a dois minutos.'
 $go.Text='Preparar e abrir extensoes'
 $box=New-Object System.Windows.Forms.ComboBox
 $box.Location=New-Object System.Drawing.Point(20,172);$box.Size=New-Object System.Drawing.Size(350,32)
@@ -71,6 +71,8 @@ $ico=Join-Path $root 'icone.ico'
 if(Test-Path $ico){$form.Icon=New-Object System.Drawing.Icon($ico)}
 $script:manualPath=$null
 $script:preparedPath=$null
+$script:ticket=$null
+$script:deadline=[datetime]::MinValue
 
 function PrepareBrowserFolder([string]$name) {
  $engine=if($name -eq 'Firefox'){'firefox'}else{'chromium'}
@@ -227,7 +229,7 @@ function ShowDetection {
  if($exe){$pathLabel.Text=$exe;$go.Enabled=$true;Log "Executavel selecionado: $name $exe"}
  else{$pathLabel.Text='Nao localizado. Use Localizar .exe ou abra a pagina de extensoes manualmente.';$go.Enabled=$true;Log "Nao localizado: $name"}
 }
-$box.Add_SelectedIndexChanged({$script:manualPath=$null;$script:preparedPath=$null;$preparedLabel.Text='Pasta preparada: aguardando.';$progress.Value=0;ShowDetection})
+$box.Add_SelectedIndexChanged({$confirmTimer.Stop();$confirmButton.Enabled=$false;$script:ticket=$null;$script:manualPath=$null;$script:preparedPath=$null;$preparedLabel.Text='Pasta preparada: aguardando.';$progress.Value=0;ShowDetection})
 $detect.Add_Click({$script:manualPath=$null;ShowDetection})
 $browse.Add_Click({
  if(-not $box.SelectedItem){return}
@@ -249,7 +251,52 @@ $form.Add_Shown({
  elseif($open.Count -gt 1){$status.Text='Navegadores abertos: '+($open -join ', ')+'. Escolha o desejado.';$go.Enabled=$false}
  else{$status.Text='Escolha o navegador instalado.';$go.Enabled=$false}
 })
+
+function ReceiptName {return ('BAIXAR-VIDEOS-confirmacao-'+$script:ticket.nonce+'.json')}
+function ConfirmReceipt([string]$file){
+ if(-not $script:ticket -or -not(Test-Path -LiteralPath $file -PathType Leaf)){return $false}
+ try{
+  if((Get-Item -LiteralPath $file).Length -gt 4096){return $false}
+  $r=Get-Content -LiteralPath $file -Raw|ConvertFrom-Json
+  if($r.nonce -cne $script:ticket.nonce -or $r.version -cne $script:ticket.version -or $r.ok -ne $true -or $r.id -notmatch '^[a-zA-Z0-9@._{}-]{1,150}$'){return $false}
+  $confirmTimer.Stop();$confirmButton.Enabled=$false
+  Step 100 ('Extensao confirmada: '+$r.version+'. Servico de fundo respondeu.')
+  $hint.Text='Pode fechar. A verificacao nao testa downloads reais.'
+  Log ('Confirmacao local recebida: '+$r.version)
+  return $true
+ }catch{return $false}
+}
+function ReceiptFolders{
+ $dirs=@((Join-Path $env:USERPROFILE 'Downloads'))
+ try{$k=Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders';$known=$k.'{374DE290-123F-4565-9164-39C4925E467B}';if($known){$dirs += [Environment]::ExpandEnvironmentVariables($known)}}catch{}
+ return @($dirs|Where-Object {$_}|Select-Object -Unique)
+}
+$confirmButton=New-Object System.Windows.Forms.Button
+$confirmButton.Text='Conferir comprovante'
+$confirmButton.Location=New-Object System.Drawing.Point(265,600)
+$confirmButton.Size=New-Object System.Drawing.Size(200,36)
+$confirmButton.Enabled=$false;$form.Controls.Add($confirmButton)
+$confirmTimer=New-Object System.Windows.Forms.Timer
+$confirmTimer.Interval=1200
+$confirmTimer.Add_Tick({
+ if(-not $script:ticket){$confirmTimer.Stop();return}
+ foreach($dir in @(ReceiptFolders)){if(ConfirmReceipt (Join-Path $dir (ReceiptName))){return}}
+ if([datetime]::UtcNow -ge $script:deadline){
+  $confirmTimer.Stop()
+  Step 100 'Preparacao concluida. Confirmacao do navegador nao recebida.'
+  $hint.Text='Sem espera infinita. Na extensao, use Ferramentas > Verificar instalacao; depois confira o comprovante.'
+ }
+})
+$confirmButton.Add_Click({
+ if(-not $script:ticket){return}
+ $dialog=New-Object System.Windows.Forms.OpenFileDialog
+ $dialog.Filter='Comprovante JSON (*.json)|*.json';$dialog.FileName=ReceiptName
+ try{if($dialog.ShowDialog($form) -eq 'OK' -and -not(ConfirmReceipt $dialog.FileName)){$status.Text='Comprovante invalido ou de outra versao/tentativa.'}}finally{$dialog.Dispose()}
+})
+$form.Add_FormClosed({$confirmTimer.Stop();$confirmTimer.Dispose()})
+
 $go.Add_Click({
+  $confirmTimer.Stop();$confirmButton.Enabled=$false;$script:ticket=$null
   $script:busy=$true;$script:result=0;$go.Enabled=$false;$quit.Enabled=$false;$box.Enabled=$false;$detect.Enabled=$false;$browse.Enabled=$false;$copyButton.Enabled=$false;$folderButton.Enabled=$false;$urlButton.Enabled=$false
   try{
     Step 15 'Verificando o pacote local'
@@ -263,6 +310,8 @@ $go.Add_Click({
     $url=BrowserPage $name
     Step 60 'Preparando pasta local compativel'
     $script:preparedPath=PrepareBrowserFolder $name
+    $script:ticket=@{nonce=[guid]::NewGuid().ToString('N');version=$manifest.version}
+    [IO.File]::WriteAllText((Join-Path $script:preparedPath 'bv-install-ticket.json'),($script:ticket|ConvertTo-Json -Compress),(New-Object System.Text.UTF8Encoding($false)))
     $target=SelectedExtensionTarget
     $preparedLabel.Text=('Gerenciador: '+$url+[Environment]::NewLine+'Carregar: '+$target)
     [System.Windows.Forms.Clipboard]::SetText($target)
@@ -274,8 +323,9 @@ $go.Add_Click({
     $steps=if($name -eq 'Firefox'){"Clique em Carregar extensao temporaria e cole o caminho do manifest.json. O Firefox remove esta instalacao ao reiniciar."}else{"Ative Modo desenvolvedor, clique em Carregar sem compactacao e cole o caminho da pasta. Confirme as permissoes no navegador."}
     $hint.Text=$steps
     $fallback=if($name -like 'Opera*'){'No Opera, pressione Ctrl+Shift+E se abrir Discagem Rapida.'}else{"Se abrir a pagina inicial, digite $url na barra de enderecos."}
-    Step 90 $fallback
-    $status.Text=$fallback+' Depois de carregar, procure a pagina de confirmacao BAIXAR VIDEOS. Preparacao feita; instalacao pendente.'
+    Step 90 'Aguardando comprovante local por ate dois minutos.'
+    $status.Text=$fallback+' Carregue a pasta. Na pagina de verificacao, salve o comprovante se solicitado.'
+    $script:deadline=[datetime]::UtcNow.AddMinutes(2);$confirmButton.Enabled=$true;$confirmTimer.Start()
     Log "$name $($manifest.version) preparacao concluida; instalacao manual pendente"
   }catch{try{Add-Content -LiteralPath $log -Value $_.Exception.Message}catch{};Fail $_.Exception.Message}
   finally{$script:busy=$false;$go.Enabled=$true;$quit.Enabled=$true;$box.Enabled=$true;$detect.Enabled=$true;$browse.Enabled=$true;$copyButton.Enabled=$true;$folderButton.Enabled=$true;$urlButton.Enabled=$true}

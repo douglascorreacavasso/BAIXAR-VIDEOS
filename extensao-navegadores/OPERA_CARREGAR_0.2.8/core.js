@@ -114,3 +114,8 @@ function embeddedPlayerHint(title,allow,fullscreen){
  const mediaHint=/\b(video|vídeo|player|reprodutor|aula|lesson)\b/i.test(label)||((fullscreen||caps.includes("fullscreen"))&&(caps.includes("autoplay")||encryptedCapable||caps.includes("picture-in-picture")));
  return mediaHint?{encryptedCapable}:null;
 }
+
+function meaningfulTitle(v){const s=String(v||"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,300);return !s||/^(?:\d+|unnamed|untitled|arquivo|video|vídeo|player|play|download|remote control)(?:\s*\d+)?$/i.test(s)||/^[\w.-]+\.(?:mp4|webm|mov|mp3|pdf)$/i.test(s)||/^https?:\/\//i.test(s)?"":s;}
+function pickTitle(e){for(const [source,v] of [["element",e.element],["caption",e.caption],["heading",e.heading],["page",e.primary?e.page:""]]){const title=meaningfulTitle(v);if(title)return {title,titleSource:source};}return {title:String(e.fallback||"Arquivo"),titleSource:"filename"};}
+function primaryIndex(weights){if(!weights.length)return -1;if(weights.length===1)return 0;const a=weights.map((w,i)=>({i,w:Number.isFinite(w)?Math.max(0,w):0})).sort((x,y)=>y.w-x.w);return a[0].w>=57600&&a[0].w>=2*a[1].w?a[0].i:-1;}
+function materialLabel(s){return /\b(?:materiais|material|apostilas?|handouts?|worksheets?|recursos|resources|anexos?|attachments?|slides|pdf)\b/i.test(String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,""));}
