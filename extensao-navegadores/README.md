@@ -86,3 +86,6 @@ Referências oficiais: https://help.opera.com/en/extensions/basics/ ; https://he
 
 ## 0.2.8 — Distribuição verificável
 O assistente exibe o endereço do gerenciador e a pasta preparada. O gerador verifica conteúdo e manifesto dentro de cada ZIP. Workflow Browser distribution validation em Windows: analisa sintaxe PowerShell, executa testes Node, gera sete ZIPs e confere hashes; publica artefatos somente se todos os passos passarem. Consulte a aba Actions do GitHub. Workflow adicionado, execução e artefatos ainda não confirmados. Carregamento real em Opera continua manual; nenhuma política alterada. Desktop e instaladores anteriores preservados.
+
+## Opera: carregamento direto, sem instalador
+Use [LEIA_PRIMEIRO_OPERA.md](LEIA_PRIMEIRO_OPERA.md) e a pasta [OPERA_CARREGAR_0.2.8](OPERA_CARREGAR_0.2.8/). Snapshot fixo Chromium da versão 0.2.8, com arquivos reais do repositório. Não use Empacotar extensão. A pasta não precisa ser gerada pelo assistente. Instalação real não homologada.

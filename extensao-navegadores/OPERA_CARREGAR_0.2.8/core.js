@@ -1,0 +1,69 @@
+function urlOf(s){try{const u=new URL(s);return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?u:null;}catch{return null;}}
+function decodeName(s){try{return decodeURIComponent(s);}catch{return s;}}
+function basename(s){return decodeName(urlOf(s)?.pathname.split('/').pop()||'');}
+function suffix(s){return (String(s||'').match(/\.([a-z0-9]{1,10})$/i)?.[1]||'').toLowerCase();}
+function ext(s){return suffix(basename(s));}
+function typeFor(e){if(/^(mp4|webm|ogv|mov|m4v|mkv)$/.test(e))return 'video';if(/^(mp3|wav|ogg|m4a|flac|aac)$/.test(e))return 'audio';if(/^(png|jpe?g|gif|webp|avif|svg|bmp|tiff?|ico|heic)$/.test(e))return 'image';if(/^(pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|csv|tsv|txt|epub|md|json|xml|zip|rar|7z|tar|gz|tex|ipynb|py|js|css|sql|html?|c|cpp|java|log)$/.test(e))return 'file';return null;}
+function kind(s,explicit=false,hint=''){if(!urlOf(s))return null;return typeFor(ext(s))||typeFor(suffix(hint))||(explicit?'file':null);}
+function byteLen(s){let n=0;for(const c of s){const p=c.codePointAt(0);n+=p<128?1:p<2048?2:p<65536?3:4;}return n;}
+function truncate(s,max){let n=0,out='';for(const c of s){const b=byteLen(c);if(n+b>max)break;out+=c;n+=b;}return out;}
+function safe(s,f='Arquivo',max=85){let n=String(s??'').normalize('NFC').replace(/[\u0000-\u001f\u007f<>:"/\\|?*\u202a-\u202e\u2066-\u2069]|[\ud800-\udfff]/gu,' ').replace(/\s+/g,' ').trim().replace(/^[. ]+|[. ]+$/g,'');n=truncate(n,max).replace(/[. ]+$/g,'');return !n||/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])\s*(\.|$)/i.test(n)?truncate(f,max):n;}
+function areaParts(area){const parts=Array.isArray(area)?area:String(area||'').split(/\s*>\s*/);const a=parts.filter(x=>String(x).trim()).map(x=>safe(x,'Geral')).slice(0,5);return a.length?a:['Geral'];}
+function fileTitle(url,hint,label){const base=basename(url);return String(hint||'').trim()|| (typeFor(suffix(base))?base:'') || String(label||'').trim() || base || 'Arquivo';}
+function pathFor(root,area,title,k,url,hint=''){const e=k==='text'?'txt':(typeFor(ext(url))?ext(url):suffix(hint)||ext(url));const end=e?'.'+e:'';const raw=String(title??'');const stem=end&&raw.toLowerCase().endsWith(end)?raw.slice(0,-end.length):raw;const name=safe(stem,'Arquivo',85-byteLen(end))+end;let dirs=[safe(root,'BAIXAR VIDEOS'),...areaParts(area)];const group=({video:'Videos',audio:'Audios',image:'Imagens',file:'Documentos',text:'Textos'})[k]||'Arquivos';let result=[...dirs,group,name].join('/');if(byteLen(result)>240){const budget=Math.floor((240-byteLen(name)-byteLen(group)-dirs.length-1)/dirs.length);dirs=dirs.map(x=>safe(x,'Geral',budget));result=[...dirs,group,name].join('/');}return result;}
+function sameType(a,b){const x=ext(a.url)||suffix(a.hint),y=ext(b.url)||suffix(b.hint);return a.kind===b.kind&&(!x||x===y);}
+
+function summarizeDownload(d){
+ if(!d)return {state:"missing",percent:null,actions:[]};
+ const state=d.state==="complete"?(d.exists===false?"missing":"complete"):d.state==="interrupted"?"interrupted":d.state==="in_progress"?(d.paused?"paused":"in_progress"):"unknown";
+ const percent=state==="complete"?100:Number.isFinite(d.totalBytes)&&d.totalBytes>0&&Number.isFinite(d.bytesReceived)?Math.max(0,Math.min(100,Math.floor(d.bytesReceived/d.totalBytes*100))):null;
+ const actions=state==="complete"?["show"]:state==="in_progress"?["pause","cancel"]:state==="paused"?(d.canResume!==false?["resume","cancel"]:["cancel"]):state==="interrupted"&&d.canResume===true?["resume"]:[];
+ return {state,percent,actions};
+}
+function selectTracked(store,limit=100){return Object.entries(store).filter(([k,v])=>/^bv:download:\d+$/.test(k)&&v&&Number.isInteger(v.id)&&k==="bv:download:"+v.id&&Number.isFinite(v.at)).map(([,v])=>v).sort((a,b)=>b.at-a.at||b.id-a.id).slice(0,limit);}
+function csvCell(value){let s=String(value??"");if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+
+// Store only browser download IDs and relative labels, never media URLs or TXT contents.
+async function trackedDownload(api,options){const id=await api.downloads.download(options);try{await api.storage.local.set({["bv:download:"+id]:{id,at:Date.now(),label:options.filename||"Arquivo"}});}catch(e){console.warn("BAIXAR VIDEOS: download started, history storage failed",e);}return id;}
+
+function inspectTransfer(d,label){
+ if(!d||d.exists===false)return "missing";
+ if(d.state!=="complete")return "pending";
+ if(d.fileSize===0)return "empty";
+ if(Number.isFinite(d.totalBytes)&&d.totalBytes>0&&Number.isFinite(d.bytesReceived)&&d.bytesReceived>=0&&d.bytesReceived<d.totalBytes)return "short";
+ const e=String(label||d.filename||"").match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase()||"";
+ const mime=String(d.mime||"").split(";")[0].trim().toLowerCase();
+ if(e&& !["html","htm"].includes(e)&&["text/html","application/xhtml+xml"].includes(mime))return "html";
+ if(e==="pdf"&&mime&&!["application/pdf","application/octet-stream","binary/octet-stream","application/x-pdf"].includes(mime))return "type";
+ if(/^(mp4|webm|mkv|mov|m4v|ogv)$/.test(e)&&mime&&!mime.startsWith("video/")&&!["application/octet-stream","binary/octet-stream","application/mp4","application/x-matroska"].includes(mime))return "type";
+ return "unverified";
+}
+function selectionPlan(items,selected){const seen=new Set(),out=[];for(const v of items){if(v&&typeof v.url==="string"&&selected.has(v.url)&&!seen.has(v.url)){seen.add(v.url);out.push(v);}}return out;}
+function canRetryAuto(d){if(!d)return true;if(d.state==="interrupted"){return !["USER_CANCELED","USER_SHUTDOWN","FILE_BLOCKED","FILE_VIRUS_INFECTED","SERVER_FORBIDDEN","SERVER_UNAUTHORIZED","FILE_SECURITY_CHECK_FAILED"].includes(d.error);}return d.state==="complete"&&d.exists===false;}
+
+function hashStatus(actual,expected,seen){const e=String(expected||"").trim().toLowerCase();if(e&&!/^[0-9a-f]{64}$/.test(e))return "invalid";if(e&&e!==actual)return "mismatch";if(seen.has(actual))return "duplicate";return e?"match":"computed";}
+function batchSlots(active,limit=3){return Math.max(0,Math.min(3,Math.floor(Number.isFinite(limit)?limit:3))-Math.max(0,Math.floor(Number.isFinite(active)?active:3)));}
+function validRelativePath(p){return typeof p==="string"&&p.length>0&&p.length<=240&&p.split("/").every(s=>s&&s!=="."&&s!==".."&&!/[\u0000-\u001f\\:*?"<>|]/.test(s)&&!/[. ]$/.test(s));}
+
+
+/* Only candidates in the fresh top-frame scan may start a new manual transfer. */
+function admitScanned(items,scanned){
+ const allowed=new Set((Array.isArray(scanned)?scanned:[]).filter(x=>x&&typeof x.url==="string"&&!x.protected).map(x=>x.url));
+ const seen=new Set(),indices=new Set(),accepted=[],rejected=[];
+ for(const v of items){
+  if(!v||!Number.isInteger(v.index)||v.index<0||indices.has(v.index)){continue;}
+  indices.add(v.index);
+  if(typeof v.url!=="string"||!allowed.has(v.url)||seen.has(v.url)||!validRelativePath(v.filename)){rejected.push(v.index);continue;}
+  seen.add(v.url);accepted.push(v);
+ }
+ return {accepted,rejected};
+}
+function sortMedia(items,mode){
+ const priority={video:0,audio:1,file:2,image:3};
+ const title=(a,b)=>String(a.title||"").localeCompare(String(b.title||""),undefined,{numeric:true,sensitivity:"base"});
+ const out=items.slice();
+ if(mode==="type")out.sort((a,b)=>(priority[a.kind]??9)-(priority[b.kind]??9)||title(a,b));
+ if(mode==="name")out.sort(title);
+ if(mode==="resolution")out.sort((a,b)=>(Number.isFinite(b.height)?b.height:0)-(Number.isFinite(a.height)?a.height:0)||title(a,b));
+ return out;
+}

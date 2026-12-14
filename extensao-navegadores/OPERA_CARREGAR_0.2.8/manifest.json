@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "BAIXAR VIDEOS - Navegador",
+  "version": "0.2.8",
+  "description": "Organize authorized direct files and media.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "contextMenus",
+    "alarms"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "BAIXAR VIDEOS",
+    "default_icon": {
+      "128": "icone.png"
+    }
+  },
+  "icons": {
+    "128": "icone.png"
+  }
+}
