@@ -46,10 +46,9 @@ async function scanModeLabels(){const k="bvScan:"+origin,p=await api.storage.loc
 bind("autoScanSite",()=>setScanMode(false));bind("autoScanAll",()=>setScanMode(true));
 let frameSession=null,frameBusy=false,lastFrameProbe=0,frameSample=null;
 function currentFrameSelection(){
- const i=data.inspection;
- return i?.type==="external"&&i.frameOrigin&&i.framePath&&tab?{origin:i.frameOrigin,path:i.framePath,revision:i.selectionRevision,page:tab.url,token:data.documentToken}:null;
+ return tab?frameSelectionFromScan(data,tab.url):null;
 }
-function clearFrameSample(){frameSample=null;lastFrameProbe=0;$("frameProgress").textContent="";}
+function clearFrameSample(){frameSample=null;lastFrameProbe=0;$("frameProgress").textContent="";$("framePreviewStatus").textContent="";}
 
 function contextTools(){
  const category=$("filter").value;for(const e of document.querySelectorAll("[data-tools-for]"))e.hidden=!toolVisible(category,e.dataset.toolsFor);
@@ -82,10 +81,18 @@ async function inspectFrame(start=false){
   // The page may replace an iframe while the top-level URL remains unchanged.
   const fresh=selectedFrameCandidates(await api.webNavigation.getAllFrames({tabId:tab.id}),snapshot.origin,snapshot.path);
   if(!isCurrent())return;
+  const liveScan=await api.tabs.sendMessage(tab.id,{type:"scan"},{frameId:0});
+  if(!isCurrent())return;
+  if(!sameFrameSelection(snapshot,frameSelectionFromScan(liveScan,snapshot.page))||(await api.tabs.get(tab.id)).url!==snapshot.page){
+   frameSession=null;clearFrameSample();$("frameStats").textContent=tr("A marcação mudou. Selecione o player novamente.","Selection changed. Mark the player again.");return;
+  }
+  if(!isCurrent())return;
   if(fresh.length!==1||fresh[0].frameId!==frame.frameId||(frame.documentId&&fresh[0].documentId!==frame.documentId)){
    clearFrameSample();$("frameStats").textContent=tr("Player mudou durante a leitura; diagnóstico anterior descartado.","Player changed during probe; previous diagnostics discarded.");return;
   }
   const s=result?.result;if(!s)throw Error(tr("Frame não acessível.","Frame inaccessible."));
+  const previewLabels={restricted:tr("Prévia indisponível: mídia restrita.","Preview unavailable: restricted media."),"poster-declared":tr("Imagem de capa declarada; conteúdo ainda não verificado.","Poster declared; image not verified."),"frame-ready":tr("Quadro de vídeo disponível no player; miniatura não extraída.","Video frame ready in player; thumbnail not extracted."),"poster-unconfirmed":tr("Sinal de imagem de capa, sem confirmação.","Unconfirmed poster signal."),waiting:tr("Aguardando dados de imagem do vídeo.","Waiting for video image data."),"no-video":tr("Nenhum vídeo identificado para prévia.","No video identified for preview.")};
+  $("framePreviewStatus").textContent=previewLabels[framePreviewStatus(s)]+(s.downloadLinks>0?" · "+s.downloadLinks+tr(" link(s) explícito(s) de download no player; use o controle original do site."," explicit download link(s) in player; use the original site control."): " · "+tr("Nenhum link explícito de download observado.","No explicit download link observed."));
   const labels={hls:"Sinais HLS observados",dash:"Sinais DASH observados",mixed:"Sinais HLS e DASH observados",blob:"Fonte blob; transmissão não confirmada",restricted:"Restrição declarada ou conhecida",media:"Elemento multimídia identificado","no-media":"Nenhum elemento multimídia"};
   const sample={documentId:frame.documentId||null,position:s.position,playing:s.playing,at:Date.now()};
   const change=framePlaybackChange(frameSample,sample);frameSample=sample;

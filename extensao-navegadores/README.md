@@ -146,3 +146,6 @@ O painel de diagnóstico também fica acessível em Todos. O diagnóstico distin
 
 ### 0.4.7 — Progresso e troca do player
 O painel compara amostras de posição apenas quando pertencem ao mesmo documento de frame identificado pelo navegador. Informa avanço, retrocesso, posição estacionária ou indisponível, sem declarar falha com base em uma única leitura. Valida novamente o frame após a inspeção para evitar exibir resultados de um player substituído enquanto a página permanece aberta. Mudanças de seleção, encerramento e erros limpam a amostra anterior. Não muda as regras de download nem captura conteúdo de mídia. A validação em navegador real e a geração de pacotes permanecem pendentes.
+
+### 0.4.8 — Prévia e links declarados
+O painel distingue capa declarada, quadro pronto no player, ausência de dados visuais e mídia restrita. Conta somente links HTML de download explicitamente declarados e visíveis, sem copiar endereços ou conteúdo. O resultado informa a existência desses controles para uso no próprio site; não confirma autorização nem cria um arquivo. A marcação do documento principal é revalidada após a leitura do frame, incluindo navegações internas. Miniatura externa e pacotes binários ainda não produzidos.

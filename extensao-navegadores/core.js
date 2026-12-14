@@ -189,7 +189,7 @@ function toolVisible(category,allowed){return String(allowed||"").split(" ").inc
 /* Diagnostic only: no URL, token, frame pixels, cookies or media bytes leave the frame. */
 function frameMediaMetadata(expectedOrigin,expectedPath){
  if(location.origin!==expectedOrigin||(typeof expectedPath==="string"&&location.pathname!==expectedPath))return null;
- const out={video:0,audio:0,playing:0,blob:0,restricted:0,poster:0,hls:0,dash:0,segments:0,caption:0,width:0,height:0,position:null,duration:null,paused:0,buffering:0,ended:0,notReady:0,errors:0,shadowRoots:0,limited:false};
+ const out={video:0,audio:0,playing:0,blob:0,restricted:0,poster:0,hls:0,dash:0,segments:0,caption:0,width:0,height:0,position:null,duration:null,paused:0,buffering:0,ended:0,notReady:0,errors:0,shadowRoots:0,limited:false,downloadLinks:0,posterReady:0,frameReady:0};
  // Open roots only; inspect visible page structure without collecting URLs or pixels.
  const roots=[document],seen=new Set(roots),media=[];
  let visited=0;
@@ -199,6 +199,12 @@ function frameMediaMetadata(expectedOrigin,expectedPath){
    if(el.localName==="video"||el.localName==="audio"){
     if(media.length>=128){out.limited=true;break;}
     media.push(el);
+   }
+   if(el.localName==="a"&&el.hasAttribute?.("download")&&el.getAttribute?.("href")){
+    // Count explicit, visible author-provided download links only; never return their addresses.
+    try{const u=new URL(el.href);const rect=el.getBoundingClientRect();const style=el.ownerDocument.defaultView.getComputedStyle(el);
+     if(/^https?:$/.test(u.protocol)&&!u.username&&!u.password&&rect.width>0&&rect.height>0&&style.display!=="none"&&style.visibility==="visible"&&Number(style.opacity)>0)out.downloadLinks++;
+    }catch{}
    }
    if(el.shadowRoot&&!seen.has(el.shadowRoot)){
     if(roots.length>=32){out.limited=true;continue;}
@@ -223,7 +229,11 @@ function frameMediaMetadata(expectedOrigin,expectedPath){
   else out.playing++;
   if(String(v.currentSrc||v.src||"").startsWith("blob:"))out.blob++;
   if(v.mediaKeys||v.controlsList?.contains("nodownload")||v.srcObject||String(v.getAttribute?.("controlslist")||"").toLowerCase().split(/\s+/).includes("nodownload"))out.restricted++;
-  if(v.localName==="video"&&(v.poster||v.hasAttribute("data-poster")))out.poster++;
+  if(v.localName==="video"){
+   if(v.poster||v.hasAttribute("data-poster"))out.poster++;
+   if(v.poster&&!v.mediaKeys&&!v.srcObject&&!v.controlsList?.contains("nodownload"))out.posterReady++;
+   if(v.readyState>=2&&v.videoWidth>0&&v.videoHeight>0)out.frameReady++;
+  }
  }
  for(const e of performance.getEntriesByType("resource").slice(-512)){
   if(e.responseStatus&&!(e.responseStatus>=200&&e.responseStatus<300))continue;
@@ -279,4 +289,17 @@ function framePlaybackChange(previous,current){
  if(b>a)return "advanced";
  if(current.playing>0&&current.at-previous.at>=4000)return "stationary";
  return "unchanged";
+}
+
+function framePreviewStatus(s){
+ if(!s||s.restricted)return "restricted";
+ if(s.posterReady>0)return "poster-declared";
+ if(s.frameReady>0)return "frame-ready";
+ if(s.poster>0)return "poster-unconfirmed";
+ if(s.video>0)return "waiting";
+ return "no-video";
+}
+function frameSelectionFromScan(scan,page){
+ const i=scan?.inspection;
+ return i?.type==="external"&&i.frameOrigin&&i.framePath&&typeof scan.documentToken==="string"?{origin:i.frameOrigin,path:i.framePath,revision:i.selectionRevision,page,token:scan.documentToken}:null;
 }
