@@ -1,4 +1,4 @@
-# BAIXAR VIDEOS — Navegador / Browser 0.2.5 experimental
+# BAIXAR VIDEOS — Navegador / Browser 0.2.6 experimental
 Idealização e desenvolvimento: Douglas Corrêa Cavasso. Desenvolvido com apoio de IA.
 
 ## PT-BR
@@ -75,3 +75,6 @@ Abra INSTALAR_NAVEGADOR.vbs (interface grafica) dentro desta pasta. INSTALAR_NAV
 - Busca o executável de processos abertos via Get-Process e CIM, depois PATH, App Paths e diretórios usuais. Opera GX como opção separada; caminhos personalizados podem ser escolhidos manualmente. A classificação Opera/GX depende do nome do caminho.
 - Mostra o executável encontrado, permite detectar novamente, localizar EXE, copiar caminho da extensão e abrir a pasta. Se não encontrar o navegador, informa falha (não 100%). Abre a página de extensões; carregamento descompactado e confirmação são manuais, sem alterar políticas. Log em `%LOCALAPPDATA%/BAIXAR-VIDEOS-navegador.log`. Fonte: https://help.opera.com/en/extensions/testing/ .
 - Revisão estática; Windows/PowerShell e instalação real não executados nesta rodada. Desktop V6, gerador de pacotes e ícone original preservados. Sem EXE ou pacote assinado. NÃO HOMOLOGADA.
+
+## 0.2.6 — Preparação local
+O assistente prepara uma pasta por versão em LocalAppData/BAIXAR-VIDEOS/extensoes/chromium ou firefox, com manifesto específico, sem modificar o Git. Compara hashes para reutilizar pasta idêntica e preserva versões anteriores. Copia o caminho preparado; instruções sem diálogo modal de confirmação. O navegador ainda exige carregamento manual. IDs Chromium podem mudar entre pastas; não migra preferências. Revisão estática; instalação Windows não testada.

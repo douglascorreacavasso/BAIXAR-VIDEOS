@@ -69,6 +69,53 @@ $log=Join-Path $env:LOCALAPPDATA 'BAIXAR-VIDEOS-navegador.log'
 $ico=Join-Path $root 'icone.ico'
 if(Test-Path $ico){$form.Icon=New-Object System.Drawing.Icon($ico)}
 $script:manualPath=$null
+$script:preparedPath=$null
+
+function PrepareBrowserFolder([string]$name) {
+ $engine=if($name -eq 'Firefox'){'firefox'}else{'chromium'}
+ $names=@('popup.html','popup.css','popup.js','core.js','content.js','background.js','pending.js','history.html','history.css','history.js','verify.html','verify.js','icone.png','icone.ico')
+ $m=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw | ConvertFrom-Json
+ if($m.manifest_version -ne 3 -or $m.version -notmatch '^\d+\.\d+\.\d+$'){throw 'Manifesto invalido.'}
+ if($engine -eq 'firefox'){
+  if(-not $m.background.scripts){throw 'Use o pacote Firefox ou a pasta original.'}
+  $m.background.PSObject.Properties.Remove('service_worker')
+ }else{
+  if(-not $m.background.service_worker){throw 'Use o pacote Chromium ou a pasta original.'}
+  $m.background.PSObject.Properties.Remove('scripts')
+  $m.PSObject.Properties.Remove('browser_specific_settings')
+ }
+ $parent=Join-Path $env:LOCALAPPDATA ('BAIXAR-VIDEOS\extensoes\'+$engine)
+ [void](New-Item -ItemType Directory -Path $parent -Force)
+ $dest=Join-Path $parent $m.version
+ $tmp=Join-Path $parent ('.preparando-'+[guid]::NewGuid().ToString('N'))
+ [void](New-Item -ItemType Directory -Path $tmp)
+ try{
+  foreach($n in $names){
+   $src=Join-Path $root $n
+   if(-not(Test-Path -LiteralPath $src -PathType Leaf)){throw "Arquivo ausente: $n"}
+   Copy-Item -LiteralPath $src -Destination (Join-Path $tmp $n)
+  }
+  [IO.File]::WriteAllText((Join-Path $tmp 'manifest.json'),($m|ConvertTo-Json -Depth 20),(New-Object System.Text.UTF8Encoding($false)))
+  if(Test-Path -LiteralPath $dest){
+   $same=$true
+   foreach($n in ($names+@('manifest.json'))){
+    $old=Join-Path $dest $n;$new=Join-Path $tmp $n
+    if(-not(Test-Path -LiteralPath $old -PathType Leaf)){$same=$false;break}
+    if((Get-FileHash -LiteralPath $old).Hash -ne (Get-FileHash -LiteralPath $new).Hash){$same=$false;break}
+   }
+   if($same){return $dest}
+   $dest=Join-Path $parent ($m.version+'-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+  }
+  Move-Item -LiteralPath $tmp -Destination $dest -ErrorAction Stop
+  return $dest
+ }finally{if(Test-Path -LiteralPath $tmp){Remove-Item -LiteralPath $tmp -Recurse -Force}}
+}
+function SelectedExtensionTarget {
+ if(-not $script:preparedPath){throw 'Prepare a extensao primeiro.'}
+ if($box.SelectedItem -eq 'Firefox'){return (Join-Path $script:preparedPath 'manifest.json')}
+ return $script:preparedPath
+}
+
 $pathLabel=New-Object System.Windows.Forms.TextBox
 $pathLabel.Location=New-Object System.Drawing.Point(20,270)
 $pathLabel.Size=New-Object System.Drawing.Size(600,48)
@@ -88,13 +135,13 @@ $folderButton=New-Object System.Windows.Forms.Button
 $folderButton.Text='Abrir pasta da extensao'
 $folderButton.Location=New-Object System.Drawing.Point(360,325)
 $folderButton.Size=New-Object System.Drawing.Size(245,34)
-$folderButton.Add_Click({Start-Process explorer.exe -ArgumentList ('"'+$root+'"')})
+$folderButton.Add_Click({$folder=if($script:preparedPath){$script:preparedPath}else{$root};Start-Process explorer.exe -ArgumentList ('"'+$folder+'"')})
 $form.Controls.Add($folderButton)
 $copyButton=New-Object System.Windows.Forms.Button
 $copyButton.Text='Copiar caminho da extensao'
 $copyButton.Location=New-Object System.Drawing.Point(20,368)
 $copyButton.Size=New-Object System.Drawing.Size(235,34)
-$copyButton.Add_Click({try{$target=if($box.SelectedItem -eq 'Firefox'){Join-Path $root 'manifest.json'}else{$root};[System.Windows.Forms.Clipboard]::SetText($target);$status.Text='Caminho copiado. Cole no seletor do navegador.'}catch{Fail $_.Exception.Message}})
+$copyButton.Add_Click({try{$target=SelectedExtensionTarget;[System.Windows.Forms.Clipboard]::SetText($target);$status.Text='Caminho copiado. Cole no seletor do navegador.'}catch{Fail $_.Exception.Message}})
 $form.Controls.Add($copyButton)
 foreach($button in @($detect,$browse,$folderButton,$copyButton)){$button.BackColor=[System.Drawing.ColorTranslator]::FromHtml('#26384A')}
 function Log([string]$line){try{Add-Content -LiteralPath $log -Value ("$(Get-Date -Format o) "+$line) -ErrorAction Stop}catch{}}
@@ -160,7 +207,7 @@ function ShowDetection {
  if($exe){$pathLabel.Text=$exe;$go.Enabled=$true;Log "Executavel selecionado: $name $exe"}
  else{$pathLabel.Text='Nao localizado. Use Localizar .exe ou abra a pagina de extensoes manualmente.';$go.Enabled=$true;Log "Nao localizado: $name"}
 }
-$box.Add_SelectedIndexChanged({$script:manualPath=$null;ShowDetection})
+$box.Add_SelectedIndexChanged({$script:manualPath=$null;$script:preparedPath=$null;ShowDetection})
 $detect.Add_Click({$script:manualPath=$null;ShowDetection})
 $browse.Add_Click({
  if(-not $box.SelectedItem){return}
@@ -182,7 +229,7 @@ $form.Add_Shown({
  else{$status.Text='Escolha o navegador instalado.';$go.Enabled=$false}
 })
 $go.Add_Click({
-  $script:busy=$true;$script:result=0;$go.Enabled=$false;$quit.Enabled=$false
+  $script:busy=$true;$script:result=0;$go.Enabled=$false;$quit.Enabled=$false;$box.Enabled=$false;$detect.Enabled=$false;$browse.Enabled=$false;$copyButton.Enabled=$false;$folderButton.Enabled=$false
   try{
     Step 15 'Verificando o pacote local'
     $manifest=Get-Content -LiteralPath (Join-Path $root 'manifest.json') -Raw|ConvertFrom-Json
@@ -193,18 +240,21 @@ $go.Add_Click({
     if($name -ne 'Firefox' -and -not $manifest.background.service_worker){throw 'Este pacote foi preparado para Firefox. Use a pasta original ou o pacote Chrome/Opera.'}
     $exe=FindBrowser $name
     $url=@{'Chrome'='chrome://extensions/';'Opera'='opera://extensions/';'Opera GX'='opera://extensions/';'Firefox'='about:debugging#/runtime/this-firefox'}[$name]
-    $target=if($name -eq 'Firefox'){Join-Path $root 'manifest.json'}else{$root}
+    Step 60 'Preparando pasta local compativel'
+    $script:preparedPath=PrepareBrowserFolder $name
+    $target=SelectedExtensionTarget
     [System.Windows.Forms.Clipboard]::SetText($target)
+    Log "Pasta preparada: $script:preparedPath"
     Step 75 'Caminho local copiado para a area de transferencia'
     if(-not $exe){throw "Navegador nao localizado. Use Localizar .exe ou abra $url no navegador existente. O caminho da extensao ja foi copiado."}
     Log "Abrindo $name pelo executavel: $exe"
     Start-Process -FilePath $exe -ArgumentList $url -ErrorAction Stop
     $steps=if($name -eq 'Firefox'){"Clique em Carregar extensao temporaria e cole o caminho do manifest.json. O Firefox remove esta instalacao ao reiniciar."}else{"Ative Modo desenvolvedor, clique em Carregar sem compactacao e cole o caminho da pasta. Confirme as permissoes no navegador."}
-    [void][System.Windows.Forms.MessageBox]::Show($form,"$steps`n`n$target",'Confirmacao no navegador')
+    $hint.Text=$steps
     Step 90 'Aguardando confirmacao no navegador. Instalacao nao confirmada.'
     Add-Content -LiteralPath $log -Value ("$(Get-Date -Format o) $name $($manifest.version) assistente concluido; instalacao manual pendente")
   }catch{try{Add-Content -LiteralPath $log -Value $_.Exception.Message}catch{};Fail $_.Exception.Message}
-  finally{$script:busy=$false;$go.Enabled=$true;$quit.Enabled=$true}
+  finally{$script:busy=$false;$go.Enabled=$true;$quit.Enabled=$true;$box.Enabled=$true;$detect.Enabled=$true;$browse.Enabled=$true;$copyButton.Enabled=$true;$folderButton.Enabled=$true}
 })
 [void]$form.ShowDialog()
 exit $script:result
