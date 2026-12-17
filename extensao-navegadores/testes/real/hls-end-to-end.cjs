@@ -24,7 +24,7 @@ function inspect(file,width,height,audio){
  await fs.mkdir(evidence,{recursive:true});
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),"bv-real-")),media=path.join(dir,"media");
  await fs.mkdir(media);
- let server;
+ let server,playerServer;
  try{
   generate(media,"low",426,240,true);generate(media,"mid",640,360,true);generate(media,"high",1280,720,true);generate(media,"full",1920,1080,true);generate(media,"silent",640,360,false);
   const master="#EXTM3U\n#EXT-X-VERSION:3\n"+[[426,240,400000,"low"],[640,360,800000,"mid"],[1280,720,2500000,"high"],[1920,1080,5000000,"full"]].map(([w,h,b,n])=>"#EXT-X-STREAM-INF:BANDWIDTH="+b+",RESOLUTION="+w+"x"+h+"\n"+n+".m3u8\n").join("");
@@ -40,8 +40,32 @@ function inspect(file,width,height,audio){
   await fs.writeFile(path.join(media,"query.m3u8"),low.replace(first,first+"?token=x"));
   await fs.writeFile(path.join(media,"cross.m3u8"),low.replace(first,"https://example.invalid/x.ts"));
   await fs.writeFile(path.join(media,"redirect.m3u8"),low.replace(first,"redirect.ts"));
+  // Generate an actual fragmented-MP4 HLS playback fixture from our own H264 source.
+  ff(["-i",path.join(media,"low.m3u8"),"-map","0:v:0","-c","copy","-f","hls","-hls_time","1","-hls_playlist_type","vod","-hls_segment_type","fmp4","-hls_fmp4_init_filename","fixture-init.mp4","-hls_segment_filename",path.join(media,"fixture-%02d.m4s"),path.join(media,"fixture.m3u8")]);
+  playerServer=http.createServer(async(req,res)=>{
+   try{
+    if(req.url==="/embed.html"){
+     res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});
+     res.end('<!doctype html><html><body style="margin:0;background:#111;color:white"><div id="host"></div><script src="/fixture-player.js"></script></body></html>');return;
+    }
+    if(req.url==="/fixture-player.js"){
+     res.writeHead(200,{"Content-Type":"application/javascript"});
+     res.end(await fs.readFile(path.join(__dirname,"fixture-player.js")));return;
+    }
+    if(!/^\/fixture(?:-[a-z0-9]+)?\.(m3u8|m4s|mp4)$/.test(req.url)){res.writeHead(404);res.end();return;}
+    const body=await fs.readFile(path.join(media,req.url.slice(1)));
+    res.writeHead(200,{"Content-Type":req.url.endsWith(".m3u8")?"application/vnd.apple.mpegurl":"video/mp4","Content-Length":body.length});res.end(body);
+   }catch{res.writeHead(404);res.end();}
+  });
+  await new Promise((resolve,reject)=>{playerServer.once("error",reject);playerServer.listen(0,"127.0.0.1",resolve);});
+  const playerOrigin="http://127.0.0.1:"+playerServer.address().port;
   server=http.createServer(async(req,res)=>{
    try{
+    if(["/embedded-offer.html","/embedded-playback.html"].includes(req.url)){
+     res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});
+     const offer=req.url==="/embedded-offer.html"?'<a download href="/master.m3u8">Authorized HLS download</a>':'';
+     res.end('<!doctype html><html><title>Own embedded fixture</title><main><h1>Embedded HLS test</h1><iframe title="Video player" allow="autoplay; fullscreen" src="'+playerOrigin+'/embed.html" width="640" height="360"></iframe><p>'+offer+'</p><a download hidden href="/low.m3u8">Hidden test link</a><a href="/mid.m3u8">Playback reference</a></main></html>');return;
+    }
     if(req.url==="/lesson.html"){res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});res.end('<!doctype html><html><title>Authorized test lesson</title><main><h1>Own media fixture</h1><a id="offered" download href="/master.m3u8">Download HLS fixture</a><a href="/low.m3u8">Playback reference only</a></main></html>');return;}
     if(req.url==="/redirect.ts"){res.writeHead(302,{Location:"/"+first});res.end();return;}
     if(!/^\/[a-z0-9.-]+\.(m3u8|ts)$/.test(req.url)){res.writeHead(404);res.end();return;}
@@ -80,16 +104,23 @@ function inspect(file,width,height,audio){
   results.push({name:"job-720",expected:"import, catalog, MP4 decodable",status:"passed",...jobProbe});
   if(process.env.BV_BROWSER_TEST==="1"){
    const {browserHandoff}=require("./browser-handoff.cjs");
-   const proof=await browserHandoff({base,dir,evidence});
-   const fromBrowser=await readJob(proof);
-   const browserChoices=await catalog(fromBrowser,{authorized:true});
+   const proof=await browserHandoff({base,dir,evidence,playerOrigin});
+   const {runGuiJob}=require("../../ferramentas-hls/hls-gui-worker.cjs");
+   const catDir=path.join(dir,"gui-catalog"),downDir=path.join(dir,"gui-download");
+   await fs.mkdir(catDir);await fs.mkdir(downDir);
+   const browserChoices=await runGuiJob({mode:"catalog",input:proof,report:catDir,authorized:true});
+   assert.equal(browserChoices.status,"complete");
    assert.deepEqual(browserChoices.qualities.map(q=>q.height),[1080,720,360,240]);
    const output=path.join(dir,"browser-720.mp4");
-   const result=await executeJob(fromBrowser,output,{authorized:true,quality:"720"});
+   const result=await runGuiJob({mode:"download",input:path.join(catDir,"task.json"),report:downDir,output,quality:"720",authorized:true});
+   const events=(await fs.readFile(path.join(downDir,"progress.jsonl"),"utf8")).trim().split("\n").map(JSON.parse);
+   assert.ok(events.some(x=>x.current===x.total&&x.total>0));
+   assert.ok(events.some(x=>x.phase==="convert"));
+   await fs.copyFile(path.join(downDir,"progress.jsonl"),path.join(evidence,"browser-gui-progress.jsonl"));
    assert.equal(result.status,"complete");
    const verified=inspect(output,1280,720,true);
    await fs.copyFile(output,path.join(evidence,"browser-720.mp4"));
-   results.push({name:"browser-720",expected:"real extension UI export, local catalog, decoded MP4",status:"passed",...verified});
+   results.push({name:"browser-720",expected:"real extension UI export, graphical worker catalog and transfer, decoded MP4",status:"passed",...verified});
    console.log("browser-720 passed");
   }
   const negatives=[["live","best"],["key","best"],["missing","best"],["corrupt","best"],["query","best"],["cross","best"],["redirect","best"],["master","999"]];
@@ -108,6 +139,7 @@ function inspect(file,width,height,audio){
   console.log(JSON.stringify({total:results.length,passed:results.length,failed:0}));
  }finally{
   if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+  if(playerServer){playerServer.closeAllConnections();await new Promise(resolve=>playerServer.close(resolve));}
   await fs.writeFile(path.join(evidence,"results.json"),JSON.stringify(results,null,2));
   await fs.rm(dir,{recursive:true,force:true});
  }

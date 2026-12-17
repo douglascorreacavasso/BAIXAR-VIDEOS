@@ -47,6 +47,19 @@ function scanDirectMediaDesk(v,ctx,add){
 }
 function scanVideoDesk(v,ctx,add){return v.localName==="video"&&scanDirectMediaDesk(v,ctx,add);}
 function scanAudioDesk(v,ctx,add){return v.localName==="audio"&&scanDirectMediaDesk(v,ctx,add);}
+function largeVisualLink(el){
+ try{
+  if(el.closest('[hidden],[aria-hidden="true"],[inert]'))return false;
+  const rect=el.getBoundingClientRect();
+  if(rect.width<=0||rect.height<=0||!el.getClientRects().length)return false;
+  for(let n=el;n;){
+   const style=n.ownerDocument.defaultView.getComputedStyle(n);
+   if(style.display==="none"||style.visibility!=="visible"||Number(style.opacity)===0)return false;
+   const root=n.getRootNode();n=n.parentElement||(root?.host||null);
+  }
+  return true;
+ }catch{return false;}
+}
 function scanImageDesk(doc,owner,add){
  for(const i of doc.querySelectorAll("img")){
   const u=i.currentSrc||i.src,e=timingEvidence(owner,u,"image"),format=kind(u)==="image"?ext(u):e?.format;
@@ -71,7 +84,8 @@ function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),
   for(const a of doc.querySelectorAll("a[href]")){
    const u=a.href,hint=a.getAttribute("download")||"",explicit=a.hasAttribute("download"),k=kind(u,explicit,hint),label=a.innerText?.trim()||a.getAttribute("aria-label")||a.title||"";
    const named=pickTitle({element:a.getAttribute("title")||a.getAttribute("aria-label"),caption:label,fallback:fileTitle(u,hint,"")});
-   const playlist=declaredPlaylist(u,owner.location.href,explicit);if(playlist&&!blocked.has(u)&&playlists.size<32)playlists.set(playlist,{url:playlist,title:named.title});
+   const visibleOffer=explicit&&largeVisualLink(a);
+   const playlist=declaredPlaylist(u,owner.location.href,visibleOffer);if(playlist&&!blocked.has(u)&&playlists.size<32)playlists.set(playlist,{url:playlist,title:named.title});
    if(k&&k!=="video"&&k!=="audio"&&(!explicit||typeFor(ext(u))||typeFor(suffix(hint))))add(u,k,meaningfulTitle(label)||fileTitle(u,hint,""),hint);
    else if(explicit&&k&&typeFor(ext(u))===k)add(u,k,named.title,hint,{...named,format:ext(u),evidence:"download-link"});
    if(!map.has(u)&&urlOf(u)&&!blocked.has(u)&&materials.size<200&&a.getClientRects().length&&(materialLabel(label)||attachmentName(label)||explicit))materials.set(u,{url:u,title:meaningfulTitle(label)||"Material"});

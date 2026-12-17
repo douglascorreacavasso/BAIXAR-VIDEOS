@@ -220,3 +220,6 @@ A bancada Vídeos oferece Preparar MP4 para playlist declarada pelo site e confi
 
 ### 0.4.23 — teste de integração no navegador
 Corrige remetentes de comandos da janela ampliada (marcação, miniaturas, documentos e consultas), preserva playlists explicitamente oferecidas mesmo com marcação ativa, limpa também as playlists e verifica identidade da aba/documento antes de exportar. A nova CI carrega a extensão real no Chromium com permissão de teste exclusiva para servidor local próprio, clica Preparar MP4, importa o JSON efetivamente baixado, lê as qualidades e decodifica o MP4 produzido. Não reproduz o serviço de terceiros nem comprova sua disponibilidade para download. A publicação continua com um único instalador.
+
+### 0.4.24 — cenário de reprodução incorporada
+O laboratório inclui um player HLS de mídia própria em outra origem, fonte Blob/MSE, Shadow DOM, e variações com e sem link explícito de download. A listagem de playlists ignora links ocultos e mostra uma contagem separada. O teste deve aprovar a exportação apenas no cenário com oferta autorizada; reprodução sem oferta não é tratada como download. Não comprova captura de conteúdo de terceiros.

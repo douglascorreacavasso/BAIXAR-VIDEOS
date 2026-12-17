@@ -65,3 +65,5 @@ Na bancada Vídeos, em uma playlist explicitamente oferecida, clique Preparar MP
 
 ## Mesa grafica HLS
 Abra CENTRAL_VISUAL.bat e clique Importar HLS / MP4. Selecione o JSON exportado, confirme autorizacao, consulte as resolucoes declaradas, selecione qualidade e destino novo. O worker conserva a tarefa consultada durante a sessao, exibe progresso e aceita cancelamento. A copia temporaria da tarefa e removida ao fechar normalmente. Relatorios locais permanecem. Node.js 22+ e FFmpeg necessarios. O instalador da extensao continua independente; use a pasta completa ferramentas-hls. Nao adiciona captura automatica de transmissoes de terceiros.
+
+A regressao integrada Chromium passa o JSON efetivamente exportado pelo worker da interface grafica, consulta variantes, processa a copia de tarefa e verifica os eventos de progresso e a decodificacao do MP4. Nao equivale a testar a janela WinForms nem servicos de terceiros.
