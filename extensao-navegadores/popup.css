@@ -71,3 +71,6 @@ html:not(.workspace),html:not(.workspace) body{width:620px;min-width:620px;max-w
 @media(max-width:700px){html.workspace #categories{grid-template-columns:repeat(3,minmax(0,1fr))}html.workspace main{padding:10px 12px}html.workspace header,html.workspace footer{padding:8px 12px}}
 
 .playlistRow{flex-wrap:wrap;padding:8px 0}.playlistRow div{flex:1 1 180px}.playlistRow button{min-height:40px}html.workspace .playlistRow div{flex:1 1 280px}
+
+/* 0.6.0 modo caçador */
+.hunter{border-left:3px solid #4fd1c5}.hunterRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.hunterRow strong{display:block;max-width:330px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hunterRow small{display:block;opacity:.85}.hunterNote{color:#f2c14e}

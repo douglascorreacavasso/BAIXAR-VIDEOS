@@ -92,6 +92,38 @@ function remember(list,entry,max){
  const l=Array.isArray(list)?list.filter(x=>x.url!==entry.url):[];
  l.unshift(entry);return l.slice(0,max||50);
 }
-const api={manifestKind,parseM3U8,parseMPD,verdict,qualityLabel,centralCommand,remember,MAX_TEXT};
+/* 0.6.0 · modo caçador (estudo Video Hunter × BAIXAR VIDEOS feito pelo RIP).
+   classifyResponse: decide pelo Content-Type OU pela extensão; aceita qualquer domínio e quadro (players em iframe/CDN).
+   Segmentos (.ts/.m4s/.aac em sequência) não entram: só manifestos e arquivos de mídia inteiros. */
+function classifyResponse(url,contentType,type){
+ const k=manifestKind(url,contentType);if(k)return k;
+ const ct=String(contentType||"").toLowerCase().split(";")[0].trim();
+ let p="";try{p=new URL(url).pathname.toLowerCase();}catch{return null;}
+ if(/\.(ts|m4s|m4f|aac|cmfv|cmfa|vtt|webvtt|key)$/.test(p)||/video\/mp2t|iso\.segment/.test(ct))return null;
+ if(/(^|\/)(seg|segment|chunk|frag)[-_]?\d+/.test(p))return null;
+ if(/^(video|audio)\//.test(ct)&&type!=="main_frame")return ct.startsWith("audio/")?"audio":"video";
+ if(/\.(mp4|webm|mov|mkv|m4v)$/.test(p))return "video";
+ return null;
+}
+/* Segmentos de uma playlist de mídia, para o baixador (sem chaves: playlist com #EXT-X-KEY é recusada). */
+function mediaSegments(text,base){
+ const t=String(text||"");if(t.length>MAX_TEXT)throw Error("Playlist acima de 1 MiB");
+ const lines=t.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+ if(lines[0]!=="#EXTM3U")throw Error("Não é uma playlist HLS");
+ const segs=[];let dur=0,pend=null,map=null,key="NONE",byterange=false;
+ for(const l of lines.slice(1)){
+  if(l.startsWith("#EXT-X-STREAM-INF"))throw Error("Isto é a playlist mestre: escolha uma qualidade");
+  if(l.startsWith("#EXT-X-KEY:")){const m=(attrs(l.slice(11)).METHOD||"NONE").toUpperCase();if(m!=="NONE")key=m;continue;}
+  if(l.startsWith("#EXT-X-MAP:")){const a=attrs(l.slice(11));if(a.BYTERANGE)byterange=true;map=a.URI?abs(a.URI,base):null;continue;}
+  if(l.startsWith("#EXT-X-BYTERANGE"))byterange=true;
+  if(l.startsWith("#EXTINF:")){pend=parseFloat(l.slice(8))||0;continue;}
+  if(!l.startsWith("#")&&pend!==null){const u=abs(l,base);if(u)segs.push(u);dur+=pend;pend=null;}
+ }
+ return {segments:segs,duration:Math.round(dur*10)/10,map,encryption:key,byterange,ext:map?"mp4":"ts"};
+}
+function estimateBytes(bandwidth,duration){const b=Number(bandwidth),d=Number(duration);return b>0&&d>0?Math.round(b*d/8):null;}
+function formatBytes(n){if(!(n>0))return "";return n>=1073741824?(n/1073741824).toFixed(2)+" GB":(n/1048576).toFixed(1)+" MB";}
+function safeName(s){return String(s||"video").replace(/[\\/:*?"<>|#%&{}$!'@+`=\u0000-\u001f]/g," ").replace(/\s+/g," ").trim().slice(0,90)||"video";}
+const api={manifestKind,parseM3U8,parseMPD,verdict,qualityLabel,centralCommand,remember,MAX_TEXT,classifyResponse,mediaSegments,estimateBytes,formatBytes,safeName};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BVStreams=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

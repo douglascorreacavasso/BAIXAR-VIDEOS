@@ -102,3 +102,46 @@ api.runtime.onMessage.addListener((m,s,reply)=>{
  const n=networkSession(m.tabId);
  reply(n&&n.page===m.page?{active:true,streams:(n.streams||[]).map(x=>({url:x.url,kind:x.kind}))}:{active:false});return false;
 });
+
+// 0.6.0 · MODO CAÇADOR (opcional, ligado pelo usuário). Diferença achada pelo RIP comparando com o Video Hunter:
+// o meu só via a rede da própria origem e só depois de abrir o popup; o vídeo vem de outro domínio (CDN do player,
+// dentro de iframe) e a playlist mestre é pedida no carregamento. Aqui: grava por aba, desde o carregamento,
+// manifestos HLS/DASH e mídia inteira de QUALQUER domínio e quadro. Só URL, tipo e tamanho; sem cookies nem cabeçalhos.
+const HUNT="bvHunter";let hunterOn=false;
+const hunterReady=api.storage.local.get(HUNT).then(v=>{hunterOn=v[HUNT]===true;}).catch(()=>{});
+api.storage.onChanged.addListener((c,area)=>{if(area==="local"&&c[HUNT])hunterOn=c[HUNT].newValue===true;});
+const huntKey=id=>"bvHunt:"+id;
+const huntStore=api.storage.session||api.storage.local;
+let huntChain=Promise.resolve();
+function hunterRecord(d){
+ if(d.tabId<0||d.method!=="GET"||!(d.statusCode===200||d.statusCode===206)||!globalThis.BVStreams)return;
+ if(d.type==="main_frame"){huntChain=huntChain.then(()=>huntStore.remove(huntKey(d.tabId))).catch(()=>{});return;}
+ const hs=d.responseHeaders||[],h=n=>hs.find(x=>String(x.name).toLowerCase()===n)?.value;
+ const kind=BVStreams.classifyResponse(d.url,h("content-type"),d.type);if(!kind)return;
+ const len=Number(h("content-length"));if(kind!=="hls"&&kind!=="dash"&&len>0&&len<300*1024)return;
+ const entry={url:d.url,kind,bytes:len>0?len:null,frame:d.frameId,at:Date.now()};
+ huntChain=huntChain.then(async()=>{
+  const k=huntKey(d.tabId),cur=(await huntStore.get(k))[k]||[];
+  if(cur.some(x=>x.url===d.url))return;
+  const list=BVStreams.remember(cur,entry,60);await huntStore.set({[k]:list});
+  const n=list.filter(x=>x.kind==="hls"||x.kind==="dash"||x.kind==="video").length;
+  if(n)api.action.setBadgeText({tabId:d.tabId,text:n>99?"99+":String(n)}).catch(()=>{});
+ }).catch(()=>{});
+}
+function hunterListener(d){hunterReady.then(()=>{if(hunterOn)hunterRecord(d);});}
+function attachHunter(){try{if(api.webRequest?.onHeadersReceived&&!api.webRequest.onHeadersReceived.hasListener(hunterListener))api.webRequest.onHeadersReceived.addListener(hunterListener,{urls:["http://*/*","https://*/*"]},["responseHeaders"]);}catch{}}
+attachHunter();
+api.permissions.onAdded.addListener(attachHunter);
+api.tabs.onRemoved.addListener(id=>{huntStore.remove(huntKey(id)).catch(()=>{});});
+api.runtime.onMessage.addListener((m,s,reply)=>{
+ if(!["bvHuntList","bvHuntClear","bvHuntStatus"].includes(m?.type)||s.id!==api.runtime.id)return false;
+ if(!String(s.url||"").startsWith(api.runtime.getURL("")))return false;
+ (async()=>{
+  await hunterReady;
+  const perm=await api.permissions.contains({permissions:["webRequest"],origins:["https://*/*","http://*/*"]});
+  if(m.type==="bvHuntStatus")return {on:hunterOn,perm};
+  if(!Number.isSafeInteger(m.tabId))return {on:hunterOn,perm,items:[]};
+  if(m.type==="bvHuntClear"){await huntStore.remove(huntKey(m.tabId));return {on:hunterOn,perm,items:[]};}
+  const k=huntKey(m.tabId);return {on:hunterOn,perm,items:(await huntStore.get(k))[k]||[]};
+ })().then(reply,e=>reply({error:String(e.message||e)}));return true;
+});
