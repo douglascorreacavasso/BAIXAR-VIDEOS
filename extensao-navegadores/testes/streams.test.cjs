@@ -1,0 +1,56 @@
+"use strict";
+/* Testes do motor de streams (streams.js) — 0.5.0. Sem rede: playlists sintéticas. */
+const path=require("node:path");const S=require(path.join(__dirname,"..","streams.js"));
+let n=0,fail=0;const t=(name,fn)=>{n++;try{if(fn()!==true)throw Error("falso");}catch(e){fail++;console.log("FAIL "+name+" :: "+e.message);}};
+const rej=fn=>{try{fn();return false;}catch{return true;}};
+const master=["#EXTM3U","#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",NAME=\"Português\",LANGUAGE=\"pt\",URI=\"audio/pt.m3u8\"",
+ "#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360,CODECS=\"avc1.4d401e,mp4a.40.2\"","360/index.m3u8",
+ "#EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1920x1080,FRAME-RATE=30,CODECS=\"avc1.640028,mp4a.40.2\",AUDIO=\"a\"","https://cdn.ex.com/1080/index.m3u8",
+ "#EXT-X-STREAM-INF:BANDWIDTH=2500000,RESOLUTION=1280x720","720/index.m3u8"].join("\n");
+const vod=["#EXTM3U","#EXT-X-VERSION:3","#EXT-X-TARGETDURATION:6","#EXT-X-PLAYLIST-TYPE:VOD","#EXTINF:6.0,","s1.ts","#EXTINF:6.0,","s2.ts","#EXTINF:3.5,","s3.ts","#EXT-X-ENDLIST"].join("\r\n");
+t("tipo por Content-Type HLS",()=>S.manifestKind("https://x/a","application/vnd.apple.mpegurl; charset=utf-8")==="hls");
+t("tipo por Content-Type DASH",()=>S.manifestKind("https://x/a","application/dash+xml")==="dash");
+t("tipo por extensão .m3u8 com query",()=>S.manifestKind("https://x/v/index.m3u8?token=1",null)==="hls");
+t("tipo por extensão .mpd",()=>S.manifestKind("https://x/v/manifest.mpd","")==="dash");
+t("mp4 comum não é manifesto",()=>S.manifestKind("https://x/v.mp4","video/mp4")===null);
+t("URL inválida não quebra",()=>S.manifestKind("nada",null)===null);
+const m=S.parseM3U8(master,"https://site.com/v/master.m3u8");
+t("mestre reconhecida",()=>m.kind==="master"&&m.variants.length===3);
+t("qualidades da maior para a menor",()=>m.variants.map(v=>v.height).join()==="1080,720,360");
+t("URL relativa resolvida",()=>m.variants[2].url==="https://site.com/v/360/index.m3u8");
+t("URL absoluta mantida",()=>m.variants[0].url==="https://cdn.ex.com/1080/index.m3u8");
+t("codecs com vírgula entre aspas",()=>m.variants[0].codecs==="avc1.640028,mp4a.40.2");
+t("frame rate lido",()=>m.variants[0].frameRate===30);
+t("faixa de áudio listada",()=>m.audio.length===1&&m.audio[0].language==="pt"&&m.audio[0].url==="https://site.com/v/audio/pt.m3u8");
+t("rótulo de qualidade",()=>S.qualityLabel(m.variants[0]).startsWith("1080p · 5.0 Mb/s"));
+t("rótulo abaixo de 1 Mb/s",()=>S.qualityLabel(m.variants[2]).includes("0.80 Mb/s"));
+t("mestre pede escolha",()=>S.verdict(m).escolher===true&&S.verdict(m).ok===false);
+const v=S.parseM3U8(vod,"https://site.com/v/360/index.m3u8");
+t("mídia VOD com CRLF",()=>v.kind==="media"&&v.segments===3&&v.duration===15.5&&v.endlist&&!v.live);
+t("VOD claro aceito pela Central",()=>S.verdict(v).ok===true);
+const enc=S.parseM3U8(vod.replace("#EXTINF:6.0,","#EXT-X-KEY:METHOD=AES-128,URI=\"k.key\"\r\n#EXTINF:6.0,"),"https://x/");
+t("cifrado AES-128 detectado e recusado",()=>enc.encryption==="AES-128"&&/cifrado/.test(S.verdict(enc).motivo));
+const sample=S.parseM3U8(vod.replace("#EXTINF:6.0,","#EXT-X-KEY:METHOD=SAMPLE-AES,URI=\"skd://x\"\r\n#EXTINF:6.0,"),"https://x/");
+t("SAMPLE-AES (DRM) recusado",()=>sample.encryption==="SAMPLE-AES"&&!S.verdict(sample).ok);
+const live=S.parseM3U8("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4,\na.ts","https://x/");
+t("ao vivo recusado",()=>live.live===true&&/ao vivo/.test(S.verdict(live).motivo));
+const br=S.parseM3U8(vod.replace("#EXTINF:6.0,\r\ns1.ts","#EXTINF:6.0,\r\n#EXT-X-BYTERANGE:1000@0\r\ns1.ts"),"https://x/");
+t("byte-range recusado",()=>br.byterange&&!S.verdict(br).ok);
+const fm=S.parseM3U8(vod.replace("#EXT-X-VERSION:3","#EXT-X-VERSION:7\r\n#EXT-X-MAP:URI=\"init.mp4\""),"https://x/");
+t("fMP4 recusado",()=>fm.fmp4&&/fMP4/.test(S.verdict(fm).motivo));
+t("sem #EXTM3U rejeitado",()=>rej(()=>S.parseM3U8("<html>","https://x/")));
+t("playlist > 1 MiB rejeitada",()=>rej(()=>S.parseM3U8("#EXTM3U\n"+"#".repeat(S.MAX_TEXT),"https://x/")));
+const mpd=`<?xml version="1.0"?><MPD type="static" mediaPresentationDuration="PT1M"><Period><AdaptationSet mimeType="video/mp4"><SegmentTemplate media="$Number$.m4s"/><Representation id="v1" bandwidth="900000" width="640" height="360" codecs="avc1"/><Representation id="v2" bandwidth="4000000" width="1920" height="1080"/></AdaptationSet><AdaptationSet contentType="audio"><Representation id="a1" bandwidth="128000"/></AdaptationSet></Period></MPD>`;
+const d=S.parseMPD(mpd);
+t("DASH: representações ordenadas",()=>d.representations.length===3&&d.representations[0].height===1080);
+t("DASH: mimeType herdado do conjunto",()=>d.representations[0].mimeType==="video/mp4");
+t("DASH: estático e com SegmentTemplate",()=>d.live===false&&d.segmentTemplate===true&&d.duration==="PT1M");
+t("DASH sem DRM: aviso de conversão",()=>/ainda não converte/.test(S.verdict(d).motivo));
+t("DASH com ContentProtection = DRM",()=>/DRM/.test(S.verdict(S.parseMPD(mpd.replace("<SegmentTemplate","<ContentProtection schemeIdUri=\"x\"/><SegmentTemplate"))).motivo));
+t("não-MPD rejeitado",()=>rej(()=>S.parseMPD("<html/>")));
+t("comando da Central com aspas",()=>S.centralCommand("https://site.com/v/360/index.m3u8")==='node extensao-navegadores/ferramentas-hls/hls-vod.cjs --autorizado "https://site.com/v/360/index.m3u8" video.ts');
+t("comando recusa aspas e quebras (injeção)",()=>rej(()=>S.centralCommand('https://x/"&del'))&&rej(()=>S.centralCommand("https://x/\nrm"))&&rej(()=>S.centralCommand("file:///c")));
+let l=[];for(let i=0;i<60;i++)l=S.remember(l,{url:"https://x/"+i+".m3u8",kind:"hls"},50);
+t("lista limitada a 50, mais recente primeiro",()=>l.length===50&&l[0].url==="https://x/59.m3u8");
+t("repetido não duplica",()=>S.remember(l,{url:"https://x/30.m3u8",kind:"hls"},50).filter(x=>x.url==="https://x/30.m3u8").length===1);
+console.log((n-fail)+" testes aprovados");if(fail)process.exit(1);

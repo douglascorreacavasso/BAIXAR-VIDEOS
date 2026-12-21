@@ -1,4 +1,4 @@
-if(typeof importScripts==="function")importScripts("core.js");
+if(typeof importScripts==="function")importScripts("core.js","streams.js");
 const api=globalThis.browser||globalThis.chrome;
 let queue=Promise.resolve();
 async function hash(s){const a=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,"0")).join("");}
@@ -50,7 +50,10 @@ api.runtime.onInstalled.addListener(details=>{if(details.reason==="install"||det
 const networkSessions=new Map();const NET_TTL=10*60*1000;
 function networkSession(id){const s=networkSessions.get(id);if(s&&s.expires>Date.now())return s;if(s)networkSessions.delete(id);return null;}
 function networkObserve(d){
- const s=networkSession(d.tabId);if(!s||d.frameId!==0||d.method!=="GET"||urlOf(d.url)?.origin!==s.origin||d.initiator!==s.origin)return;
+ const s=networkSession(d.tabId);if(!s)return;
+ // 0.5.0: manifestos HLS/DASH de qualquer servidor desta aba entram numa lista separada (só memória, nunca baixa sozinho).
+ if(d.method==="GET"&&(d.statusCode===200||d.statusCode===206)&&globalThis.BVStreams){const ct=(d.responseHeaders||[]).find(h=>String(h.name).toLowerCase()==="content-type")?.value;const k=BVStreams.manifestKind(d.url,ct);if(k&&urlOf(d.url))s.streams=BVStreams.remember(s.streams,{url:d.url,kind:k,at:Date.now()},50);}
+ if(d.frameId!==0||d.method!=="GET"||urlOf(d.url)?.origin!==s.origin||d.initiator!==s.origin)return;
  const info=responseMediaInfo(d.responseHeaders,d.statusCode);if(!info)return;
  s.counts[info.category]=Math.min(100000,s.counts[info.category]+1);
  // Only enrich a file already admitted by the ordinary DOM scan. Never create a download candidate from network traffic.
@@ -74,7 +77,7 @@ api.runtime.onMessage.addListener((m,s,reply)=>{
   let n=networkSession(m.tabId);
   if(m.type==="bvNetStart"){
    attachNetwork();if(!api.webRequest?.onHeadersReceived?.hasListener(networkObserve))return {active:false,error:"webRequest indisponível"};
-   n={origin:u.origin,page:tab.url,expires:Date.now()+NET_TTL,counts:{media:0,document:0,stream:0},known:new Set(),sizes:new Map()};networkSessions.set(m.tabId,n);
+   n={origin:u.origin,page:tab.url,expires:Date.now()+NET_TTL,counts:{media:0,document:0,stream:0},known:new Set(),sizes:new Map(),streams:[]};networkSessions.set(m.tabId,n);
   }
   if(!n||n.page!==tab.url)return {active:false};
   const scan=await api.tabs.sendMessage(m.tabId,{type:"scan"},{frameId:0});
@@ -90,4 +93,12 @@ api.runtime.onMessage.addListener((m,s,reply)=>{
  if(m?.type!=="bvBadge"||s.id!==api.runtime.id||s.frameId!==0||!s.tab||s.tab.incognito)return false;
  if(typeof m.count!=="string"||!/^(?:[1-9][0-9]?|99\+)?$/.test(m.count))return false;
  (async()=>{const u=urlOf(s.url),tab=await api.tabs.get(s.tab.id);if(!u||tab.url!==s.url)return {ok:false};const k="bvScan:"+u.origin,p=await api.storage.local.get([k,"bvScanAll"]);if(p[k]!==true&&p.bvScanAll!==true)return {ok:false};if(!await api.permissions.contains({origins:[u.protocol+"//"+u.hostname+"/*"]}))return {ok:false};await api.action.setBadgeText({tabId:tab.id,text:m.count});return {ok:true};})().then(reply,()=>reply({ok:false}));return true;
+});
+
+// 0.5.0: lista de streams vistos na rede para o painel do popup (sem cookies, cabeçalhos ou chaves).
+api.runtime.onMessage.addListener((m,s,reply)=>{
+ if(m?.type!=="bvNetStreams")return false;
+ if(!deskSender(s,api.runtime.id,api.runtime.getURL("popup.html"),m.tabId))return false;
+ const n=networkSession(m.tabId);
+ reply(n&&n.page===m.page?{active:true,streams:(n.streams||[]).map(x=>({url:x.url,kind:x.kind}))}:{active:false});return false;
 });
