@@ -34,3 +34,20 @@ Diagnóstico feito pelo RIP (`node ext-run.js comparar <Video Hunter> <BAIXAR VI
 1. Recarregue a extensão (opera://extensions → recarregar) — versão 0.6.0.
 2. Abra o popup → **Ativar modo caçador** → aceite as permissões.
 3. Recarregue a página da aula (F5) e dê play. O popup lista as qualidades → **Baixar**.
+
+---
+# 0.6.1 — correção depois do teste real (21/12, 20:22)
+**O que falhou no 0.6.0:** no PC do Doug ficou "lendo playlist…" e não listou nada; e ainda exigia ligar o modo caçador.
+**Como o RIP achou agora:** leu o que o próprio Video Hunter gravou nessa aula (perfil do Opera): o vídeo vem de
+`vz-dc851587-83d.b-cdn.net` (Bunny CDN do Panda), num iframe (frameId 274), requisição do tipo "other", 5 qualidades
+(240p 12,4 MB … 1080p 55,5 MB, 7 min 15 s). A **arena do RIP** (`node ext-run.js arena …`) liga a extensão do zero
+num navegador falso e reproduz esse tráfego: o 0.6.0 foi **REPROVADO** (sem rede ao iniciar, 0/5) e o 0.6.1 **APROVADO** (5/5, tamanhos iguais).
+
+**Mudanças**
+1. Permissão de rede e acesso a todos os sites desde a instalação (igual ao Video Hunter). Já vem ligado; "Desligar" continua existindo.
+2. A playlist é lida no service worker assim que passa pela rede (fila, prazo de 15 s, nunca fica pendurada).
+3. Sem Referer forçado (o 0.6.0 mandava o Referer da página, mas o player é outro domínio). Só se o servidor recusar (401/403) o baixador tenta com a origem do player.
+4. O popup só mostra o resultado guardado: qualidades, tamanho, cifrado, ou o erro com "Tentar de novo".
+5. Testes: `testes/hunter.test.cjs` 22/22 (inclui servidor mudo e 403); 51/51 suítes.
+
+**Para usar:** opera://extensions → recarregar o BAIXAR VIDEOS (aceite as permissões novas) → recarregue a aula → dê play → abra o popup.

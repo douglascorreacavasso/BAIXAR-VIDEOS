@@ -9,10 +9,13 @@ const $=id=>document.getElementById(id),log=t=>{$("log").textContent+=t+"\n";};
 const q=new URLSearchParams(location.search),url=q.get("u"),nome=S.safeName(q.get("t")||"video");
 let cancel=false;$("cancelar").onclick=()=>{cancel=true;$("estado").textContent="Cancelado.";};
 $("nome").textContent=nome;
-async function get(u,bin){for(let i=1;i<=3;i++){if(cancel)throw Error("cancelado");try{const r=await fetch(u,{credentials:"omit",cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return bin?new Uint8Array(await r.arrayBuffer()):await r.text();}catch(e){if(i===3)throw e;await new Promise(r=>setTimeout(r,600*i));}}}
+let refererPronto=false;
+async function get(u,bin){for(let i=1;i<=3;i++){if(cancel)throw Error("cancelado");try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);let r;try{r=await Promise.race([fetch(u,{cache:"no-store",signal:ctl.signal}),new Promise((_,no)=>ctl.signal.addEventListener("abort",()=>no(Error("sem resposta em 30 s"))))]);}finally{clearTimeout(tm);}
+ if((r.status===401||r.status===403)&&!refererPronto&&q.get("r")&&globalThis.BVReferer){refererPronto=await BVReferer.useReferer(u,q.get("r"));if(refererPronto){i--;continue;}}
+ if(!r.ok)throw Error("HTTP "+r.status);return bin?new Uint8Array(await r.arrayBuffer()):await r.text();}catch(e){if(i===3)throw e;await new Promise(r=>setTimeout(r,600*i));}}}
 try{
  if(!/^https?:\/\//.test(url||""))throw Error("Endereço inválido");
- if(q.get("r")&&globalThis.BVReferer)await BVReferer.useReferer(url,q.get("r"));
+ /* 0.6.1: igual ao Video Hunter, sem Referer forçado. Só se o servidor recusar (401/403) tenta com a origem do player (iframe). */
  const pl=S.mediaSegments(await get(url),url);
  if(pl.encryption!=="NONE")throw Error("Playlist cifrada ("+pl.encryption+"): o BAIXAR VIDEOS não usa chaves (regra do projeto).");
  if(pl.byterange)throw Error("Segmentos por byte-range ainda não são suportados.");
