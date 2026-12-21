@@ -51,3 +51,15 @@ num navegador falso e reproduz esse tráfego: o 0.6.0 foi **REPROVADO** (sem red
 5. Testes: `testes/hunter.test.cjs` 22/22 (inclui servidor mudo e 403); 51/51 suítes.
 
 **Para usar:** opera://extensions → recarregar o BAIXAR VIDEOS (aceite as permissões novas) → recarregue a aula → dê play → abra o popup.
+
+---
+# 0.6.2 — contador e ações de cada item (teste real 21/12, 20:38)
+O 0.6.1 listou os vídeos na aula, mas o contador "Vídeos" ficou 0, e faltavam as ações do Video Hunter.
+A arena do RIP agora também abre o popup e confere a tela: 0.6.1 **REPROVADO** nesses dois pontos, 0.6.2 **APROVADO**.
+- Contador: os vídeos achados pela rede entram em "Vídeos" e "Todos".
+- Em cada qualidade: ▶ Reproduzir (reprodutor 1/N com ⏪ ⏩, HLS via hls.js), 🔗 Link de cópia (aviso "Link copiado"),
+  ▦ Mostrar QR (código QR de verdade), ↗ Abrir (reprodutor em aba própria), 📺 Reproduzir na sua TV e ↓ Baixar.
+- O mesmo nos outros itens da lista (imagens, áudios, docs, vídeos diretos): Link de cópia, QR, Abrir e, quando é mídia, TV.
+- 📺 TV usa a transmissão do próprio navegador (Remote Playback). O **Opera não tem Chromecast**: o botão avisa e sugere o QR.
+- Bibliotecas novas (sem alteração): hls.js 1.6.19 (Apache-2.0) e qrcode-generator 2.0.4 (MIT), em `vendor/`.
+- Testes: `hunter.test.cjs` 30/30; 51/51 suítes.

@@ -74,3 +74,10 @@ html:not(.workspace),html:not(.workspace) body{width:620px;min-width:620px;max-w
 
 /* 0.6.0 modo caçador */
 .hunter{border-left:3px solid #4fd1c5}.hunterRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.hunterRow strong{display:block;max-width:330px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hunterRow small{display:block;opacity:.85}.hunterNote{color:#f2c14e}
+/* 0.6.2 ações por item (mimetismo Video Hunter) */
+.bvAcoes{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}.bvAcao{min-width:28px;height:26px;padding:0 6px;font-size:13px;line-height:1;border-radius:6px;background:transparent;border:1px solid rgba(255,255,255,.12);color:inherit;cursor:pointer}.bvAcao:hover{border-color:#4fd1c5}
+.bvModal{position:fixed;inset:0;background:rgba(5,12,20,.86);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.bvModalCaixa{background:#14202b;border:1px solid #2a4356;border-radius:12px;padding:12px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.bvModalTopo{display:flex;justify-content:space-between;align-items:center;width:100%}.bvModalTexto{text-align:center;opacity:.85;font-size:13px}
+.bvPlayer video{width:100%;max-height:300px;background:#000;border-radius:8px}.bvPlayerNav{display:flex;align-items:center;gap:8px;width:100%}.bvPlayerMeio{flex:1;text-align:center;min-width:0}.bvPlayerMeio strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bvPlayerAcoes{justify-content:center}
+.bvToast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#4fd1c5;color:#08202a;padding:8px 14px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;z-index:10000;pointer-events:none}.bvToast.on{opacity:1}
