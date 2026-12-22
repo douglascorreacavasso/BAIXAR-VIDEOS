@@ -1,0 +1,6 @@
+BAIXAR-VIDEOS V6 | R06 | suíte focal
+test_ab_reserva_estanque ... ok
+test_abstencao_e_gestao ... ok
+test_midias_e_cli_real ... ok
+Ran 3 tests; OK.
+{"aula":{"baseline":24,"aprendido":24,"inversao_baseline":0,"inversao_aprendido":0,"heuristica_calibrada":24,"n":24},"cena":{"baseline":0,"aprendido":24,"inversao_baseline":24,"inversao_aprendido":0,"heuristica_calibrada":24,"n":24}}
