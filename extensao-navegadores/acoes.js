@@ -45,14 +45,47 @@ function tocar(video,item){
  else video.src=item.url;
  video.play().catch(()=>{});
 }
+/* controles do reprodutor (achados pela visão do RIP no Video Hunter: tocar/pausar, mudo, volume, tempo, barra de progresso)
+   + velocidade, tela cheia, janela flutuante, voltar/avançar 10 s e atalhos de teclado */
+function fmt(t){if(!isFinite(t)||t<0)t=0;t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0");}
+function controles(video){
+ video.controls=false;
+ const c=el("div",undefined,"bvCtl"),b=(txt,titulo,fn,cls)=>{const x=el("button",txt,"icon "+(cls||""));x.title=titulo;x.setAttribute("aria-label",titulo);x.onclick=fn;return x;};
+ const tocarB=b("▶","Tocar",()=>video.paused?video.play().catch(()=>{}):video.pause(),"bvCtlTocar");
+ const volta=b("⟲","Voltar 10 segundos",()=>{video.currentTime=Math.max(0,video.currentTime-10);});
+ const frente=b("⟳","Pular 10 segundos",()=>{video.currentTime=Math.min(video.duration||1e9,video.currentTime+10);});
+ const tempo=el("span","0:00 / 0:00","bvCtlTempo");
+ const barra=el("input");barra.type="range";barra.min=0;barra.max=1000;barra.value=0;barra.className="bvCtlBarra";barra.title="Barra de progresso";barra.setAttribute("aria-label","Barra de progresso");
+ const carregado=el("span","","bvCtlCarregado");
+ let arrastando=false;barra.oninput=()=>{arrastando=true;if(isFinite(video.duration))tempo.textContent=fmt(barra.value/1000*video.duration)+" / "+fmt(video.duration);};
+ barra.onchange=()=>{if(isFinite(video.duration))video.currentTime=barra.value/1000*video.duration;arrastando=false;};
+ const mudo=b("🔊","Mudo",()=>{video.muted=!video.muted;});
+ const vol=el("input");vol.type="range";vol.min=0;vol.max=1;vol.step=0.05;vol.value=video.volume;vol.className="bvCtlVol";vol.title="Volume";vol.setAttribute("aria-label","Volume");
+ vol.oninput=()=>{video.volume=+vol.value;video.muted=+vol.value===0;};
+ const velo=el("select");velo.className="bvCtlVel";velo.title="Velocidade";velo.setAttribute("aria-label","Velocidade");for(const v of [0.5,0.75,1,1.25,1.5,2])velo.append(Object.assign(el("option",v+"×"),{value:v}));velo.value=1;velo.onchange=()=>{video.playbackRate=+velo.value;};
+ const pip=b("⧉","Janela flutuante",async()=>{try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else await video.requestPictureInPicture();}catch(e){aviso("Janela flutuante indisponível: "+e.message);}});
+ if(!document.pictureInPictureEnabled)pip.hidden=true;
+ const cheia=b("⛶","Tela cheia",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await (video.parentElement.requestFullscreen?video.parentElement:video).requestFullscreen();}catch(e){aviso("Tela cheia indisponível: "+e.message);}});
+ const atualiza=()=>{const d=video.duration;tocarB.textContent=video.paused?"▶":"⏸";const t=video.paused?"Tocar":"Pausar";tocarB.title=t;tocarB.setAttribute("aria-label",t);
+  if(!arrastando){tempo.textContent=fmt(video.currentTime)+" / "+fmt(d);if(isFinite(d)&&d>0)barra.value=Math.round(video.currentTime/d*1000);}
+  mudo.textContent=video.muted||video.volume===0?"🔇":"🔊";mudo.title=video.muted?"Mudo (ligado) — clique para ouvir":"Mudo";mudo.setAttribute("aria-label","Mudo");mudo.setAttribute("aria-pressed",String(video.muted));if(document.activeElement!==vol)vol.value=video.muted?0:video.volume;
+  try{const bf=video.buffered;if(bf.length&&isFinite(d)&&d>0){const p=bf.end(bf.length-1)/d*100;carregado.textContent="Carregado: "+p.toFixed(0)+"%";barra.style.setProperty("--bv-carregado",p+"%");}}catch{}};
+ for(const ev of ["play","pause","timeupdate","durationchange","volumechange","progress","loadedmetadata","ratechange"])video.addEventListener(ev,atualiza);
+ video.addEventListener("click",()=>video.paused?video.play().catch(()=>{}):video.pause());
+ c.tabIndex=0;c.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;const k=e.key.toLowerCase();
+  if(k===" "||k==="k"){e.preventDefault();tocarB.click();}else if(k==="arrowleft"||k==="j"){volta.click();}else if(k==="arrowright"||k==="l"){frente.click();}else if(k==="m"){mudo.click();}else if(k==="f"){cheia.click();}});
+ const linha1=el("div",undefined,"bvCtlLinha"),linha2=el("div",undefined,"bvCtlLinha");
+ linha1.append(barra);linha2.append(tocarB,volta,frente,tempo,carregado,el("span",undefined,"bvCtlEsp"),mudo,vol,velo,pip,cheia);c.append(linha1,linha2);
+ atualiza();return c;
+}
 function reproduzir(lista,i){
  if(!lista.length)return;let atual=Math.max(0,Math.min(i||0,lista.length-1));
  const {caixa,h}=modal("Reprodutor: 1/"+lista.length);caixa.classList.add("bvPlayer");
- const video=el("video");video.controls=true;video.playsInline=true;
+ const video=el("video");video.playsInline=true;video.autoplay=true;
  const nav=el("div",undefined,"bvPlayerNav"),ant=el("button","⏪","icon"),prox=el("button","⏩","icon"),meio=el("div",undefined,"bvPlayerMeio"),tit=el("strong"),inf=el("small");
  ant.title="Anterior";prox.title="Avançar";meio.append(tit,inf);nav.append(ant,meio,prox);
  const acoes=el("div",undefined,"row bvPlayerAcoes"),ab=el("button","Abrir"),bx=el("button","↓ Baixar","primary");acoes.append(ab,bx);
- caixa.append(video,nav,acoes);
+ const tela=el("div",undefined,"bvTela");tela.append(video);caixa.append(tela,controles(video),nav,acoes);
  const mostra=()=>{const it=lista[atual];h.textContent="Reprodutor: "+(atual+1)+"/"+lista.length;tit.textContent=it.titulo;tit.title=it.titulo;inf.textContent=it.info||"";bx.hidden=!it.baixar;tocar(video,it);};
  ant.onclick=()=>{atual=(atual-1+lista.length)%lista.length;mostra();};prox.onclick=()=>{atual=(atual+1)%lista.length;mostra();};
  ab.onclick=()=>{const it=lista[atual];abrir(it.ehHls?api.runtime.getURL("player.html")+"?u="+encodeURIComponent(it.url)+"&t="+encodeURIComponent(it.titulo):it.url);};
@@ -70,7 +103,7 @@ function barra(item,opcoes={}){
  if(opcoes.tv!==false)bt("📺","Reproduzir na sua TV",()=>tv(item.url));
  return b;
 }
-root.BVAcoes={copiar,abrir,qr,tv,reproduzir,barra,aviso,fecharModal,svgQR};
+root.BVAcoes={copiar,abrir,qr,tv,reproduzir,barra,aviso,fecharModal,svgQR,controles,fmt};
 /* Equivalente nas OUTRAS listas do popup (imagens, áudios, docs, vídeos diretos): cada cartão ganha a mesma barra. */
 function enfeitar(){
  const lista=document.getElementById("list");if(!lista)return;

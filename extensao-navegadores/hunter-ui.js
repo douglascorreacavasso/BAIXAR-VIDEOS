@@ -72,3 +72,6 @@ async function refresh(force){
 }
 refresh(true);setInterval(refresh,1000);
 })();
+
+/* 0.6.3: fechar o popup pelo X do topo (como no Video Hunter) */
+(function(){const x=document.getElementById("closePopup");if(x)x.onclick=()=>{try{window.close();}catch{}};})();

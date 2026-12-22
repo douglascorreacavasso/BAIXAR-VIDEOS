@@ -63,3 +63,12 @@ A arena do RIP agora também abre o popup e confere a tela: 0.6.1 **REPROVADO** 
 - 📺 TV usa a transmissão do próprio navegador (Remote Playback). O **Opera não tem Chromecast**: o botão avisa e sugere o QR.
 - Bibliotecas novas (sem alteração): hls.js 1.6.19 (Apache-2.0) e qrcode-generator 2.0.4 (MIT), em `vendor/`.
 - Testes: `hunter.test.cjs` 30/30; 51/51 suítes.
+
+## 0.6.3 — reprodutor com os controles do Video Hunter (achados pela VISÃO do RIP)
+O RIP abriu as telas reais do Video Hunter (com o armazenamento do seu Opera) e do BAIXAR VIDEOS num Chromium,
+apertou cada botão e comparou o que aparece e o que muda no vídeo. Faltavam: **tocar/pausar**, **mudo**, **volume**,
+**tempo (0:02 / 0:30)**, **barra de progresso** com "Carregado: x%", e o **X para fechar** o popup.
+Agora o reprodutor (no popup e na aba própria) tem: ▶/⏸, ⟲ 10 s, ⟳ 10 s, tempo, barra (arrastar = ir para o ponto),
+Carregado %, mudo, volume, velocidade (0,5× a 2×), janela flutuante, tela cheia, clique no vídeo = pausar/tocar,
+teclas espaço/K, ←/J, →/L, M, F. Próximo/anterior trocam a qualidade e já tocam (como no original).
+Resultado da comparação do RIP: 19 lacunas na 0.6.2 → 0 na 0.6.3.
