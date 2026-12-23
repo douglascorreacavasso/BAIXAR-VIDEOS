@@ -1,0 +1,1 @@
+Cubo sintético criado exclusivamente para o ensaio. 8 vértices, 12 triângulos, sem texturas externas. Fonte original disponível via link explícito.

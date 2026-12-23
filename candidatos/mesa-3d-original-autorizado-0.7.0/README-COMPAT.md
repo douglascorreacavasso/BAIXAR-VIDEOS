@@ -1,0 +1,6 @@
+# Compatibilidade BAIXAR VIDEOS 0.7.0
+Base real Windows: main fe3b1d5a6fd76662c4e09c34b65cc76c1eefb329. Source popup blob ced70e9788ce2149f397ff394892949f18c29b92.
+Este candidato isolado não é instalado. O overlay consiste apenas em popup.html + bv3d-core.js + bv3d-ui.js, para integrar DEPOIS de homologar. Manifest e módulos antigos intactos; painel oficial existente preservado.
+A aba 3D existente ganha "3D · Originais autorizados", com painel em separado. Sem alteração nas outras abas. O fluxo pré-existente Sketchfab fica preservado e o novo fluxo nunca utiliza a chave armazenada.
+Node Windows v24.17.0 real: 20/20 (18 de núcleo e 2 de integração DOM estático/simulado). Sem acesso a sites/rede durante os testes. Não é homologação de navegador MV3 ou download da amostra bloqueada; interface simulada não equivale a print real. Nenhuma alteração na instalação local, no repositório, no antivírus ou perfil real de navegador. O modelo Editorial citado não foi obtido; usar somente downloads autorizados e exportação oficial.
+A fonte Windows foi lida sem modificar. O pacote cloud original foi transferido para o disco E com SHA256 confirmado. Próxima etapa: homologar interface MV3 em perfil isolado sob autorização e validar fonte própria com textura e material.

@@ -1,0 +1,28 @@
+Ô£ö popup 0.7.0: apenas duas inser├º├Áes, painel oficial e abas sem altera├º├úo (1.1147ms)
+Ô£ö mesa 3D abre e fecha com filtro; demais abas ocultam sem tocar no perfil ou rede (5.3959ms)
+Ô£ö fixture original exata e estrutura (12.2676ms)
+Ô£ö GLB truncado (0.6228ms)
+Ô£ö GLB HTML MIME enganoso (0.1581ms)
+Ô£ö glTF externo sem depend├¬ncias recusado (0.3265ms)
+Ô£ö glTF refer├¬ncia buffer fora limites recusado (0.2659ms)
+Ô£ö OBJ realmente convertido (1.8988ms)
+Ô£ö OBJ comando/faces inv├ílidas recusados (0.252ms)
+Ô£ö archive path traversal recusada (0.2582ms)
+Ô£ö Modelo referenciado bloqueado: metadata editorial (0.5182ms)
+Ô£ö Somente ID n├úo implica disponibilidade (0.1643ms)
+Ô£ö Metadata expl├¡cita permitida implica login oficial, n├úo extra├º├úo (0.1317ms)
+Ô£ö Metadata de origem ou UID divergente n├úo autoriza (0.1118ms)
+Ô£ö Oferta original local e consentimento UI (0.1723ms)
+Ô£ö Site desconhecido sem oferta: absten├º├úo (0.0846ms)
+Ô£ö status p├ígina desconhecida com link autorizado: handoff, n├úo fetch (0.0938ms)
+Ô£ö Sem op├º├úo HTML expl├¡cita/oculta/license bloqueada (0.1339ms)
+Ô£ö Cross-origin, query token, tentativa de URL credential recusa (0.1411ms)
+Ô£ö Viewer restrito sem oferta nunca inferido por WebGL (0.0891ms)
+Ôä╣ tests 20
+Ôä╣ suites 0
+Ôä╣ pass 20
+Ôä╣ fail 0
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 103.1203
