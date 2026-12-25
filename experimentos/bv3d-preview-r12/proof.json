@@ -1,0 +1,407 @@
+{
+  "schema": "bv3d-preview-r12/1",
+  "pin": "735175b74ab3b6e4361dc65390227cb59be7f52d",
+  "sourcePins": [
+    {
+      "name": "acoes.js",
+      "original": "497c2a135ec04f6c2d2c109b89a046be8bdcb781",
+      "candidate": "497c2a135ec04f6c2d2c109b89a046be8bdcb781"
+    },
+    {
+      "name": "background.js",
+      "original": "736f25094b538f21473e2c784a438387f720fad1",
+      "candidate": "736f25094b538f21473e2c784a438387f720fad1"
+    },
+    {
+      "name": "baixador.html",
+      "original": "0215490504b872d9268eeb0ad6bcd61beb54c572",
+      "candidate": "0215490504b872d9268eeb0ad6bcd61beb54c572"
+    },
+    {
+      "name": "baixador.js",
+      "original": "da988fb9d841e974a4ba546a27a2985f6ab92935",
+      "candidate": "da988fb9d841e974a4ba546a27a2985f6ab92935"
+    },
+    {
+      "name": "bv3d-core.js",
+      "original": "9ca5f73b4b65aa234dc15c334488f9571c71a973",
+      "candidate": "9ca5f73b4b65aa234dc15c334488f9571c71a973"
+    },
+    {
+      "name": "bv3d-ui.js",
+      "original": "07f67062bdd6e7a21a7aa1915036c2e44e9be219",
+      "candidate": "45fb2439bbd60e1922bad33a78b79373724902cf"
+    },
+    {
+      "name": "content.js",
+      "original": "e1b7ef33f46ecb5db689857ac35e323097dedd6d",
+      "candidate": "e1b7ef33f46ecb5db689857ac35e323097dedd6d"
+    },
+    {
+      "name": "converter.css",
+      "original": "c1bf1426ac780925440e59e5f745d2ced5bbd9cc",
+      "candidate": "c1bf1426ac780925440e59e5f745d2ced5bbd9cc"
+    },
+    {
+      "name": "converter.html",
+      "original": "f8674cba3ff5d02627b1dfc42e079cb7f65f418f",
+      "candidate": "f8674cba3ff5d02627b1dfc42e079cb7f65f418f"
+    },
+    {
+      "name": "converter.js",
+      "original": "5973647a386362a6dd5ef2f09da402b7a7038a7d",
+      "candidate": "5973647a386362a6dd5ef2f09da402b7a7038a7d"
+    },
+    {
+      "name": "core.js",
+      "original": "f5dc6693e363cd307325f87320b8ddcbd9a4b506",
+      "candidate": "f5dc6693e363cd307325f87320b8ddcbd9a4b506"
+    },
+    {
+      "name": "desk-r3.css",
+      "original": "f6f44ac140522a312a128b2273de7a4699aa5191",
+      "candidate": "f6f44ac140522a312a128b2273de7a4699aa5191"
+    },
+    {
+      "name": "desk-r3.js",
+      "original": "9384c99f174abd4d18c3ed6dcd3cc48fc45e3d77",
+      "candidate": "9384c99f174abd4d18c3ed6dcd3cc48fc45e3d77"
+    },
+    {
+      "name": "docx.js",
+      "original": "b2387c2259bd84bae0045a49a281376461d16f48",
+      "candidate": "b2387c2259bd84bae0045a49a281376461d16f48"
+    },
+    {
+      "name": "history.css",
+      "original": "869ae6ee74361c87bf15a00015a7109e1f179291",
+      "candidate": "869ae6ee74361c87bf15a00015a7109e1f179291"
+    },
+    {
+      "name": "history.html",
+      "original": "399f3c9625c14b0b9a040f7a0b3dbae22d6eec85",
+      "candidate": "399f3c9625c14b0b9a040f7a0b3dbae22d6eec85"
+    },
+    {
+      "name": "history.js",
+      "original": "7765ef81acbbb6ab774d6fc8c6842f22c1e770b1",
+      "candidate": "7765ef81acbbb6ab774d6fc8c6842f22c1e770b1"
+    },
+    {
+      "name": "hunter-ui.js",
+      "original": "cf2605f2ba46c030f0f7e56a973c667ce7775578",
+      "candidate": "cf2605f2ba46c030f0f7e56a973c667ce7775578"
+    },
+    {
+      "name": "icone.ico",
+      "original": "6395bbc336d8dfa4e494af63556eefc660b1a8e4",
+      "candidate": "6395bbc336d8dfa4e494af63556eefc660b1a8e4"
+    },
+    {
+      "name": "icone.png",
+      "original": "ec2c27f3951ccb1eb77f320e8dea728b00da4997",
+      "candidate": "ec2c27f3951ccb1eb77f320e8dea728b00da4997"
+    },
+    {
+      "name": "instalado.html",
+      "original": "e4eda4125c9f249d27fcc7bbe42c0b4d236d9f9f",
+      "candidate": "e4eda4125c9f249d27fcc7bbe42c0b4d236d9f9f"
+    },
+    {
+      "name": "instalado.js",
+      "original": "2b84daf3de8915238e64a815a9184faaf16e9a4b",
+      "candidate": "2b84daf3de8915238e64a815a9184faaf16e9a4b"
+    },
+    {
+      "name": "manifest.json",
+      "original": "997e3d12c3c467913518b40958fd1cf994e34a9f",
+      "candidate": "997e3d12c3c467913518b40958fd1cf994e34a9f"
+    },
+    {
+      "name": "modelos3d-ui.js",
+      "original": "05a7073e3bd14d7458fec96459eb2792c68f51fd",
+      "candidate": "05a7073e3bd14d7458fec96459eb2792c68f51fd"
+    },
+    {
+      "name": "modelos3d.js",
+      "original": "885fac30eb238fbfa65efa40bbb3619ccbaafd6f",
+      "candidate": "885fac30eb238fbfa65efa40bbb3619ccbaafd6f"
+    },
+    {
+      "name": "pending.js",
+      "original": "e9796c1c06e7c79e3a3bfcfbe776627bb720c952",
+      "candidate": "e9796c1c06e7c79e3a3bfcfbe776627bb720c952"
+    },
+    {
+      "name": "player.html",
+      "original": "62130bc760cde1c5796f57bff2531babe54e0c57",
+      "candidate": "62130bc760cde1c5796f57bff2531babe54e0c57"
+    },
+    {
+      "name": "player.js",
+      "original": "af9b1eb68b21f24d24f7487786276c59192bb788",
+      "candidate": "af9b1eb68b21f24d24f7487786276c59192bb788"
+    },
+    {
+      "name": "popup.css",
+      "original": "aa788a44d20b7c7c9d24af0ae88c9ed1d6d67bf9",
+      "candidate": "aa788a44d20b7c7c9d24af0ae88c9ed1d6d67bf9"
+    },
+    {
+      "name": "popup.html",
+      "original": "1bad317abda852294cf569cf70ff027a4de7fefc",
+      "candidate": "fe2ee8d9255c9f9e3657fe0f009b21d8d44ee3a1"
+    },
+    {
+      "name": "popup.js",
+      "original": "0de255aa66deae0215c213c3137fceee4c5424b7",
+      "candidate": "0de255aa66deae0215c213c3137fceee4c5424b7"
+    },
+    {
+      "name": "referer.js",
+      "original": "33d871005aa86d871277d078a23351360dda079f",
+      "candidate": "33d871005aa86d871277d078a23351360dda079f"
+    },
+    {
+      "name": "streams-ui.js",
+      "original": "39065ebf05f1538cf74cc5f0926e865669ca5f53",
+      "candidate": "39065ebf05f1538cf74cc5f0926e865669ca5f53"
+    },
+    {
+      "name": "streams.js",
+      "original": "98357e47e4253c1eca3b959637802fb56caaf6c9",
+      "candidate": "98357e47e4253c1eca3b959637802fb56caaf6c9"
+    },
+    {
+      "name": "vendor/LEIA-ME.txt",
+      "original": "fe4966d850f0bf272f0856d0e88fbaa59a063e15",
+      "candidate": "fe4966d850f0bf272f0856d0e88fbaa59a063e15"
+    },
+    {
+      "name": "vendor/LICENSE-hls.js.txt",
+      "original": "5123bda03fe34fd3859bdf6bbc7f6640eb14bf03",
+      "candidate": "5123bda03fe34fd3859bdf6bbc7f6640eb14bf03"
+    },
+    {
+      "name": "vendor/hls.light.min.js",
+      "original": "712930b8f95c9abc9addb09a82dcd9fcac49fee0",
+      "candidate": "712930b8f95c9abc9addb09a82dcd9fcac49fee0"
+    },
+    {
+      "name": "vendor/qrcode.js",
+      "original": "df13f829bf41f36b82f0ed85751ed3b4c39cfeb8",
+      "candidate": "df13f829bf41f36b82f0ed85751ed3b4c39cfeb8"
+    },
+    {
+      "name": "verify.html",
+      "original": "0834ce1628af47de10ff3b05cb244c54af5e248a",
+      "candidate": "0834ce1628af47de10ff3b05cb244c54af5e248a"
+    },
+    {
+      "name": "verify.js",
+      "original": "f029c5bcc4789f3407e753ba2682a54ac689b078",
+      "candidate": "f029c5bcc4789f3407e753ba2682a54ac689b078"
+    }
+  ],
+  "runs": [
+    {
+      "arm": "baseline",
+      "version": "0.7.9",
+      "mv": 3,
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.0.0 Safari/537.36"
+    },
+    {
+      "arm": "candidate",
+      "version": "0.7.9",
+      "mv": 3,
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.0.0 Safari/537.36"
+    }
+  ],
+  "checks": [
+    {
+      "name": "40 original blobs reproduced; 38 unchanged candidate blobs",
+      "pass": true
+    },
+    {
+      "name": "only one added module in extension",
+      "pass": true
+    },
+    {
+      "name": "baseline actual MV3",
+      "pass": true
+    },
+    {
+      "name": "baseline structural receipt but no GLB canvas",
+      "pass": true
+    },
+    {
+      "name": "candidate actual MV3",
+      "pass": true
+    },
+    {
+      "name": "local bytes preserved and license unverified",
+      "pass": true
+    },
+    {
+      "name": "indexed and non-indexed triangles, normals UV and colors decoded",
+      "pass": true,
+      "receipt": {
+        "source": "arquivo local selecionado",
+        "license": "não verificada pelo programa",
+        "state": "verified-import",
+        "vertices": 6,
+        "triangles": 2,
+        "primitiveCount": 2,
+        "images": 0,
+        "bounds": null,
+        "note": "Estrutura e referências internas verificadas. Contagens de accessors, não certificação geométrica total.",
+        "format": "glb",
+        "bytes": 1552,
+        "sha256": "833185743a79453a8ab74515c266e068e9e49217211e4ff23593777376034144",
+        "preview": {
+          "state": "rendered-preview",
+          "vertices": 6,
+          "triangles": 2,
+          "normals": 6,
+          "uv": 6,
+          "baseColors": [
+            [
+              0.9,
+              0.15,
+              0.08
+            ],
+            [
+              0.08,
+              0.85,
+              0.2
+            ]
+          ],
+          "bounds": {
+            "min": [
+              -1,
+              -0.6000000238418579,
+              -0.09000000134110452
+            ],
+            "max": [
+              1.1007313527880032,
+              0.7541616200103249,
+              0.25
+            ]
+          },
+          "mode": "canvas2d-static-flat-color"
+        }
+      }
+    },
+    {
+      "name": "native canvas aspect ratio preserved in visible popup",
+      "pass": true,
+      "ratio": {
+        "w": 462,
+        "h": 259.875,
+        "ratio": 1.7777777777777777,
+        "top": 303.171875,
+        "bottom": 563.046875
+      }
+    },
+    {
+      "name": "actual canvas colored pixels red and green",
+      "pass": true,
+      "first": {
+        "red": 5049,
+        "green": 4239,
+        "opaque": 10056,
+        "sig": 3669094094
+      }
+    },
+    {
+      "name": "rotation changes actual raster",
+      "pass": true,
+      "second": {
+        "red": 3808,
+        "green": 3396,
+        "opaque": 7931,
+        "sig": 112762175
+      }
+    },
+    {
+      "name": "reset restores identical raster signature",
+      "pass": true
+    },
+    {
+      "name": "keyboard rotation changes raster",
+      "pass": true
+    },
+    {
+      "name": "pointer rotation visible",
+      "pass": true
+    },
+    {
+      "name": "close releases canvas",
+      "pass": true
+    },
+    {
+      "name": "declines index without stale canvas",
+      "pass": true,
+      "reason": "Índice fora da malha ou limite de 20 mil triângulos"
+    },
+    {
+      "name": "declines UV without stale canvas",
+      "pass": true,
+      "reason": "Atributo não finito"
+    },
+    {
+      "name": "declines normal without stale canvas",
+      "pass": true,
+      "reason": "Normal ou face degenerada"
+    },
+    {
+      "name": "declines position without stale canvas",
+      "pass": true,
+      "reason": "Atributo não finito"
+    },
+    {
+      "name": "declines matrix without stale canvas",
+      "pass": true,
+      "reason": "Prévia requer nós de malha planos com TRS"
+    },
+    {
+      "name": "declines alpha without stale canvas",
+      "pass": true,
+      "reason": "Material da prévia não homologado"
+    },
+    {
+      "name": "external dependency refused by original gate, old canvas gone",
+      "pass": true
+    },
+    {
+      "name": "invalid GLB refused, old canvas gone",
+      "pass": true
+    },
+    {
+      "name": "no local preview downloads or external requests",
+      "pass": true,
+      "downloads": 0,
+      "externals": [],
+      "requests": [
+        "/page",
+        "/page"
+      ]
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "errors": []
+    }
+  ],
+  "requests": [
+    "/page",
+    "/page"
+  ],
+  "downloads": 0,
+  "externals": [],
+  "errors": [],
+  "fixture": {
+    "sha256": "833185743a79453a8ab74515c266e068e9e49217211e4ff23593777376034144",
+    "bytes": 1552
+  }
+}
