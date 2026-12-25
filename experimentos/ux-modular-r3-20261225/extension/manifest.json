@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "BAIXAR VIDEOS - Navegador",
+  "version": "0.7.1",
+  "description": "Organize authorized direct files and media.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "contextMenus",
+    "alarms",
+    "webRequest"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "core.js",
+      "streams.js",
+      "background.js",
+      "pending.js"
+    ]
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "BAIXAR VIDEOS",
+    "default_icon": {
+      "128": "icone.png"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "baixar-videos@douglascorreacavasso.github",
+      "strict_min_version": "121.0"
+    }
+  },
+  "icons": {
+    "128": "icone.png"
+  },
+  "optional_permissions": [
+    "webNavigation",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ]
+}

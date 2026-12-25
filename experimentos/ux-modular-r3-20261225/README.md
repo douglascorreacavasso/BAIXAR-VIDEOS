@@ -1,0 +1,29 @@
+# BAIXAR VIDEOS — candidato UX modular 0.7.1
+
+Candidato da extensão; não altera o programa desktop nem a distribuição principal. Derivado do gate de origem R2. Carregar/recarregar a extensão pelo gerenciador do navegador somente após inspecionar permissões e preservar a identidade da instalação anterior.
+
+## Mudanças
+- Abas de imagens/fotos e vídeos com grade e miniaturas maiores; fotos são subconjunto por evidência descritiva.
+- Todos visíveis, seleção parcial, contador por filtro, seleção em contorno, baixar e fila fixos antes da lista. Seleção fora do filtro permanece até desmarcar, mas não é enviada por Baixar seleção nem Fila.
+- Dimensões reais: maior/menor por número de pixels, igual por largura e altura. Tamanhos desconhecidos não entram no filtro. Nenhum aumento artificial de resolução.
+- PNG, JPEG e WebP por decodificação e recodificação no worker; dimensões verificadas, limite de 24 MP/16 MiB. JPEG e WebP com perdas; PNG sem perda adicional de compressão, sem preservação garantida de metadados. Não grava ou exclui o original remoto. Se não suportado, falha explicitamente.
+- Reprodutor dentro do painel para vídeo direto; retirada da faixa de caça de rede e controles duplicados na aba imagem. Ícones discretos e cores violeta/azul inspiradas no ícone original.
+- Fila existente persiste originais elegíveis após fechamento do popup/aba e até 24h; exige consentimento e sem parâmetros. Downloads já iniciados usam API do navegador; progresso real consulta registros da extensão, com pausa/retomada se permitidas pelo browser.
+- Documentos de texto autorizados: prévia local com rolagem, limite de 1 MiB. Para outros formatos, baixar a cópia direta.
+- 3D continua no fluxo específico de originais autorizados existente; não extrai geometria de serviços protegidos. Nenhuma tentativa de contornar login, DRM, proteção ou restrições.
+
+## Limites declarados
+O gate mantém mesma origem, sem query/hash, sem redirecionamentos, sem credenciais, limite de 16 MiB por transferência (R2). Nenhuma coleta massiva ou recuperação de streaming protegido. Conversão de vídeo MP4 automática não está implementada nesta rodada, nem prévia rica de todos os formatos de documento. A fila desta rodada preserva formato original; os formatos convertidos usam Baixar seleção. As dimensões vêm da informação da página; não se presume resolução original maior que a exposta. Não foi validado no navegador ativo do proprietário.
+
+## Evidência de QA
+Em perfil isolado Edge/Chromium MV3 e servidor localhost com 3 PNGs sintéticos próprios:
+- detector achou 3 imagens; Todos visíveis selecionou 3/3;
+- filtro >=640×480 retornou 2; igualdade retornou 1;
+- preview abriu e X fechou;
+- formato PNG e download: 1 iniciado, 0 falhas, navegador registrou concluído com MIME image/png;
+- aba documentos ocultou filtro de imagens; zero erros JS na execução.
+- node --check de popup.js, desk-r3.js, core.js, background.js.
+Prévia documental e progresso foram adicionados depois do teste inicial; exigem segunda rodada de QA, assim como vídeo, 3D e recuperação da fila.
+
+## Instalação
+A pasta de código é extension/. Para instalação existente descompactada, preferir substituir o código-fonte aprovado na mesma pasta ativa e clicar em Recarregar no gerenciador oficial, preservando ID/dados. Não remover a instalação antiga antes de confirmar origem e backup. Não editar arquivos de preferência do navegador à força.
