@@ -35,3 +35,11 @@ O conversor existente explícito recebe arquivos locais autorizados. Num perfil 
 
 ## Revisão independente RIP — acessibilidade
 Corrigidos os seis controles relacionados a cinco apontamentos únicos: Atualizar resultados e Pesquisar na lista têm nomes distintos; Alternar tema, Fechar prévia, Prévia anterior e Próxima prévia não são mais nomeados apenas por símbolos. Nomes acessíveis também traduzidos para inglês. Teste em Chromium/Edge MV3 isolado: consultas por função/nome exato retornaram um controle cada; pesquisar abriu e fechou campo, tema alternou, navegação anterior/próxima funcionou e prévia de imagem e texto fecharam; nenhuma exceção JavaScript. Evidência ARIA sanitizada local em rip-aria-fix.json.
+
+## 0.7.2 — Lista compacta na mesa de vídeo (R4)
+
+Feedback: vídeo deve usar o mesmo fluxo e dimensões de Todos. Foram removidos os seis seletores CSS que aplicavam a grade de imagens aos vídeos; imagens e fotos mantêm a grade. A miniatura tem Play individual com nome acessível; resolução, formato, duração e download continuam na linha. Somente o Play abre o painel de prévia interna; Voltar retorna à mesma lista e preserva seleção. Versão exibida e manifesto 0.7.2; permissões idênticas à 0.7.1.
+
+QA real Chromium/Edge MV3 isolado em 620×620 e 1040×780, dois vídeos silenciosos locais, com miniaturas extraídas dos próprios arquivos: 35/35 verificações, altura das linhas 78 px em Todos e Vídeos nos dois tamanhos; miniatura 78×50 px em ambos; formato/resolução/duração visíveis, reprodução e pausa reais, mesmo painel, retorno e seleção persistida. Imagens/filtros/documentos preservados e zero erros JavaScript. A primeira tentativa do teste usava avaliação de string vedada pela CSP; o teste final preservou a CSP e passou usando observação direta do elemento. Capturas: videos-lista-final-620.png, videos-previa-final-620.png. Prova: qa-video-list-proof-0.7.2.json.
+
+Limites anteriores permanecem: conversão automática de vídeo em segundo plano não implementada; nenhuma alteração na instalação Opera ativa sem confirmação da pasta/ID; documento rico e visualização 3D geral não homologados. Pacote local 0.7.2 preserva o candidato 0.7.1.

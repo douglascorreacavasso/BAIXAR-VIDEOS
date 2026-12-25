@@ -1,0 +1,176 @@
+{
+  "version": "0.7.2",
+  "checks": [
+    {
+      "name": "620:2 videos in All",
+      "pass": true
+    },
+    {
+      "name": "620:2 videos in Videos",
+      "pass": true
+    },
+    {
+      "name": "620:line exact height",
+      "pass": true
+    },
+    {
+      "name": "620:thumbnail exact height,width",
+      "pass": true
+    },
+    {
+      "name": "620:poster and Play overlay",
+      "pass": true
+    },
+    {
+      "name": "620:preview button label",
+      "pass": true
+    },
+    {
+      "name": "620:format resolution duration",
+      "pass": true
+    },
+    {
+      "name": "620:media loaded",
+      "pass": true
+    },
+    {
+      "name": "620:preview larger than thumb",
+      "pass": true
+    },
+    {
+      "name": "620:same tab",
+      "pass": true
+    },
+    {
+      "name": "620:play advanced",
+      "pass": true
+    },
+    {
+      "name": "620:real play/pause",
+      "pass": true
+    },
+    {
+      "name": "620:return label",
+      "pass": true
+    },
+    {
+      "name": "620:return to original list",
+      "pass": true
+    },
+    {
+      "name": "1040:2 videos in All",
+      "pass": true
+    },
+    {
+      "name": "1040:2 videos in Videos",
+      "pass": true
+    },
+    {
+      "name": "1040:line exact height",
+      "pass": true
+    },
+    {
+      "name": "1040:thumbnail exact height,width",
+      "pass": true
+    },
+    {
+      "name": "1040:poster and Play overlay",
+      "pass": true
+    },
+    {
+      "name": "1040:preview button label",
+      "pass": true
+    },
+    {
+      "name": "1040:format resolution duration",
+      "pass": true
+    },
+    {
+      "name": "1040:media loaded",
+      "pass": true
+    },
+    {
+      "name": "1040:preview larger than thumb",
+      "pass": true
+    },
+    {
+      "name": "1040:same tab",
+      "pass": true
+    },
+    {
+      "name": "1040:play advanced",
+      "pass": true
+    },
+    {
+      "name": "1040:real play/pause",
+      "pass": true
+    },
+    {
+      "name": "1040:return label",
+      "pass": true
+    },
+    {
+      "name": "1040:return to original list",
+      "pass": true
+    },
+    {
+      "name": "image cards remain 3",
+      "pass": true
+    },
+    {
+      "name": "image resolution visible",
+      "pass": true
+    },
+    {
+      "name": "image >= 640x480: 2",
+      "pass": true
+    },
+    {
+      "name": "image equals: 1",
+      "pass": true
+    },
+    {
+      "name": "documents separate",
+      "pass": true
+    },
+    {
+      "name": "version 0.7.2 confirmed",
+      "pass": true
+    },
+    {
+      "name": "no page error",
+      "pass": true
+    }
+  ],
+  "metrics": [
+    {
+      "width": 620,
+      "all_row_px": 78,
+      "video_row_px": 78,
+      "thumb_all": [
+        78,
+        50
+      ],
+      "thumb_video": [
+        78,
+        50
+      ],
+      "meta": "240p · MP4 · 0:04"
+    },
+    {
+      "width": 1040,
+      "all_row_px": 78,
+      "video_row_px": 78,
+      "thumb_all": [
+        78,
+        50
+      ],
+      "thumb_video": [
+        78,
+        50
+      ],
+      "meta": "240p · MP4 · 0:04"
+    }
+  ],
+  "pageerrors": []
+}
