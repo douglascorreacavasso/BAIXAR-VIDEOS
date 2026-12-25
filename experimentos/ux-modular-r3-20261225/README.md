@@ -27,3 +27,7 @@ Segunda QA da versão final confirmou: viewport 510×570 e 1040×780, último ca
 
 ## Instalação
 A pasta de código é extension/. Para instalação existente descompactada, preferir substituir o código-fonte aprovado na mesma pasta ativa e clicar em Recarregar no gerenciador oficial, preservando ID/dados. Não remover a instalação antiga antes de confirmar origem e backup. Não editar arquivos de preferência do navegador à força.
+
+
+## Conversor MP4 local verificado
+O conversor existente explícito recebe arquivos locais autorizados. Num perfil Edge isolado, WebM VP9 de 320×240, 4.000 s, sem áudio, foi convertido para contêiner MP4 real, verificado por reprodução e FFprobe: VP9, 320×240, 4.001 s, 127874 bytes, sem áudio. O resultado não é garantia de compatibilidade H.264 universal. O manifesto não tem host nativeMessaging nem contrato com o FFmpeg desktop; conversão automática durante a transferência em plano de fundo continua indisponível. Originais preservados.
