@@ -1,5 +1,5 @@
-function queueEligible(v){const u=urlOf(v?.url);return !!u&&v.sourceOrigin===u.origin&&bvSourceGate(v.sourceOrigin,{url:v.url,kind:v.kind,protected:false})&&validRelativePath(v.filename)&&!/\.(m3u8|mpd|ts|m4s)$/i.test(u.pathname);}
-function queuePlan(existing,items,now,makeId){const jobs=existing.filter(j=>j&&j.expires>now),keys=new Set(jobs.filter(j=>["waiting","starting"].includes(j.state)).map(j=>j.url+"\n"+j.filename));const accepted=[],rejected=[];for(const v of items){if(!queueEligible(v)||jobs.length>=200){rejected.push(v.index);continue;}const k=v.url+"\n"+v.filename;if(!keys.has(k)){jobs.push({id:makeId(),url:v.url,filename:v.filename,sourceOrigin:v.sourceOrigin,kind:v.kind,created:now,expires:now+86400000,state:"waiting"});keys.add(k);}accepted.push(v.index);}return {jobs,accepted,rejected};}
+function queueEligible(v){const u=urlOf(v?.url);return !!u&&bvSourceGate(v.sourceOrigin,{url:v.url,kind:v.kind,protected:false,visibleImage:v.visibleImage===true})&&validRelativePath(v.filename)&&(!v.imageFormat||(v.kind==="image"&&["png","jpeg","webp"].includes(v.imageFormat)))&&!/\.(m3u8|mpd|ts|m4s)$/i.test(u.pathname);}
+function queuePlan(existing,items,now,makeId){const jobs=existing.filter(j=>j&&j.expires>now),keys=new Set(jobs.filter(j=>["waiting","starting"].includes(j.state)).map(j=>j.url+"\n"+j.filename));const accepted=[],rejected=[];for(const v of items){if(!queueEligible(v)||jobs.length>=200){rejected.push(v.index);continue;}const k=v.url+"\n"+v.filename;if(!keys.has(k)){jobs.push({id:makeId(),url:v.url,filename:v.filename,sourceOrigin:v.sourceOrigin,kind:v.kind,visibleImage:v.visibleImage===true,...(v.imageFormat?{imageFormat:v.imageFormat}:{}),created:now,expires:now+86400000,state:"waiting"});keys.add(k);}accepted.push(v.index);}return {jobs,accepted,rejected};}
 function queueRecover(jobs,now){return jobs.filter(j=>j&&j.expires>now).map(j=>j.state==="starting"?{...j,state:"uncertain"}:j);}
 function queueNext(jobs,now){return jobs.find(j=>j.state==="waiting"&&j.expires>now)||null;}
 function queuePublic(jobs,now){return jobs.filter(j=>j.expires>now).map(({id,filename,state,created,expires})=>({id,filename,state,created,expires}));}
@@ -17,7 +17,7 @@ async function drainPending(){
   if(!queueEligible(job)){job.state="failed";await putJobs(jobs);continue;}
   job.state="starting";await putJobs(jobs);
   let id;
-  try{id=await trackedDownload(api,{url:job.url,filename:job.filename,conflictAction:"uniquify",saveAs:false},bvOriginProof(job.sourceOrigin,{url:job.url,kind:job.kind,protected:false}));}
+  try{id=await trackedDownload(api,{url:job.url,filename:job.filename,conflictAction:"uniquify",saveAs:false,...(job.imageFormat?{imageFormat:job.imageFormat}:{})},bvOriginProof(job.sourceOrigin,{url:job.url,kind:job.kind,protected:false,visibleImage:job.visibleImage===true}));}
   catch{job.state="failed";await putJobs(jobs);continue;}
   jobs=jobs.filter(j=>j.id!==job.id);await putJobs(jobs);slots--;
  }
@@ -28,7 +28,7 @@ async function pendingMessage(m,s){
  if(m.type==="enqueue"){
   if(!popup||!Array.isArray(m.items)||m.items.length>1000||m.consent!==true)return {error:"Invalid request"};
   const tab=await api.tabs.get(m.tabId);if(tab.incognito||tab.url!==m.page)return {error:"Page changed or private tab"};
-  const fresh=await freshCandidates(m.tabId,m.page,m.documentToken);const plan=admitScanned(m.items,fresh,m.page);const authorized=plan.accepted.map(v=>({...v,sourceOrigin:urlOf(m.page).origin,kind:fresh.find(x=>x.url===v.url).kind}));const r=queuePlan(queueRecover(await getJobs(),Date.now()),authorized,Date.now(),()=>crypto.randomUUID());r.rejected.push(...plan.rejected);await putJobs(r.jobs);
+  const fresh=await freshCandidates(m.tabId,m.page,m.documentToken);const plan=admitScanned(m.items,fresh,m.page);const authorized=plan.accepted.map(v=>{const item=fresh.find(x=>x.url===v.url),kind=item.kind;return {...v,sourceOrigin:urlOf(m.page).origin,kind,visibleImage:item.visibleImage===true,...(kind==="image"&&["png","jpeg","webp"].includes(m.format)?{imageFormat:m.format}:{})};});const r=queuePlan(queueRecover(await getJobs(),Date.now()),authorized,Date.now(),()=>crypto.randomUUID());r.rejected.push(...plan.rejected);await putJobs(r.jobs);
   await schedulePending();try{await drainPending();}catch{ /* saved jobs remain recoverable */ }
   return {accepted:r.accepted,rejected:r.rejected};
  }

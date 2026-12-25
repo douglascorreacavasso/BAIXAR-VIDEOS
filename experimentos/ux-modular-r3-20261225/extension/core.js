@@ -32,19 +32,21 @@ function selectTracked(store,limit=100){return Object.entries(store).filter(([k,
 function csvCell(value){let s=String(value??"");if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 
 /* Source authorization: only an exact, unprotected, current direct offer. Generic 3D uses its dedicated proof instead. */
+function bvPublicImageOffer(page,item){const p=urlOf(page),u=urlOf(item?.url);if(!p||!u||item?.kind!=="image"||item.visibleImage!==true||item.protected===true||u.username||u.password||u.hash)return false;const loop=x=>["localhost","127.0.0.1","[::1]"].includes(x.hostname);if(u.protocol!=="https:"&&!(loop(p)&&loop(u)))return false;const keys=new Set(["w","width","h","height","q","quality","format","fm","fit","dpr","auto","crop","v"]);for(const [k,v] of u.searchParams){if(!keys.has(k.toLowerCase())||v.length>40||!/^[a-z0-9.,_-]+$/i.test(v))return false;}return true;}
 function bvSourceGate(page,item){
  const p=urlOf(page),u=urlOf(item?.url);
- if(!p||!u||p.origin!==u.origin||u.search||u.hash||item.protected===true)return false;
+ if(!p||!u||item.protected===true||u.username||u.password||u.hash)return false;
+ if(p.origin!==u.origin||u.search){return bvPublicImageOffer(page,item);}
  if(item.kind==="model"||kind(item.url)==="model"||/\.(m3u8|mpd|ts|m4s)$/i.test(u.pathname))return false;
  return ["video","audio","image","file"].includes(item.kind);
 }
-function bvOriginProof(page,item){if(!bvSourceGate(page,item))throw Error("Origem/oferta nao autorizada; use a pagina oficial.");return {page,item:{url:item.url,kind:item.kind,protected:false}};}
+function bvOriginProof(page,item){if(!bvSourceGate(page,item))throw Error("Origem/oferta nao autorizada; use a pagina oficial.");return {page,item:{url:item.url,kind:item.kind,protected:false,visibleImage:item.visibleImage===true}};}
 const BV_LIMIT=16*1024*1024;
 async function bvAuthorizedBytes(options,proof){
  if(!proof||proof.item?.url!==options.url||!bvSourceGate(proof.page,proof.item))throw Error("Origem/oferta nao autorizada.");
  const r=await fetch(options.url,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout(30000)});
  if(!r.ok||!r.body||r.url!==options.url)throw Error("Resposta nao autorizada ou indisponivel.");
- const ct=(r.headers.get("content-type")||"application/octet-stream").split(";")[0].trim().toLowerCase();
+ const ct=(r.headers.get("content-type")||"application/octet-stream").split(";")[0].trim().toLowerCase();if(bvPublicImageOffer(proof.page,proof.item)&&!/^image\/(png|jpeg|webp|gif|avif|bmp|svg\+xml|x-icon|vnd\.microsoft\.icon)$/.test(ct)){await r.body.cancel();throw Error("Tipo inesperado: imagem pública requerida.");}
  if(!/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/.test(ct)||((ct==="text/html"||ct==="application/xhtml+xml")&&!/\.html?$/i.test(urlOf(options.url).pathname)))throw Error("Tipo de arquivo inesperado.");
  if(Number(r.headers.get("content-length"))>BV_LIMIT){await r.body.cancel();throw Error("Arquivo excede 16 MiB na candidata; use download oficial.");}
  const reader=r.body.getReader(),chunks=[];let n=0;

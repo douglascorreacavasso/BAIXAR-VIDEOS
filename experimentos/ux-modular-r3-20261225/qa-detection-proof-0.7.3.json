@@ -1,0 +1,79 @@
+{
+  "version": "0.7.3",
+  "checks": [
+    {
+      "name": "3 images visible",
+      "pass": true
+    },
+    {
+      "name": "1 admitted",
+      "pass": true
+    },
+    {
+      "name": "2 reference only",
+      "pass": true
+    },
+    {
+      "name": "blocked 0 preview and download disabled",
+      "pass": true
+    },
+    {
+      "name": "blocked 0 checkbox disabled",
+      "pass": true
+    },
+    {
+      "name": "blocked 0 no new thumb network",
+      "pass": true
+    },
+    {
+      "name": "blocked 1 preview and download disabled",
+      "pass": true
+    },
+    {
+      "name": "blocked 1 checkbox disabled",
+      "pass": true
+    },
+    {
+      "name": "blocked 1 no new thumb network",
+      "pass": true
+    },
+    {
+      "name": "CDN and parameterized resource not fetched by panel",
+      "pass": true
+    },
+    {
+      "name": "select all only admitted",
+      "pass": true
+    },
+    {
+      "name": "selection count discloses 2 restricted",
+      "pass": true
+    },
+    {
+      "name": "download admitted only",
+      "pass": true
+    },
+    {
+      "name": "blocked sources remain unfetched",
+      "pass": true
+    },
+    {
+      "name": "video list height unchanged",
+      "pass": true
+    },
+    {
+      "name": "0.7.3 footer",
+      "pass": true
+    },
+    {
+      "name": "no JS errors",
+      "pass": true
+    }
+  ],
+  "rows": 3,
+  "authorized": 1,
+  "reference": 2,
+  "videoRowAll": 78,
+  "videoRowVideo": 78,
+  "page_errors": []
+}

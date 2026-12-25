@@ -24,9 +24,9 @@ function visibleDeskItems(){return filtered(deskScope(data,$("filter").value).fi
 function syncDeskSelection(){
  const all=document.getElementById("selectAllDesk");
  if(!all)return;
- const shown=visibleDeskItems(),count=shown.filter(v=>selected.has(v.url)).length;
+ const shown=visibleDeskItems(),count=shown.filter(v=>selected.has(v.url)).length;const allDetected=filtered(deskScope(data,$("filter").value),$("filter").value,$("search").value,hidden).length;
  all.disabled=!shown.length;all.checked=shown.length>0&&count===shown.length;all.indeterminate=count>0&&count<shown.length;
- $("selectionCount").textContent=count+" / "+shown.length+" selecionados"+(selected.size>count?" ("+(selected.size-count)+" fora do filtro)":"");
+ $("selectionCount").textContent=count+" / "+shown.length+" selecionados"+(allDetected>shown.length?" · "+(allDetected-shown.length)+" somente referência":"")+(selected.size>count?" ("+(selected.size-count)+" fora do filtro)":"");
  $("quickBatch").disabled=!count||submitting;$("queueDesk").disabled=!count||submitting;
 }
 
