@@ -1,0 +1,42 @@
+name: BV3D R12 local static GLB preview Chromium QA
+on:
+  push:
+    branches: ['candidate/bv3d-preview-r12-20261225']
+    paths:
+      - '.github/workflows/bv3d-preview-r12.yml'
+      - 'experimentos/bv3d-preview-r12/test.cjs'
+      - 'experimentos/ux-modular-r3-20261225/extension/**'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: |
+            experimentos/ux-modular-r3-20261225/extension
+            experimentos/bv3d-preview-r12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Chromium disposable runner
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install chromium --with-deps
+      - name: Native MV3 local preview
+        run: |
+          node --check experimentos/ux-modular-r3-20261225/extension/bv3d-preview.js
+          node --check experimentos/ux-modular-r3-20261225/extension/bv3d-ui.js
+          node --check experimentos/bv3d-preview-r12/test.cjs
+          node experimentos/bv3d-preview-r12/test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bv3d-preview-proof
+          path: bv3d-preview-proof/
+          if-no-files-found: warn
+          retention-days: 7

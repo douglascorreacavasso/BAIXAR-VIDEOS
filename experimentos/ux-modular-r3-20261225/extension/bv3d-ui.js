@@ -18,7 +18,7 @@ function viewOBJ(bytes){
  for(const v of vs)for(let i=0;i<3;i++){lows[i]=Math.min(lows[i],v[i]);highs[i]=Math.max(highs[i],v[i]);}
  const center=lows.map((v,i)=>(v+highs[i])/2),span=Math.max(...highs.map((v,i)=>v-lows[i]));if(!span)throw Error("Geometria sem dimensões.");
  const vtx=vs.map(v=>v.map((x,i)=>(x-center[i])/span));
- viewer.replaceChildren();viewer.hidden=false;
+ viewer.replaceChildren();viewer.setAttribute("aria-label","Prévia de geometria OBJ");viewer.hidden=false;
  const canvas=el("canvas");canvas.width=640;canvas.height=360;canvas.style.cssText="width:100%;max-height:260px;touch-action:none;border-radius:8px;background:#141426;cursor:grab";canvas.setAttribute("aria-label","Prévia tridimensional aramada; arraste para girar");
  const hint=el("small","OBJ: prévia aramada da geometria original; sem reconstrução, materiais ou texturas. Arraste para girar, ou use os botões.");
  let yaw=.65,pitch=.35,drag=null;const ctx=canvas.getContext("2d");
@@ -33,6 +33,17 @@ function viewOBJ(bytes){
  viewer.append(canvas,hint,row);draw();
 }
 result.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font:12px system-ui";
+function viewGLB(bytes){
+ if(!globalThis.BV3DPreview)throw Error("Motor da prévia indisponível");
+ const model=globalThis.BV3DPreview.parse(bytes);
+ const canvas=el("canvas");canvas.width=640;canvas.height=360;canvas.tabIndex=0;canvas.style.cssText="width:100%;max-height:260px;touch-action:none;border-radius:8px;background:#141426;cursor:grab";canvas.setAttribute("aria-label","Prévia GLB estática; arraste ou use setas");
+ const hint=el("small","GLB: triângulos estáticos, cor base opaca e iluminação aproximada; UV lido, não aplicado. Sem textura, PBR completo, rig ou animação. Não certifica licença nem fidelidade total.");
+ const info=globalThis.BV3DPreview.mount(canvas,model);
+ const row=el("div");row.className="row";
+ row.append(button("Girar ←",async()=>info.move(-.3)),button("Girar →",async()=>info.move(.3)),button("Repor vista",async()=>info.reset()),button("Fechar",async()=>{viewer.hidden=true;viewer.replaceChildren();}));
+ viewer.replaceChildren(canvas,hint,row);viewer.setAttribute("aria-label","Prévia GLB estática");viewer.hidden=false;
+ return model.receipt;
+}
 const pick=el("input");pick.type="file";pick.accept=".glb,.gltf,.obj,.usdz,.zip";pick.setAttribute("aria-label","Importar arquivo 3D baixado por via oficial");
 let snapshot=null, seq=0;
 async function active(){const v=new URLSearchParams(location.search).get("sourceTab");if(v!==null){if(!/^\d{1,10}$/.test(v))throw Error("Aba inválida");return A.tabs.get(Number(v));}return (await A.tabs.query({active:true,currentWindow:true}))[0];}
@@ -92,7 +103,22 @@ async function scan(askMeta=false){
  }
  if(!list.offers.length)cards.append(el("p","Nenhum arquivo 3D direto autorizado encontrado. Imagem/rotação/zoom não contam como arquivo."));
 }
-pick.onchange=async()=>{try{const f=pick.files[0];if(!f||f.size>M.MAX)throw Error("Arquivo não selecionado ou >32 MiB");const bytes=new Uint8Array(await f.arrayBuffer());const info=await M.inspect(f.name,bytes,f.type);if(info.state==="verified-import"&&/\.obj$/i.test(f.name)){viewOBJ(bytes);}result.textContent=JSON.stringify({source:"arquivo local selecionado",license:"não verificada pelo programa",...info},null,2);}catch(e){result.textContent="Recusado: "+String(e.message||e).slice(0,350);}finally{pick.value="";}};
+let localRead=0;
+pick.onchange=async()=>{
+ const id=++localRead;viewer.hidden=true;viewer.replaceChildren();result.textContent="";
+ try{
+  const f=pick.files[0];if(!f||f.size>M.MAX)throw Error("Arquivo não selecionado ou >32 MiB");
+  const bytes=new Uint8Array(await f.arrayBuffer()),info=await M.inspect(f.name,bytes,f.type);if(id!==localRead)return;
+  let preview;
+  if(info.state==="verified-import"&&/\.obj$/i.test(f.name))viewOBJ(bytes);
+  if(info.state==="verified-import"&&/\.glb$/i.test(f.name)){
+   try{preview={state:"rendered-preview",...viewGLB(bytes)};}
+   catch(e){preview={state:"not-previewed",reason:String(e.message||e).slice(0,250)};}
+  }
+  result.textContent=JSON.stringify({source:"arquivo local selecionado",license:"não verificada pelo programa",...info,...(preview?{preview}:{})},null,2);
+ }catch(e){if(id===localRead)result.textContent="Recusado: "+String(e.message||e).slice(0,350);}
+ finally{if(id===localRead)pick.value="";}
+};
 panel.append(title,note,button("Buscar fontes 3D declaradas",()=>scan()),cards,el("p","Verificar arquivo local (já obtido por via autorizada):"),pick,viewer,result);
 toggle.onclick=()=>{panel.hidden=!panel.hidden;toggle.setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)scan().catch(e=>{result.textContent="Não concluído: "+String(e.message||e);});};
-const filter=document.getElementById("filter"); const syncDesk=()=>{const show=filter?.value==="model";toggle.hidden=!show;if(!show){panel.hidden=true;toggle.setAttribute("aria-expanded","false");seq++;snapshot=null;}}; filter?.addEventListener("change",syncDesk); new MutationObserver(syncDesk).observe(document.getElementById("deskHeader"),{childList:true,subtree:true,characterData:true}); syncDesk();})();
+const filter=document.getElementById("filter"); const syncDesk=()=>{const show=filter?.value==="model";toggle.hidden=!show;if(!show){panel.hidden=true;toggle.setAttribute("aria-expanded","false");seq++;snapshot=null;localRead++;viewer.hidden=true;viewer.replaceChildren();}}; filter?.addEventListener("change",syncDesk); new MutationObserver(syncDesk).observe(document.getElementById("deskHeader"),{childList:true,subtree:true,characterData:true}); syncDesk();})();
