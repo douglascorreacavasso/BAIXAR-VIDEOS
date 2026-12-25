@@ -23,7 +23,7 @@ Em perfil isolado Edge/Chromium MV3 e servidor localhost com 3 PNGs sintéticos 
 - formato PNG e download: 1 iniciado, 0 falhas, navegador registrou concluído com MIME image/png;
 - aba documentos ocultou filtro de imagens; zero erros JS na execução.
 - node --check de popup.js, desk-r3.js, core.js, background.js.
-Prévia documental e progresso foram adicionados depois do teste inicial; exigem segunda rodada de QA, assim como vídeo, 3D e recuperação da fila.
+Segunda QA da versão final confirmou: viewport 510×570 e 1040×780, último cartão rolável, painel de vídeo ausente em imagens, preview TXT carregou texto autorizado e X fechou corretamente, zero erros JS. Transferências de longa duração, recuperação da fila, vídeo e 3D ainda exigem QA.
 
 ## Instalação
 A pasta de código é extension/. Para instalação existente descompactada, preferir substituir o código-fonte aprovado na mesma pasta ativa e clicar em Recarregar no gerenciador oficial, preservando ID/dados. Não remover a instalação antiga antes de confirmar origem e backup. Não editar arquivos de preferência do navegador à força.
