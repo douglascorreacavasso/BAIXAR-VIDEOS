@@ -1,0 +1,40 @@
+name: BV3D R11 authorized-original chromium QA
+on:
+  push:
+    branches: ['candidate/bv3d-authorized-browser-r11-20261225']
+    paths:
+      - '.github/workflows/bv3d-authorized-browser-r11.yml'
+      - 'experimentos/bv3d-authorized-browser-r11/test.cjs'
+      - 'experimentos/ux-modular-r3-20261225/extension/**'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            experimentos/ux-modular-r3-20261225/extension
+            experimentos/bv3d-authorized-browser-r11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Chromium support only in disposable runner
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install chromium --with-deps
+      - name: Run native MV3 extension with authored loopback GLB fixtures
+        run: |
+          node --check experimentos/bv3d-authorized-browser-r11/test.cjs
+          node experimentos/bv3d-authorized-browser-r11/test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bv3d-proof
+          path: bv3d-proof/
+          if-no-files-found: warn
+          retention-days: 7
