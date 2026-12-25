@@ -81,6 +81,8 @@ async function run(){
  check("local bytes preserved and license unverified",receipt.sha256===sha(good)&&receipt.license==="não verificada pelo programa"&&receipt.state==="verified-import");
  check("indexed and non-indexed triangles, normals UV and colors decoded",receipt.preview?.state==="rendered-preview"&&receipt.preview.vertices===6&&receipt.preview.triangles===2&&receipt.preview.normals===6&&receipt.preview.uv===6&&receipt.preview.baseColors.length===2,{receipt});
  await b.panel.locator("canvas").waitFor({state:"visible"});
+ const ratio=await b.panel.locator("canvas").evaluate(c=>{const r=c.getBoundingClientRect();return{w:r.width,h:r.height,ratio:r.width/r.height,top:r.top,bottom:r.bottom};});check("native canvas aspect ratio preserved in visible popup",Math.abs(ratio.ratio-640/360)<.02&&ratio.top>=0&&ratio.bottom<=850,{ratio});
+ await b.panel.locator("canvas").screenshot({path:path.join(OUT,"candidate-canvas.png")});
  const first=await pixels(b);check("actual canvas colored pixels red and green",first.red>100&&first.green>100&&first.opaque>1000,{first});
  await b.popup.screenshot({path:path.join(OUT,"candidate-solid-colors.png"),fullPage:true});
  await b.panel.getByRole("button",{name:"Girar →"}).click();const second=await pixels(b);check("rotation changes actual raster",second.sig!==first.sig&&second.red>100&&second.green>100,{second});

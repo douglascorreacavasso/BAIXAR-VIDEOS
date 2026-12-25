@@ -36,12 +36,12 @@ result.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font:12px syst
 function viewGLB(bytes){
  if(!globalThis.BV3DPreview)throw Error("Motor da prévia indisponível");
  const model=globalThis.BV3DPreview.parse(bytes);
- const canvas=el("canvas");canvas.width=640;canvas.height=360;canvas.tabIndex=0;canvas.style.cssText="width:100%;max-height:260px;touch-action:none;border-radius:8px;background:#141426;cursor:grab";canvas.setAttribute("aria-label","Prévia GLB estática; arraste ou use setas");
+ const canvas=el("canvas");canvas.width=640;canvas.height=360;canvas.tabIndex=0;canvas.style.cssText="width:100%;max-width:462px;height:auto;display:block;margin:0 auto;touch-action:none;border-radius:8px;background:#141426;cursor:grab";canvas.setAttribute("aria-label","Prévia GLB estática; arraste ou use setas");
  const hint=el("small","GLB: triângulos estáticos, cor base opaca e iluminação aproximada; UV lido, não aplicado. Sem textura, PBR completo, rig ou animação. Não certifica licença nem fidelidade total.");
  const info=globalThis.BV3DPreview.mount(canvas,model);
  const row=el("div");row.className="row";
  row.append(button("Girar ←",async()=>info.move(-.3)),button("Girar →",async()=>info.move(.3)),button("Repor vista",async()=>info.reset()),button("Fechar",async()=>{viewer.hidden=true;viewer.replaceChildren();}));
- viewer.replaceChildren(canvas,hint,row);viewer.setAttribute("aria-label","Prévia GLB estática");viewer.hidden=false;
+ viewer.replaceChildren(canvas,hint,row);viewer.setAttribute("aria-label","Prévia GLB estática");viewer.hidden=false;canvas.scrollIntoView({block:"center",behavior:"instant"});
  return model.receipt;
 }
 const pick=el("input");pick.type="file";pick.accept=".glb,.gltf,.obj,.usdz,.zip";pick.setAttribute("aria-label","Importar arquivo 3D baixado por via oficial");
