@@ -64,7 +64,7 @@ function scanImageDesk(doc,owner,add){
  for(const i of doc.querySelectorAll("img")){
   const u=i.currentSrc||i.src,e=timingEvidence(owner,u,"image"),format=kind(u)==="image"?ext(u):e?.format;
   const label=[i.alt,i.title,i.getAttribute("aria-label")].filter(Boolean).join(" ");
-  if(format)add(u,"image",i.alt?.trim()||fileTitle(u,"",""),"image."+format,{format,evidence:e?"timing":"extension",width:i.naturalWidth||null,height:i.naturalHeight||null,photo:photoEvidence(label,format),visibleImage:doc===document&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0&&!!i.getClientRects().length&&!i.closest("[hidden],[aria-hidden=true]")});
+  if(format)add(u,"image",i.alt?.trim()||fileTitle(u,"",""),"image."+format,{format,evidence:e?"timing":"extension",width:i.naturalWidth||null,height:i.naturalHeight||null,photo:photoEvidence(label,format),visibleImage:owner===document&&i.isConnected&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0&&!!i.getClientRects().length&&!i.closest("[hidden],[aria-hidden=true]")});
  }
 }
 function scanModelDesk(doc,add){

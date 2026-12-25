@@ -1,12 +1,12 @@
 function queueEligible(v){const u=urlOf(v?.url);return !!u&&bvSourceGate(v.sourceOrigin,{url:v.url,kind:v.kind,protected:false,visibleImage:v.visibleImage===true})&&validRelativePath(v.filename)&&(!v.imageFormat||(v.kind==="image"&&["png","jpeg","webp"].includes(v.imageFormat)))&&!/\.(m3u8|mpd|ts|m4s)$/i.test(u.pathname);}
-function queuePlan(existing,items,now,makeId){const jobs=existing.filter(j=>j&&j.expires>now),keys=new Set(jobs.filter(j=>["waiting","starting"].includes(j.state)).map(j=>j.url+"\n"+j.filename));const accepted=[],rejected=[];for(const v of items){if(!queueEligible(v)||jobs.length>=200){rejected.push(v.index);continue;}const k=v.url+"\n"+v.filename;if(!keys.has(k)){jobs.push({id:makeId(),url:v.url,filename:v.filename,sourceOrigin:v.sourceOrigin,kind:v.kind,visibleImage:v.visibleImage===true,...(v.imageFormat?{imageFormat:v.imageFormat}:{}),created:now,expires:now+86400000,state:"waiting"});keys.add(k);}accepted.push(v.index);}return {jobs,accepted,rejected};}
+function queuePlan(existing,items,now,makeId){const jobs=existing.filter(j=>j&&j.expires>now),keys=new Set(jobs.filter(j=>["waiting","starting"].includes(j.state)).map(j=>j.url+"\n"+j.filename));const accepted=[],rejected=[];for(const v of items){if(!queueEligible(v)||jobs.length>=200){rejected.push(v.index);continue;}const k=v.url+"\n"+v.filename;if(!keys.has(k)){jobs.push({id:makeId(),url:v.url,filename:v.filename,sourceOrigin:v.sourceOrigin,kind:v.kind,visibleImage:v.visibleImage===true,sessionOnly:bvSignedImage(v),...(v.imageFormat?{imageFormat:v.imageFormat}:{}),created:now,expires:now+86400000,state:"waiting"});keys.add(k);}accepted.push(v.index);}return {jobs,accepted,rejected};}
 function queueRecover(jobs,now){return jobs.filter(j=>j&&j.expires>now).map(j=>j.state==="starting"?{...j,state:"uncertain"}:j);}
 function queueNext(jobs,now){return jobs.find(j=>j.state==="waiting"&&j.expires>now)||null;}
 function queuePublic(jobs,now){return jobs.filter(j=>j.expires>now).map(({id,filename,state,created,expires})=>({id,filename,state,created,expires}));}
 
-const QKEY="bv:pending:v1",QALARM="bv-pending";
-async function getJobs(){const x=(await api.storage.local.get(QKEY))[QKEY];return Array.isArray(x)?x:[];}
-async function putJobs(jobs){await api.storage.local.set({[QKEY]:jobs});}
+const QKEY="bv:pending:v1",QALARM="bv-pending",QSIGNED="bv:pending:signed:v1";let signedMemory=[];
+async function getJobs(){const x=(await api.storage.local.get(QKEY))[QKEY];let y=signedMemory;if(api.storage.session){const z=(await api.storage.session.get(QSIGNED))[QSIGNED];y=Array.isArray(z)?z:[];}return [...(Array.isArray(x)?x:[]),...y];}
+async function putJobs(jobs){const session=jobs.filter(j=>j.sessionOnly||bvSignedImage(j));const persistent=jobs.filter(j=>!j.sessionOnly&&!bvSignedImage(j));if(api.storage.session)await api.storage.session.set({[QSIGNED]:session});else signedMemory=session;await api.storage.local.set({[QKEY]:persistent});}
 function serial(fn){const w=queue.then(fn);queue=w.catch(()=>{});return w;}
 async function schedulePending(){if(!await api.alarms.get(QALARM))await api.alarms.create(QALARM,{periodInMinutes:1});}
 async function drainPending(){

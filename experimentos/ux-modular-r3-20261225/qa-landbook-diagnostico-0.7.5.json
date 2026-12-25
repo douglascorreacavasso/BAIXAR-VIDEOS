@@ -1,0 +1,77 @@
+{
+  "version": "0.7.5",
+  "stats": {
+    "dom_images": 43,
+    "cards": 8,
+    "selectable": 0,
+    "thumb_nodes": 0,
+    "loaded": 0,
+    "page_error": []
+  },
+  "structural": [
+    {
+      "allowed": "false",
+      "origin": "https://cdn.land-book.com",
+      "path_extension": ".jpg",
+      "query_keys": [
+        "signature"
+      ]
+    },
+    {
+      "allowed": "false",
+      "origin": "https://cdn.land-book.com",
+      "path_extension": ".png",
+      "query_keys": [
+        "signature"
+      ]
+    },
+    {
+      "allowed": "false",
+      "origin": "https://cdn.land-book.com",
+      "path_extension": ".png",
+      "query_keys": [
+        "signature"
+      ]
+    },
+    {
+      "allowed": "false",
+      "origin": "https://cdn.land-book.com",
+      "path_extension": ".png",
+      "query_keys": [
+        "signature"
+      ]
+    },
+    {
+      "allowed": "false",
+      "origin": "https://cdn.land-book.com",
+      "path_extension": ".webp",
+      "query_keys": [
+        "signature"
+      ]
+    },
+    {
+      "allowed": "false",
+      "origin": "https://cdn.land-book.com",
+      "path_extension": ".png",
+      "query_keys": [
+        "signature"
+      ]
+    },
+    {
+      "allowed": "false",
+      "origin": "https://cdn.land-book.com",
+      "path_extension": ".png",
+      "query_keys": [
+        "signature"
+      ]
+    },
+    {
+      "allowed": "false",
+      "origin": "https://cdn.land-book.com",
+      "path_extension": ".png",
+      "query_keys": [
+        "signature"
+      ]
+    }
+  ]
+}
