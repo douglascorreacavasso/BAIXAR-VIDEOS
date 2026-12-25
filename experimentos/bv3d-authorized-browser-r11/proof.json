@@ -1,0 +1,432 @@
+{
+  "schema": "bv3d-browser-r11/1",
+  "candidate": "735175b74ab3b6e4361dc65390227cb59be7f52d",
+  "sourcePins": [
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/acoes.js",
+      "sha": "497c2a135ec04f6c2d2c109b89a046be8bdcb781"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/background.js",
+      "sha": "736f25094b538f21473e2c784a438387f720fad1"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/baixador.html",
+      "sha": "0215490504b872d9268eeb0ad6bcd61beb54c572"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/baixador.js",
+      "sha": "da988fb9d841e974a4ba546a27a2985f6ab92935"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/bv3d-core.js",
+      "sha": "9ca5f73b4b65aa234dc15c334488f9571c71a973"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/bv3d-ui.js",
+      "sha": "07f67062bdd6e7a21a7aa1915036c2e44e9be219"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/content.js",
+      "sha": "e1b7ef33f46ecb5db689857ac35e323097dedd6d"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/converter.css",
+      "sha": "c1bf1426ac780925440e59e5f745d2ced5bbd9cc"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/converter.html",
+      "sha": "f8674cba3ff5d02627b1dfc42e079cb7f65f418f"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/converter.js",
+      "sha": "5973647a386362a6dd5ef2f09da402b7a7038a7d"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/core.js",
+      "sha": "f5dc6693e363cd307325f87320b8ddcbd9a4b506"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/desk-r3.css",
+      "sha": "f6f44ac140522a312a128b2273de7a4699aa5191"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/desk-r3.js",
+      "sha": "9384c99f174abd4d18c3ed6dcd3cc48fc45e3d77"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/docx.js",
+      "sha": "b2387c2259bd84bae0045a49a281376461d16f48"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/history.css",
+      "sha": "869ae6ee74361c87bf15a00015a7109e1f179291"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/history.html",
+      "sha": "399f3c9625c14b0b9a040f7a0b3dbae22d6eec85"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/history.js",
+      "sha": "7765ef81acbbb6ab774d6fc8c6842f22c1e770b1"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/hunter-ui.js",
+      "sha": "cf2605f2ba46c030f0f7e56a973c667ce7775578"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/icone.ico",
+      "sha": "6395bbc336d8dfa4e494af63556eefc660b1a8e4"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/icone.png",
+      "sha": "ec2c27f3951ccb1eb77f320e8dea728b00da4997"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/instalado.html",
+      "sha": "e4eda4125c9f249d27fcc7bbe42c0b4d236d9f9f"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/instalado.js",
+      "sha": "2b84daf3de8915238e64a815a9184faaf16e9a4b"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/manifest.json",
+      "sha": "997e3d12c3c467913518b40958fd1cf994e34a9f"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/modelos3d-ui.js",
+      "sha": "05a7073e3bd14d7458fec96459eb2792c68f51fd"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/modelos3d.js",
+      "sha": "885fac30eb238fbfa65efa40bbb3619ccbaafd6f"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/pending.js",
+      "sha": "e9796c1c06e7c79e3a3bfcfbe776627bb720c952"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/player.html",
+      "sha": "62130bc760cde1c5796f57bff2531babe54e0c57"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/player.js",
+      "sha": "af9b1eb68b21f24d24f7487786276c59192bb788"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/popup.css",
+      "sha": "aa788a44d20b7c7c9d24af0ae88c9ed1d6d67bf9"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/popup.html",
+      "sha": "1bad317abda852294cf569cf70ff027a4de7fefc"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/popup.js",
+      "sha": "0de255aa66deae0215c213c3137fceee4c5424b7"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/referer.js",
+      "sha": "33d871005aa86d871277d078a23351360dda079f"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/streams-ui.js",
+      "sha": "39065ebf05f1538cf74cc5f0926e865669ca5f53"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/streams.js",
+      "sha": "98357e47e4253c1eca3b959637802fb56caaf6c9"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/vendor/LEIA-ME.txt",
+      "sha": "fe4966d850f0bf272f0856d0e88fbaa59a063e15"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/vendor/LICENSE-hls.js.txt",
+      "sha": "5123bda03fe34fd3859bdf6bbc7f6640eb14bf03"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/vendor/hls.light.min.js",
+      "sha": "712930b8f95c9abc9addb09a82dcd9fcac49fee0"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/vendor/qrcode.js",
+      "sha": "df13f829bf41f36b82f0ed85751ed3b4c39cfeb8"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/verify.html",
+      "sha": "0834ce1628af47de10ff3b05cb244c54af5e248a"
+    },
+    {
+      "path": "experimentos/ux-modular-r3-20261225/extension/verify.js",
+      "sha": "f029c5bcc4789f3407e753ba2682a54ac689b078"
+    }
+  ],
+  "browser": {
+    "version": "0.7.9",
+    "mv": 3,
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.0.0 Safari/537.36"
+  },
+  "checks": [
+    {
+      "name": "all exact candidate blobs",
+      "pass": true,
+      "count": 40
+    },
+    {
+      "name": "large fixture is over generic 16 MiB and below dedicated 32 MiB",
+      "pass": true,
+      "bytes": 21120788,
+      "sha256": "8f301dd61ef08bd00aa1dc3591ea546e4a204c21cd79afef65a12608de99e8aa"
+    },
+    {
+      "name": "real MV3 worker",
+      "pass": true,
+      "version": {
+        "version": "0.7.9",
+        "mv": 3,
+        "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.0.0 Safari/537.36"
+      }
+    },
+    {
+      "name": "only eligible visible licensed direct models shown",
+      "pass": true,
+      "cards": 7
+    },
+    {
+      "name": "unowned official handoff is not a fetch action",
+      "pass": true
+    },
+    {
+      "name": "generic model cards not downloadable through generic gate",
+      "pass": true
+    },
+    {
+      "name": "cancel explicit consent sends zero asset requests and downloads",
+      "pass": true
+    },
+    {
+      "name": "Small own geometry receipt is structurally valid",
+      "pass": true,
+      "receipt": {
+        "schema": "bv3d-receipt/1",
+        "source": "explicit-local-offer",
+        "creator": "fixture-author",
+        "license": "CC0-1.0",
+        "original": {
+          "state": "verified-import",
+          "vertices": 3,
+          "triangles": 1,
+          "primitiveCount": 1,
+          "images": 0,
+          "bounds": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              0.75,
+              0.75,
+              0
+            ]
+          },
+          "note": "Estrutura e referências internas verificadas. Contagens de accessors, não certificação geométrica total.",
+          "format": "glb",
+          "bytes": 852,
+          "sha256": "a5329dc62310b9e4f28b0e762ccd5f189509a761f7b01f3c023ce1590c86f0d4"
+        },
+        "engine": "verificador estrutural; sem renderer capture"
+      }
+    },
+    {
+      "name": "Small own geometry actual downloaded bytes equal original",
+      "pass": true,
+      "bytes": 852,
+      "sha256": "a5329dc62310b9e4f28b0e762ccd5f189509a761f7b01f3c023ce1590c86f0d4",
+      "filename": "Small_own_geometry.glb"
+    },
+    {
+      "name": "Large own geometry receipt is structurally valid",
+      "pass": true,
+      "receipt": {
+        "schema": "bv3d-receipt/1",
+        "source": "explicit-local-offer",
+        "creator": "fixture-author",
+        "license": "CC0-1.0",
+        "original": {
+          "state": "verified-import",
+          "vertices": 660000,
+          "triangles": 220000,
+          "primitiveCount": 1,
+          "images": 0,
+          "bounds": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              499.75,
+              439.75,
+              0
+            ]
+          },
+          "note": "Estrutura e referências internas verificadas. Contagens de accessors, não certificação geométrica total.",
+          "format": "glb",
+          "bytes": 21120788,
+          "sha256": "8f301dd61ef08bd00aa1dc3591ea546e4a204c21cd79afef65a12608de99e8aa"
+        },
+        "engine": "verificador estrutural; sem renderer capture"
+      }
+    },
+    {
+      "name": "Large own geometry actual downloaded bytes equal original",
+      "pass": true,
+      "bytes": 21120788,
+      "sha256": "8f301dd61ef08bd00aa1dc3591ea546e4a204c21cd79afef65a12608de99e8aa",
+      "filename": "Large_own_geometry.glb"
+    },
+    {
+      "name": "direct fetch omitted cookies authorization and referrer",
+      "pass": true,
+      "requests": [
+        {
+          "where": "primary",
+          "path": "/small.glb",
+          "method": "GET",
+          "cookie": false,
+          "authorization": false,
+          "referer": false
+        },
+        {
+          "where": "primary",
+          "path": "/large.glb",
+          "method": "GET",
+          "cookie": false,
+          "authorization": false,
+          "referer": false
+        }
+      ]
+    },
+    {
+      "name": "invalid GLB refused before download",
+      "pass": true
+    },
+    {
+      "name": "redirect target never contacted",
+      "pass": true
+    },
+    {
+      "name": "changed ownership refused before asset request",
+      "pass": true
+    },
+    {
+      "name": "over-limit header rejected before download",
+      "pass": true
+    },
+    {
+      "name": "hidden query cross missing license and unowned assets never fetched",
+      "pass": true
+    },
+    {
+      "name": "local large import uses original hash but does not assert license",
+      "pass": true,
+      "receipt": {
+        "source": "arquivo local selecionado",
+        "license": "não verificada pelo programa",
+        "state": "verified-import",
+        "vertices": 660000,
+        "triangles": 220000,
+        "primitiveCount": 1,
+        "images": 0,
+        "bounds": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            499.75,
+            439.75,
+            0
+          ]
+        },
+        "note": "Estrutura e referências internas verificadas. Contagens de accessors, não certificação geométrica total.",
+        "format": "glb",
+        "bytes": 21120788,
+        "sha256": "8f301dd61ef08bd00aa1dc3591ea546e4a204c21cd79afef65a12608de99e8aa"
+      }
+    },
+    {
+      "name": "no observed external browser requests or page errors",
+      "pass": true,
+      "browserExternal": [],
+      "errors": []
+    }
+  ],
+  "requests": [
+    {
+      "where": "primary",
+      "path": "/page",
+      "method": "GET",
+      "cookie": true,
+      "authorization": false,
+      "referer": false
+    },
+    {
+      "where": "primary",
+      "path": "/small.glb",
+      "method": "GET",
+      "cookie": false,
+      "authorization": false,
+      "referer": false
+    },
+    {
+      "where": "primary",
+      "path": "/large.glb",
+      "method": "GET",
+      "cookie": false,
+      "authorization": false,
+      "referer": false
+    },
+    {
+      "where": "primary",
+      "path": "/bad.glb",
+      "method": "GET",
+      "cookie": false,
+      "authorization": false,
+      "referer": false
+    },
+    {
+      "where": "primary",
+      "path": "/redirect.glb",
+      "method": "GET",
+      "cookie": false,
+      "authorization": false,
+      "referer": false
+    },
+    {
+      "where": "primary",
+      "path": "/too-large.glb",
+      "method": "GET",
+      "cookie": false,
+      "authorization": false,
+      "referer": false
+    }
+  ],
+  "downloadEvents": 2,
+  "fixtures": {
+    "small": {
+      "bytes": 852,
+      "sha256": "a5329dc62310b9e4f28b0e762ccd5f189509a761f7b01f3c023ce1590c86f0d4"
+    },
+    "large": {
+      "bytes": 21120788,
+      "sha256": "8f301dd61ef08bd00aa1dc3591ea546e4a204c21cd79afef65a12608de99e8aa"
+    }
+  },
+  "browserExternal": [],
+  "errors": []
+}
