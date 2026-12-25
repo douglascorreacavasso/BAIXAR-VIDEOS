@@ -26,7 +26,7 @@ async function process(m,s){
   await api.storage.local.set({[id]:n});return {id:n};
  }catch(e){return {terminal:true,error:String(e.message||e)};}
 }
-api.runtime.onMessage.addListener((m,s,reply)=>{if(!["auto","batch","enqueue","queueList","queueCancel","queueClear","queueRetry"].includes(m?.type))return false;const w=queue.then(()=>m.type==="batch"?processBatch(m,s):m.type==="auto"?process(m,s):pendingMessage(m,s));queue=w.catch(()=>{});w.then(reply,e=>reply({error:String(e.message||e)}));return true;});
+api.runtime.onMessage.addListener((m,s,reply)=>{if(m?.type==="queueStatus"){pendingMessage(m,s).then(reply,e=>reply({error:String(e.message||e)}));return true;}if(!["auto","batch","enqueue","queueList","queueCancel","queueClear","queueRetry"].includes(m?.type))return false;const w=queue.then(()=>m.type==="batch"?processBatch(m,s):m.type==="auto"?process(m,s):pendingMessage(m,s));queue=w.catch(()=>{});w.then(reply,e=>reply({error:String(e.message||e)}));return true;});
 
 const menu=(globalThis.chrome||api).contextMenus;
 api.runtime.onInstalled.addListener(()=>{menu.removeAll(()=>{if((globalThis.chrome||api).runtime.lastError)return;menu.create({id:"bv-direct",title:"BAIXAR VIDEOS — Baixar arquivo / Download file",contexts:["link","image"]},()=>{void (globalThis.chrome||api).runtime.lastError;});});});

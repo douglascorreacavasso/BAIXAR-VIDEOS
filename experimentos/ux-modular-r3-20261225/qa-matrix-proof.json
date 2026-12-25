@@ -1,0 +1,18 @@
+{
+  "version": "0.7.7",
+  "scenarios": 12423,
+  "groups": {
+    "source-matrix": 10800,
+    "queue-capacity": 201,
+    "queue-no-silent-drop": 201,
+    "queue-session-signed": 201,
+    "queue-provenance-redacted": 201,
+    "queue-recovery": 201,
+    "duplicate-selection": 240,
+    "duplicate-accounted": 240,
+    "resource-slots": 48,
+    "transfer-state": 90
+  },
+  "failures": [],
+  "passed": true
+}

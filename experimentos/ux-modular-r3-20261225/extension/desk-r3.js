@@ -43,11 +43,26 @@ async function showDocument(v){
   const txt=await new Blob(chunks).text();if(playing===v)output.textContent=txt;
  }catch(e){if(playing===v)output.textContent=e.message+" Use Baixar para a cópia autorizada.";}
 }
+function showBatchStatus(text){const el=document.getElementById("batchStatus");if(!el)return;el.hidden=false;el.textContent=text;}
+async function refreshBatchStatus(storage){
+ const last=storage["bv:lastBatch"];if(!last||last.state!=="active")return;
+ if(last.total===0){showBatchStatus("Nenhum novo arquivo no lote · "+(last.rejected||0)+" recusados · "+(last.duplicates||0)+" já na fila.");return;}
+ const response=await api.runtime.sendMessage({type:"queueStatus",tabId:tab?.id});const jobs=(response?.jobs||[]).filter(j=>j.batchId===last.id);
+ const records=Object.entries(storage).filter(([k,v])=>k.startsWith("bv:download:")&&v?.batchId===last.id).map(([,v])=>v);
+ const rows=await Promise.all(records.map(async r=>{try{const [d]=await api.downloads.search({id:r.id});return {d,r}}catch{return {d:null,r}}}));
+ const completed=rows.filter(({d,r})=>d?.state==="complete"&&!["html","type","empty","short","missing"].includes(inspectTransfer(d,r.label))).length;
+ const interrupted=rows.filter(({d,r})=>d?.state==="interrupted"||(d?.state==="complete"&&["html","type","empty","short","missing"].includes(inspectTransfer(d,r.label))));
+ const failed=jobs.filter(j=>["failed","uncertain"].includes(j.state));
+ const running=rows.filter(({d})=>d?.state==="in_progress").length;
+ const waiting=Math.max(0,last.total-completed-interrupted.length-failed.length-running);
+ const error=failed[0]?.error||interrupted[0]?.d?.error||(interrupted.length?"Arquivo não confirmado pelo navegador.":"");
+ showBatchStatus("Lote: "+completed+"/"+last.total+" concluídos · "+running+" baixando · "+waiting+" em fila · "+(failed.length+interrupted.length)+" falhas"+(last.rejected?" · "+last.rejected+" recusados":"")+(last.duplicates?" · "+last.duplicates+" já na fila":"")+(error?" · "+error:""));
+}
 let deskProgressBusy=false;
 async function updateDeskProgress(){
  if(deskProgressBusy)return;deskProgressBusy=true;
  try{
-  const records=Object.entries(await api.storage.local.get(null)).filter(([key,v])=>key.startsWith("bv:download:")&&v?.id!=null).map(([,v])=>v).sort((a,b)=>b.at-a.at).slice(0,20);
+  const storage=await api.storage.local.get(null);await refreshBatchStatus(storage);const records=Object.entries(storage).filter(([key,v])=>key.startsWith("bv:download:")&&v?.id!=null).map(([,v])=>v).sort((a,b)=>b.at-a.at).slice(0,20);
   const rows=await Promise.all(records.map(async r=>{try{const [d]=await api.downloads.search({id:r.id});return d&&d.state==="in_progress"?{r,d}:null;}catch{return null;}}));
   const live=rows.filter(Boolean),panel=$("downloadDesk");panel.hidden=!live.length;panel.replaceChildren();
   for(const {r,d} of live){

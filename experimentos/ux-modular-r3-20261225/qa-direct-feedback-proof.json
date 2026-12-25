@@ -1,0 +1,86 @@
+{
+  "checks": [
+    {
+      "name": "29 detected",
+      "pass": true
+    },
+    {
+      "name": "28 public CDN images selectable",
+      "pass": true
+    },
+    {
+      "name": "28 thumbnails have image nodes",
+      "pass": true
+    },
+    {
+      "name": "first thumbnail loaded",
+      "pass": true
+    },
+    {
+      "name": "token-bearing item blocked",
+      "pass": true
+    },
+    {
+      "name": "28 selected",
+      "pass": true
+    },
+    {
+      "name": "cancel does not transfer",
+      "pass": true
+    },
+    {
+      "name": "status visible before downloads",
+      "pass": true
+    },
+    {
+      "name": "consent persisted",
+      "pass": true
+    },
+    {
+      "name": "signed URLs absent from persistent queue",
+      "pass": true
+    },
+    {
+      "name": "28/28 completed after popup and source closed",
+      "pass": true
+    },
+    {
+      "name": "28 unique files",
+      "pass": true
+    },
+    {
+      "name": "original PNG MIME",
+      "pass": true
+    },
+    {
+      "name": "blocked token never downloaded",
+      "pass": true
+    },
+    {
+      "name": "completed 28/28 visible after reopen",
+      "pass": true
+    },
+    {
+      "name": "remembered preference skips dialog",
+      "pass": true
+    },
+    {
+      "name": "second batch 2/2 complete",
+      "pass": true
+    },
+    {
+      "name": "second progress complete",
+      "pass": true
+    },
+    {
+      "name": "no JS exceptions",
+      "pass": true
+    }
+  ],
+  "first_completed": 28,
+  "second_completed": 2,
+  "cancelled_zero": true,
+  "version": "0.7.7",
+  "external_requests": 0,
+  "token_rejected": true
+}

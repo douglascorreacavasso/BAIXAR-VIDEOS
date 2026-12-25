@@ -1,0 +1,22 @@
+const fs=require("node:fs"),vm=require("node:vm"),path=require("node:path"),assert=require("node:assert/strict"),crypto=require("node:crypto");
+const b=process.argv[2],ctx={URL,console,api:{runtime:{onStartup:{addListener(){}},onInstalled:{addListener(){}}},alarms:{onAlarm:{addListener(){}}},downloads:{onChanged:{addListener(){}}}}};vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(b,"extension","core.js"),"utf8"),ctx);vm.runInContext(fs.readFileSync(path.join(b,"extension","pending.js"),"utf8"),ctx);
+let n=0,groups={},fail=[];function check(group,x,desc){n++;groups[group]=(groups[group]||0)+1;if(!x&&fail.length<16)fail.push(group+": "+desc);}
+const pages=["https://site.test","http://site.test","http://127.0.0.1:8123"];
+const servers=[
+ {name:"same",resolve:p=>p}, {name:"secure-cdn",resolve:()=> "https://cdn.test"}, {name:"insecure-cdn",resolve:()=> "http://cdn.test"}, {name:"loopback-cdn",resolve:()=> "http://127.0.0.1:8124"}
+];
+const queries=[["",true],["?width=640",true],["?signature=abc_123-XYZ",true],["?width=640&signature=abc123",true],["?token=secret",false],["?authorization=token",false],["?unknown=1",false],["?signature=",false],["#fragment",false]];
+const kinds=["image","file","video","audio","model"],paths=["pic.png","sample.mp4","doc.pdf","shape.glb","live.m3u8"];
+for(const page of pages)for(const server of servers)for(const [q,publicQuery] of queries)for(const kind of kinds)for(const file of paths)for(const vis of [false,true])for(const prot of [false,true]){
+ const host=server.resolve(page),url=host+"/"+file+q;const invalidType=kind==="model"||file.endsWith(".glb")||file.endsWith(".m3u8");
+ const same=host===page,secure=host.startsWith("https:")||(page.includes("127.0.0.1")&&host.includes("127.0.0.1"));
+ const allowed=!prot&&!invalidType&&!q.startsWith("#")&&(same&&q===""?true:kind==="image"&&vis&&secure&&publicQuery);
+ const actual=ctx.bvSourceGate(page,{url,kind,visibleImage:vis,protected:prot});
+ check("source-matrix",actual===allowed,[page,server.name,q,kind,file,vis,prot,actual,allowed].join(" "));
+}
+for(let v=0;v<201;v++){const now=10000;const items=Array.from({length:v},(_,i)=>({index:i,url:"https://cdn.test/"+i+".png?signature=fixture123",filename:"Imagens/"+i+".png",sourceOrigin:"https://site.test",kind:"image",visibleImage:true,batchId:"batch-1234"}));let i=0;const plan=ctx.queuePlan([],items,now,()=>String(++i));check("queue-capacity",plan.jobs.length===Math.min(v,200),"count "+v);check("queue-no-silent-drop",plan.accepted.length+plan.rejected.length+(plan.duplicates||[]).length===v,"sum "+v);check("queue-session-signed",plan.jobs.every(x=>x.sessionOnly),"session "+v);check("queue-provenance-redacted",ctx.queuePublic(plan.jobs,now).every(x=>!Object.hasOwn(x,"url")),"public "+v);check("queue-recovery",ctx.queueRecover(plan.jobs.map(x=>({...x,state:"starting"})),now).every(x=>x.state==="uncertain"),"recover "+v);}
+for(let i=0;i<240;i++){const distinct=i%2===0;const first={index:0,url:"https://x.test/a.png",filename:"a.png",sourceOrigin:"https://x.test",kind:"image"};const next={...first,index:1,url:distinct?"https://x.test/b.png":first.url,filename:distinct?"b.png":first.filename};const p=ctx.queuePlan([],[first,next],100+i,()=>crypto.randomUUID());check("duplicate-selection",p.jobs.length===(distinct?2:1),"dedup "+i);check("duplicate-accounted",p.accepted.length+p.rejected.length+p.duplicates.length===2,"count "+i);}
+for(const nActive of [0,1,2,3,4,100,NaN,-1])for(const limit of [0,1,2,3,4,NaN])check("resource-slots",ctx.batchSlots(nActive,limit)>=0&&ctx.batchSlots(nActive,limit)<=3,"slots");
+for(const mime of ["image/png","image/jpeg","image/webp","text/html","application/pdf","video/mp4"])for(const ext of ["png","jpg","webp","pdf","mp4"])for(const state of ["complete","interrupted","in_progress"]){const x=ctx.inspectTransfer({state,exists:true,fileSize:120,bytesReceived:120,totalBytes:120,mime},"asset."+ext);if(state!=="complete")check("transfer-state",x==="pending",state);else if(mime==="text/html")check("transfer-state",x==="html",mime);else if(["png","jpg","webp"].includes(ext)&&!mime.startsWith("image/"))check("transfer-state",x==="type",mime);else check("transfer-state",typeof x==="string",mime);}
+const out={version:"0.7.7",scenarios:n,groups,failures:fail,passed:fail.length===0};fs.writeFileSync(path.join(b,"qa-matrix-proof.json"),JSON.stringify(out,null,2));console.log(JSON.stringify(out));if(fail.length)process.exit(1);

@@ -1,8 +1,8 @@
 function queueEligible(v){const u=urlOf(v?.url);return !!u&&bvSourceGate(v.sourceOrigin,{url:v.url,kind:v.kind,protected:false,visibleImage:v.visibleImage===true})&&validRelativePath(v.filename)&&(!v.imageFormat||(v.kind==="image"&&["png","jpeg","webp"].includes(v.imageFormat)))&&!/\.(m3u8|mpd|ts|m4s)$/i.test(u.pathname);}
-function queuePlan(existing,items,now,makeId){const jobs=existing.filter(j=>j&&j.expires>now),keys=new Set(jobs.filter(j=>["waiting","starting"].includes(j.state)).map(j=>j.url+"\n"+j.filename));const accepted=[],rejected=[];for(const v of items){if(!queueEligible(v)||jobs.length>=200){rejected.push(v.index);continue;}const k=v.url+"\n"+v.filename;if(!keys.has(k)){jobs.push({id:makeId(),url:v.url,filename:v.filename,sourceOrigin:v.sourceOrigin,kind:v.kind,visibleImage:v.visibleImage===true,sessionOnly:bvSignedImage(v),...(v.imageFormat?{imageFormat:v.imageFormat}:{}),created:now,expires:now+86400000,state:"waiting"});keys.add(k);}accepted.push(v.index);}return {jobs,accepted,rejected};}
+function queuePlan(existing,items,now,makeId){const jobs=existing.filter(j=>j&&j.expires>now),keys=new Set(jobs.filter(j=>["waiting","starting"].includes(j.state)).map(j=>j.url+"\n"+j.filename));const accepted=[],rejected=[],duplicates=[];for(const v of items){if(!queueEligible(v)||jobs.length>=200){rejected.push(v.index);continue;}const k=v.url+"\n"+v.filename;if(keys.has(k)){duplicates.push(v.index);continue;}if(!keys.has(k)){jobs.push({id:makeId(),url:v.url,filename:v.filename,sourceOrigin:v.sourceOrigin,kind:v.kind,visibleImage:v.visibleImage===true,sessionOnly:bvSignedImage(v),batchId:v.batchId||null,...(v.imageFormat?{imageFormat:v.imageFormat}:{}),created:now,expires:now+86400000,state:"waiting"});keys.add(k);}accepted.push(v.index);}return {jobs,accepted,rejected,duplicates};}
 function queueRecover(jobs,now){return jobs.filter(j=>j&&j.expires>now).map(j=>j.state==="starting"?{...j,state:"uncertain"}:j);}
 function queueNext(jobs,now){return jobs.find(j=>j.state==="waiting"&&j.expires>now)||null;}
-function queuePublic(jobs,now){return jobs.filter(j=>j.expires>now).map(({id,filename,state,created,expires})=>({id,filename,state,created,expires}));}
+function queuePublic(jobs,now){return jobs.filter(j=>j.expires>now).map(({id,filename,state,created,expires,batchId,error})=>({id,filename,state,created,expires,batchId,error}));}
 
 const QKEY="bv:pending:v1",QALARM="bv-pending",QSIGNED="bv:pending:signed:v1";let signedMemory=[];
 async function getJobs(){const x=(await api.storage.local.get(QKEY))[QKEY];let y=signedMemory;if(api.storage.session){const z=(await api.storage.session.get(QSIGNED))[QSIGNED];y=Array.isArray(z)?z:[];}return [...(Array.isArray(x)?x:[]),...y];}
@@ -17,8 +17,8 @@ async function drainPending(){
   if(!queueEligible(job)){job.state="failed";await putJobs(jobs);continue;}
   job.state="starting";await putJobs(jobs);
   let id;
-  try{id=await trackedDownload(api,{url:job.url,filename:job.filename,conflictAction:"uniquify",saveAs:false,...(job.imageFormat?{imageFormat:job.imageFormat}:{})},bvOriginProof(job.sourceOrigin,{url:job.url,kind:job.kind,protected:false,visibleImage:job.visibleImage===true}));}
-  catch{job.state="failed";await putJobs(jobs);continue;}
+  try{id=await trackedDownload(api,{url:job.url,filename:job.filename,conflictAction:"uniquify",saveAs:false,...(job.imageFormat?{imageFormat:job.imageFormat}:{})},bvOriginProof(job.sourceOrigin,{url:job.url,kind:job.kind,protected:false,visibleImage:job.visibleImage===true}),job.batchId);}
+  catch(e){job.state="failed";job.error=String(e?.message||e).slice(0,180);await putJobs(jobs);continue;}
   jobs=jobs.filter(j=>j.id!==job.id);await putJobs(jobs);slots--;
  }
 }
@@ -28,10 +28,11 @@ async function pendingMessage(m,s){
  if(m.type==="enqueue"){
   if(!popup||!Array.isArray(m.items)||m.items.length>1000||m.consent!==true)return {error:"Invalid request"};
   const tab=await api.tabs.get(m.tabId);if(tab.incognito||tab.url!==m.page)return {error:"Page changed or private tab"};
-  const fresh=await freshCandidates(m.tabId,m.page,m.documentToken);const plan=admitScanned(m.items,fresh,m.page);const authorized=plan.accepted.map(v=>{const item=fresh.find(x=>x.url===v.url),kind=item.kind;return {...v,sourceOrigin:urlOf(m.page).origin,kind,visibleImage:item.visibleImage===true,...(kind==="image"&&["png","jpeg","webp"].includes(m.format)?{imageFormat:m.format}:{})};});const r=queuePlan(queueRecover(await getJobs(),Date.now()),authorized,Date.now(),()=>crypto.randomUUID());r.rejected.push(...plan.rejected);await putJobs(r.jobs);
-  await schedulePending();try{await drainPending();}catch{ /* saved jobs remain recoverable */ }
-  return {accepted:r.accepted,rejected:r.rejected};
+  const fresh=await freshCandidates(m.tabId,m.page,m.documentToken);const plan=admitScanned(m.items,fresh,m.page);const authorized=plan.accepted.map(v=>{const item=fresh.find(x=>x.url===v.url),kind=item.kind;return {...v,sourceOrigin:urlOf(m.page).origin,kind,visibleImage:item.visibleImage===true,batchId:typeof m.batchId==="string"&&/^[a-z0-9-]{8,64}$/i.test(m.batchId)?m.batchId:null,...(kind==="image"&&["png","jpeg","webp"].includes(m.format)?{imageFormat:m.format}:{})};});const r=queuePlan(queueRecover(await getJobs(),Date.now()),authorized,Date.now(),()=>crypto.randomUUID());r.rejected.push(...plan.rejected);await putJobs(r.jobs);
+  await schedulePending();setTimeout(wakePending,0);
+  return {accepted:r.accepted,rejected:r.rejected,duplicates:r.duplicates};
  }
+ if(m.type==="queueStatus"&&popup)return {jobs:queuePublic(await getJobs(),Date.now())};
  if(!history)return {error:"Invalid sender"};
  let jobs=queueRecover(await getJobs(),Date.now());
  if(m.type==="queueCancel"){jobs=jobs.filter(j=>j.id!==m.id);await putJobs(jobs);}
