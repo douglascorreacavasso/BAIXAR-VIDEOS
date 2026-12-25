@@ -51,14 +51,14 @@ async function processBatch(m,s){
  if(!deskSender(s,api.runtime.id,api.runtime.getURL("popup.html"),m.tabId)||!Array.isArray(m.items)||m.items.length>1000)return {error:"Invalid batch sender"};
  const live=await api.tabs.get(m.tabId);if(live.url!==m.page)return {error:"Page changed"};
  const plan=admitScanned(m.items,await freshCandidates(m.tabId,m.page,m.documentToken),m.page);
- const started=[],failed=plan.rejected,deferred=[];let slots=await freeSlots();
+ const started=[],failed=plan.rejected,deferred=[],details=[];let slots=await freeSlots();
  for(const v of plan.accepted){
   if((await api.tabs.get(m.tabId)).url!==m.page){failed.push(v.index);continue;}
   if(!urlOf(v.url)||!validRelativePath(v.filename)){failed.push(v.index);continue;}
   if(slots<=0){deferred.push(v.index);continue;}
-  try{const fresh=await freshCandidates(m.tabId,m.page,m.documentToken);const item=fresh.find(x=>x.url===v.url);const format=["png","jpeg","webp"].includes(m.format)&&item?.kind==="image"?m.format:null;const id=await trackedDownload(api,{url:v.url,filename:v.filename,conflictAction:"uniquify",saveAs:false,...(format?{imageFormat:format}:{})},bvOriginProof(m.page,item));started.push({index:v.index,id});slots--;}catch{failed.push(v.index);}
+  try{const fresh=await freshCandidates(m.tabId,m.page,m.documentToken);const item=fresh.find(x=>x.url===v.url);const format=["png","jpeg","webp"].includes(m.format)&&item?.kind==="image"?m.format:null;const id=await trackedDownload(api,{url:v.url,filename:v.filename,conflictAction:"uniquify",saveAs:false,...(format?{imageFormat:format}:{})},bvOriginProof(m.page,item));started.push({index:v.index,id});slots--;}catch(e){failed.push(v.index);details.push(String(e?.message||e).slice(0,160));}
  }
- return {started,failed,deferred};
+ return {started,failed,deferred,details};
 }
 
 if(typeof importScripts==="function")importScripts("pending.js");
@@ -67,7 +67,7 @@ api.tabs.onUpdated.addListener((id,change)=>{if(change.status==='loading'||chang
 
 // Local confirmation only; no extra permission or network request.
 api.runtime.onMessage.addListener((m,s,reply)=>{if(m?.type!=="bvHealth"||s.id!==api.runtime.id||s.url!==api.runtime.getURL("instalado.html"))return false;reply({ok:true,version:api.runtime.getManifest().version});return false;});
-api.runtime.onInstalled.addListener(details=>{if(details.reason==="install"||details.reason==="update")api.tabs.create({url:api.runtime.getURL("instalado.html")}).catch(()=>{});});
+// R3: no automatic tab on installation/update; diagnostic remains available on demand.
 
 // Optional, per-tab diagnostics. No request headers, body, cookies, keys or hidden URLs are stored.
 const networkSessions=new Map();const NET_TTL=10*60*1000;
