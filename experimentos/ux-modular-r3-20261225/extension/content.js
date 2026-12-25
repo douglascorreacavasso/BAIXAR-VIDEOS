@@ -62,9 +62,28 @@ function largeVisualLink(el){
 }
 function scanImageDesk(doc,owner,add){
  for(const i of doc.querySelectorAll("img")){
-  const u=i.currentSrc||i.src,e=timingEvidence(owner,u,"image"),format=kind(u)==="image"?ext(u):e?.format;
+  const u=i.currentSrc||i.src,e=timingEvidence(owner,u,"image"),format=e?.format==="gif"?"gif":kind(u)==="image"?ext(u):e?.format;
   const label=[i.alt,i.title,i.getAttribute("aria-label")].filter(Boolean).join(" ");
   if(format)add(u,"image",i.alt?.trim()||fileTitle(u,"",""),"image."+format,{format,evidence:e?"timing":"extension",width:i.naturalWidth||null,height:i.naturalHeight||null,photo:photoEvidence(label,format),visibleImage:owner===document&&i.isConnected&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0&&!!i.getClientRects().length&&!i.closest("[hidden],[aria-hidden=true]")});
+ }
+}
+/* Real, loaded GIF backgrounds only; no synthetic CSS animation or hidden resource extraction. */
+function scanGifBackgrounds(root,owner,add){
+ if(owner!==document)return;
+ if(!owner.defaultView.performance.getEntriesByType("resource").some(e=>ext(e.name)==="gif"||String(e.contentType||"").split(";")[0].toLowerCase()==="image/gif"))return;
+ let count=0;
+ for(const el of root.querySelectorAll("*")){
+  if(++count>2500)break;
+  const bg=owner.defaultView.getComputedStyle(el).backgroundImage;
+  if(!bg||bg==="none"||!largeVisualLink(el))continue;
+  for(const match of bg.matchAll(/url\(\s*(?:"([^"]+)"|'([^']+)'|([^)]*))\s*\)/g)){
+   let u;try{u=new URL((match[1]||match[2]||match[3]).trim(),owner.baseURI).href;}catch{continue;}
+   if(!urlOf(u))continue;
+   const entries=owner.defaultView.performance.getEntriesByName(u,"resource");
+   const gif=ext(u)==="gif"||entries.some(e=>e.responseStatus===200&&String(e.contentType||"").split(";")[0].toLowerCase()==="image/gif");
+   if(!gif||!entries.some(e=>e.responseStatus===200||e.decodedBodySize>0))continue;
+   add(u,"image",el.getAttribute("aria-label")||el.title||fileTitle(u,"",""),"image.gif",{format:"gif",evidence:"loaded-background",visibleImage:true,photo:false});
+  }
  }
 }
 function scanModelDesk(doc,add){
@@ -79,7 +98,7 @@ function scanDocumentDesk(doc,add){
  for(const e of doc.querySelectorAll("object[data],embed[src],iframe[src]")){const u=e.data||e.src;if(ext(u)==="pdf")add(u,"file",fileTitle(u,"",e.title));}
 }
 let picked=null,pickedPage="",pickerStop=null;
-function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),blocked=new Set();pruneDocuments(roots);for(const doc of roots)for(const v of doc.querySelectorAll("video,audio"))if(restrictedMedia(v)){for(const u of [v.currentSrc,v.src,...[...v.querySelectorAll("source[src]")].map(s=>s.src)])if(urlOf(u))blocked.add(u);}const add=(url,k,t,hint="",meta={})=>{if(k&&urlOf(url)&&!blocked.has(url)&&map.size<1000){if(!map.has(url))map.set(url,{url,kind:k,title:t||fileTitle(url,hint,""),hint,...meta});else if(k==="image"&&map.get(url).kind==="image"){if(meta.photo===true)Object.assign(map.get(url),{photo:true,width:meta.width,height:meta.height});if(meta.visibleImage===true)Object.assign(map.get(url),{visibleImage:true,width:meta.width,height:meta.height});}}};let unsupported=0,embedded=0,encryptedCapable=0;const materials=new Map(),controls=new Map(),playlists=new Map();visibleControls=new Map();
+function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),blocked=new Set();pruneDocuments(roots);for(const doc of roots)for(const v of doc.querySelectorAll("video,audio"))if(restrictedMedia(v)){for(const u of [v.currentSrc,v.src,...[...v.querySelectorAll("source[src]")].map(s=>s.src)])if(urlOf(u))blocked.add(u);}const add=(url,k,t,hint="",meta={})=>{if(k&&urlOf(url)&&!blocked.has(url)&&map.size<1000){if(!map.has(url))map.set(url,{url,kind:k,title:t||fileTitle(url,hint,""),hint,...meta});else if(k==="image"&&map.get(url).kind==="image"){if(meta.format==="gif")Object.assign(map.get(url),{format:"gif",hint:"image.gif",evidence:meta.evidence||"extension",photo:false});else if(meta.photo===true)Object.assign(map.get(url),{photo:true,width:meta.width,height:meta.height});if(meta.visibleImage===true)Object.assign(map.get(url),{visibleImage:true,width:meta.width,height:meta.height});}}};let unsupported=0,embedded=0,encryptedCapable=0;const materials=new Map(),controls=new Map(),playlists=new Map();visibleControls=new Map();
  for(const doc of roots){
   watchDocument(doc);const owner=doc.ownerDocument||doc;const ctx=mediaContext(owner);if(doc!==owner)ctx.primary=null;
   for(const v of doc.querySelectorAll("video,audio")){if(!(v.localName==="video"?scanVideoDesk(v,ctx,add):scanAudioDesk(v,ctx,add)))unsupported++;}
@@ -109,7 +128,7 @@ function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),
    if(!controlIds.has(el))controlIds.set(el,"control-"+(++nextControlId));
    const key=controlIds.get(el);visibleControls.set(key,el);controls.set(key,{key,title:name});
   }
-  scanDocumentDesk(doc,add);scanModelDesk(doc,add);scanImageDesk(doc,owner,add);
+  scanDocumentDesk(doc,add);scanModelDesk(doc,add);scanImageDesk(doc,owner,add);scanGifBackgrounds(doc,owner,add);
  }
  return {documentToken,sketchfab:sketchfabs(roots),inspection:inspection([...map.values()]),items:[...map.values()],area:area(),title:title(),materials:[...materials.values()].filter(v=>!map.has(v.url)&&!blocked.has(v.url)),controls:[...controls.values()],playlists:[...playlists.values()],unsupported,embedded,encryptedCapable,frames:documents.length,shadowRoots:roots.length-documents.length,visual:visualStats(roots),selection:String(getSelection()||"").slice(0,100000)};
 }

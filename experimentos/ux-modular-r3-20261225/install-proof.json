@@ -1,9 +1,16 @@
 {
-  "version": "0.7.5",
-  "files": 40,
-  "active_source_byte_match": true,
-  "permanent_opera_byte_match": true,
-  "changed_files": 14,
-  "browser_activation_verified": false,
-  "browser_settings_changed": false
+  "version": "0.7.8",
+  "changed": [
+    "background.js",
+    "content.js",
+    "core.js",
+    "manifest.json",
+    "pending.js",
+    "popup.html",
+    "popup.js"
+  ],
+  "files_verified_per_target": 40,
+  "targets": 2,
+  "prior_preserved": true,
+  "activation": "Reload in Opera extensions manager; no changes to browser profile."
 }

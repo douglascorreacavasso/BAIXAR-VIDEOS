@@ -56,7 +56,7 @@ async function processBatch(m,s){
   if((await api.tabs.get(m.tabId)).url!==m.page){failed.push(v.index);continue;}
   if(!urlOf(v.url)||!validRelativePath(v.filename)){failed.push(v.index);continue;}
   if(slots<=0){deferred.push(v.index);continue;}
-  try{const fresh=await freshCandidates(m.tabId,m.page,m.documentToken);const item=fresh.find(x=>x.url===v.url);const format=["png","jpeg","webp"].includes(m.format)&&item?.kind==="image"?m.format:null;const id=await trackedDownload(api,{url:v.url,filename:v.filename,conflictAction:"uniquify",saveAs:false,...(format?{imageFormat:format}:{})},bvOriginProof(m.page,item));started.push({index:v.index,id});slots--;}catch(e){failed.push(v.index);details.push(String(e?.message||e).slice(0,160));}
+  try{const fresh=await freshCandidates(m.tabId,m.page,m.documentToken);const item=fresh.find(x=>x.url===v.url);const format=imageConversionFor(item,m.format);const id=await trackedDownload(api,{url:v.url,filename:v.filename,conflictAction:"uniquify",saveAs:false,...(format?{imageFormat:format}:{})},bvOriginProof(m.page,item));started.push({index:v.index,id});slots--;}catch(e){failed.push(v.index);details.push(String(e?.message||e).slice(0,160));}
  }
  return {started,failed,deferred,details};
 }

@@ -1,0 +1,46 @@
+{
+  "version": "0.7.8",
+  "checks": [
+    {
+      "name": "six images including GIF MIME, CSS, CDN and link",
+      "pass": true
+    },
+    {
+      "name": "five GIF labels",
+      "pass": true
+    },
+    {
+      "name": "GIF original hint",
+      "pass": true
+    },
+    {
+      "name": "visible image thumbnails",
+      "pass": true
+    },
+    {
+      "name": "all six selected",
+      "pass": true
+    },
+    {
+      "name": "batch six verified complete",
+      "pass": true
+    },
+    {
+      "name": "six real completed downloads",
+      "pass": true
+    },
+    {
+      "name": "five original .gif filenames requested despite PNG output selection",
+      "pass": true
+    },
+    {
+      "name": "five GIFs byte-identical with two frames",
+      "pass": true
+    },
+    {
+      "name": "single GIF completed",
+      "pass": true
+    }
+  ],
+  "passed": true
+}

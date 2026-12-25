@@ -6,7 +6,7 @@ function pathBasename(path){
  if(last)return last;
  // Some direct media endpoints retain a trailing slash after the file name.
  const prior=decodeName(String(path||"").replace(/\/+$/,"").split("/").pop()||"");
- return ["video","audio"].includes(typeFor(suffix(prior)))?prior:"";
+ return (["video","audio"].includes(typeFor(suffix(prior)))||suffix(prior)==="gif")?prior:"";
 }
 function basename(s){return pathBasename(urlOf(s)?.pathname||"");}
 function suffix(s){return (String(s||'').match(/\.([a-z0-9]{1,10})$/i)?.[1]||'').toLowerCase();}
@@ -18,7 +18,7 @@ function truncate(s,max){let n=0,out='';for(const c of s){const b=byteLen(c);if(
 function safe(s,f='Arquivo',max=85){let n=String(s??'').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u00ad<>:"/\\|?*\u202a-\u202e\u2066-\u2069]|[\ud800-\udfff]/gu,' ').replace(/\s+/g,' ').trim().replace(/^[. ]+|[. ]+$/g,'');n=truncate(n,max).replace(/[. ]+$/g,'');return !n||/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])\s*(\.|$)/i.test(n)?truncate(f,max):n;}
 function areaParts(area){const parts=Array.isArray(area)?area:String(area||'').split(/\s*>\s*/);const a=parts.filter(x=>String(x).trim()).map(x=>safe(x,'Geral')).slice(0,5);return a.length?a:['Geral'];}
 function fileTitle(url,hint,label){const base=basename(url);return String(hint||'').trim()|| (typeFor(suffix(base))?base:'') || String(label||'').trim() || base || 'Arquivo';}
-function pathFor(root,area,title,k,url,hint=''){const e=k==='text'?'txt':(typeFor(ext(url))?ext(url):suffix(hint)||ext(url));const end=e?'.'+e:'';const raw=String(title??'');const stem=end&&raw.toLowerCase().endsWith(end)?raw.slice(0,-end.length):raw;const name=safe(stem,'Arquivo',85-byteLen(end))+end;let dirs=[safe(root,'BAIXAR VIDEOS'),...areaParts(area)];const group=({video:'Videos',audio:'Audios',image:'Imagens',file:'Documentos',model:'Modelos 3D',text:'Textos'})[k]||'Arquivos';let result=[...dirs,group,name].join('/');if(byteLen(result)>240){const budget=Math.floor((240-byteLen(name)-byteLen(group)-dirs.length-1)/dirs.length);dirs=dirs.map(x=>safe(x,'Geral',budget));result=[...dirs,group,name].join('/');}return result;}
+function pathFor(root,area,title,k,url,hint=''){const e=k==='text'?'txt':(k==='image'&&hint==='image.gif'?'gif':(typeFor(ext(url))?ext(url):suffix(hint)||ext(url)));const end=e?'.'+e:'';const raw=String(title??'');const stem=end&&raw.toLowerCase().endsWith(end)?raw.slice(0,-end.length):raw;const name=safe(stem,'Arquivo',85-byteLen(end))+end;let dirs=[safe(root,'BAIXAR VIDEOS'),...areaParts(area)];const group=({video:'Videos',audio:'Audios',image:'Imagens',file:'Documentos',model:'Modelos 3D',text:'Textos'})[k]||'Arquivos';let result=[...dirs,group,name].join('/');if(byteLen(result)>240){const budget=Math.floor((240-byteLen(name)-byteLen(group)-dirs.length-1)/dirs.length);dirs=dirs.map(x=>safe(x,'Geral',budget));result=[...dirs,group,name].join('/');}return result;}
 function sameType(a,b){const x=ext(a.url)||suffix(a.hint),y=ext(b.url)||suffix(b.hint);return a.kind===b.kind&&(!x||x===y);}
 
 function summarizeDownload(d){
@@ -33,6 +33,8 @@ function csvCell(value){let s=String(value??"");if(/^\s*[=+\-@\t\r]/.test(s))s="
 
 /* Source authorization: only an exact, unprotected, current direct offer. Generic 3D uses its dedicated proof instead. */
 function bvPublicImageOffer(page,item){const p=urlOf(page),u=urlOf(item?.url);if(!p||!u||item?.kind!=="image"||item.visibleImage!==true||item.protected===true||u.username||u.password||u.hash)return false;const loop=x=>["localhost","127.0.0.1","[::1]"].includes(x.hostname);if(u.protocol!=="https:"&&!(loop(p)&&loop(u)))return false;const keys=new Set(["w","width","h","height","q","quality","format","fm","fit","dpr","auto","crop","v"]);for(const [k,v] of u.searchParams){if(k.toLowerCase()==="signature"){if(!v||v.length>2048||!/^[a-z0-9._~+\/=-]+$/i.test(v))return false;continue;}if(!keys.has(k.toLowerCase())||v.length>40||!/^[a-z0-9.,_-]+$/i.test(v))return false;}return true;}
+function gifImage(item){return item?.kind==="image"&&(item.format==="gif"||ext(item.url)==="gif"||suffix(item.hint)==="gif");}
+function imageConversionFor(item,format){return item?.kind==="image"&&!gifImage(item)&&["png","jpeg","webp"].includes(format)?format:null;}
 function bvSignedImage(item){const u=urlOf(item?.url);return item?.kind==="image"&&!!u&&[...u.searchParams.keys()].some(k=>k.toLowerCase()==="signature");}
 function bvSourceGate(page,item){
  const p=urlOf(page),u=urlOf(item?.url);
@@ -70,6 +72,7 @@ function inspectTransfer(d,label){
  const mime=String(d.mime||"").split(";")[0].trim().toLowerCase();
  if(e&& !["html","htm"].includes(e)&&["text/html","application/xhtml+xml"].includes(mime))return "html";
  if(/^(png|jpg|jpeg|webp|gif|avif|bmp|svg|ico)$/.test(e)&&mime&&!mime.startsWith("image/")&&mime!=="application/octet-stream")return "type";
+ if(e==="gif"&&mime&&!["image/gif","application/octet-stream","binary/octet-stream"].includes(mime))return "type";
  if(e==="pdf"&&mime&&!["application/pdf","application/octet-stream","binary/octet-stream","application/x-pdf"].includes(mime))return "type";
  if(/^(mp4|webm|mkv|mov|m4v|ogv)$/.test(e)&&mime&&!mime.startsWith("video/")&&!["application/octet-stream","binary/octet-stream","application/mp4","application/x-matroska"].includes(mime))return "type";
  return "unverified";

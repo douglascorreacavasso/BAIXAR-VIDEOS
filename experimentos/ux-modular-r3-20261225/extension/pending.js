@@ -28,7 +28,7 @@ async function pendingMessage(m,s){
  if(m.type==="enqueue"){
   if(!popup||!Array.isArray(m.items)||m.items.length>1000||m.consent!==true)return {error:"Invalid request"};
   const tab=await api.tabs.get(m.tabId);if(tab.incognito||tab.url!==m.page)return {error:"Page changed or private tab"};
-  const fresh=await freshCandidates(m.tabId,m.page,m.documentToken);const plan=admitScanned(m.items,fresh,m.page);const authorized=plan.accepted.map(v=>{const item=fresh.find(x=>x.url===v.url),kind=item.kind;return {...v,sourceOrigin:urlOf(m.page).origin,kind,visibleImage:item.visibleImage===true,batchId:typeof m.batchId==="string"&&/^[a-z0-9-]{8,64}$/i.test(m.batchId)?m.batchId:null,...(kind==="image"&&["png","jpeg","webp"].includes(m.format)?{imageFormat:m.format}:{})};});const r=queuePlan(queueRecover(await getJobs(),Date.now()),authorized,Date.now(),()=>crypto.randomUUID());r.rejected.push(...plan.rejected);await putJobs(r.jobs);
+  const fresh=await freshCandidates(m.tabId,m.page,m.documentToken);const plan=admitScanned(m.items,fresh,m.page);const authorized=plan.accepted.map(v=>{const item=fresh.find(x=>x.url===v.url),kind=item.kind;return {...v,sourceOrigin:urlOf(m.page).origin,kind,visibleImage:item.visibleImage===true,batchId:typeof m.batchId==="string"&&/^[a-z0-9-]{8,64}$/i.test(m.batchId)?m.batchId:null,...(imageConversionFor(item,m.format)?{imageFormat:imageConversionFor(item,m.format)}:{})};});const r=queuePlan(queueRecover(await getJobs(),Date.now()),authorized,Date.now(),()=>crypto.randomUUID());r.rejected.push(...plan.rejected);await putJobs(r.jobs);
   await schedulePending();setTimeout(wakePending,0);
   return {accepted:r.accepted,rejected:r.rejected,duplicates:r.duplicates};
  }
