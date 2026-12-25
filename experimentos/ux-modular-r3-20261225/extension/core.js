@@ -35,15 +35,21 @@ function csvCell(value){let s=String(value??"");if(/^\s*[=+\-@\t\r]/.test(s))s="
 function bvPublicImageOffer(page,item){const p=urlOf(page),u=urlOf(item?.url);if(!p||!u||item?.kind!=="image"||item.visibleImage!==true||item.protected===true||u.username||u.password||u.hash)return false;const loop=x=>["localhost","127.0.0.1","[::1]"].includes(x.hostname);if(u.protocol!=="https:"&&!(loop(p)&&loop(u)))return false;const keys=new Set(["w","width","h","height","q","quality","format","fm","fit","dpr","auto","crop","v"]);for(const [k,v] of u.searchParams){if(k.toLowerCase()==="signature"){if(!v||v.length>2048||!/^[a-z0-9._~+\/=-]+$/i.test(v))return false;continue;}if(!keys.has(k.toLowerCase())||v.length>40||!/^[a-z0-9.,_-]+$/i.test(v))return false;}return true;}
 function gifImage(item){return item?.kind==="image"&&(item.format==="gif"||ext(item.url)==="gif"||suffix(item.hint)==="gif");}
 function imageConversionFor(item,format){return item?.kind==="image"&&!gifImage(item)&&["png","jpeg","webp"].includes(format)?format:null;}
-function bvSignedImage(item){const u=urlOf(item?.url);return item?.kind==="image"&&!!u&&[...u.searchParams.keys()].some(k=>k.toLowerCase()==="signature");}
+function bvAnimatedOffer(page,item){
+ const p=urlOf(page),u=urlOf(item?.url);
+ if(!p||!u||item?.kind!=="video"||item.animatedPreview!==true||item.visibleVideo!==true||item.protected===true||!["mp4","webm","ogv","mov","m4v"].includes(item.format||ext(item.url)))return false;
+ // Same exact URL, ordinary loaded direct media; no credential/stream URL reconstruction.
+ return bvPublicImageOffer(page,{url:item.url,kind:"image",visibleImage:true,protected:false});
+}
+function bvSignedImage(item){const u=urlOf(item?.url);return (item?.kind==="image"||item?.kind==="video"&&item.animatedPreview===true)&&!!u&&[...u.searchParams.keys()].some(k=>k.toLowerCase()==="signature");}
 function bvSourceGate(page,item){
  const p=urlOf(page),u=urlOf(item?.url);
  if(!p||!u||item.protected===true||u.username||u.password||u.hash)return false;
  if(item.kind==="model"||kind(item.url)==="model"||/\.(m3u8|mpd|ts|m4s)$/i.test(u.pathname))return false;
- if(p.origin!==u.origin||u.search){return bvPublicImageOffer(page,item);}
+ if(p.origin!==u.origin||u.search){return bvPublicImageOffer(page,item)||bvAnimatedOffer(page,item);}
  return ["video","audio","image","file"].includes(item.kind);
 }
-function bvOriginProof(page,item){if(!bvSourceGate(page,item))throw Error("Origem/oferta nao autorizada; use a pagina oficial.");return {page,item:{url:item.url,kind:item.kind,protected:false,visibleImage:item.visibleImage===true}};}
+function bvOriginProof(page,item){if(!bvSourceGate(page,item))throw Error("Origem/oferta nao autorizada; use a pagina oficial.");return {page,item:{url:item.url,kind:item.kind,protected:false,visibleImage:item.visibleImage===true,animatedPreview:item.animatedPreview===true,visibleVideo:item.visibleVideo===true,format:item.format}};}
 const BV_LIMIT=16*1024*1024;
 async function bvAuthorizedBytes(options,proof){
  if(!proof||proof.item?.url!==options.url||!bvSourceGate(proof.page,proof.item))throw Error("Origem/oferta nao autorizada.");
@@ -61,7 +67,7 @@ async function bvAuthorizedBytes(options,proof){
 }
 
 // Store only browser download IDs and relative labels, never media URLs or TXT contents.
-async function trackedDownload(api,options,proof,batchId=null){const remote=urlOf(options.url);if(remote&&proof&&proof.item?.url===options.url&&bvSourceGate(proof.page,proof.item)&&bvPublicImageOffer(proof.page,proof.item)&&!options.imageFormat){/* Explicit public image from the live page, original file via normal browser download. No request rewriting, no bypass. */}else if(remote){const result=await bvAuthorizedBytes(options,proof);if(options.imageFormat){const {imageFormat,...safe}=options;const out=await bvConvertImage(result.url,imageFormat);options={...safe,filename:safe.filename.replace(/\.[^./\\]+$/i,"")+"."+(imageFormat==="jpeg"?"jpg":imageFormat),url:out};}else options={...options,url:result.url};}else if(!String(options.url||"").startsWith("data:"))throw Error("Unsupported download source");const id=await api.downloads.download(options);try{await api.storage.local.set({["bv:download:"+id]:{id,at:Date.now(),label:options.filename||"Arquivo",sourceOrigin:remote?.origin||null,gateVersion:1,...(batchId?{batchId}:{})}});}catch(e){console.warn("BAIXAR VIDEOS: download started, history storage failed",e);}return id;}
+async function trackedDownload(api,options,proof,batchId=null){const remote=urlOf(options.url),sourceKey=remote?await downloadSourceKey(options.url):null,conversion=options.imageFormat||null;let sourceBytes=null;if(remote&&proof&&proof.item?.url===options.url&&bvSourceGate(proof.page,proof.item)&&(bvPublicImageOffer(proof.page,proof.item)||bvAnimatedOffer(proof.page,proof.item))&&!options.imageFormat){/* Explicit public image from the live page, original file via normal browser download. No request rewriting, no bypass. */}else if(remote){const result=await bvAuthorizedBytes(options,proof);sourceBytes=result.n;if(options.imageFormat){const {imageFormat,...safe}=options;const out=await bvConvertImage(result.url,imageFormat);options={...safe,filename:safe.filename.replace(/\.[^./\\]+$/i,"")+"."+(imageFormat==="jpeg"?"jpg":imageFormat),url:out};}else options={...options,url:result.url};}else if(!String(options.url||"").startsWith("data:"))throw Error("Unsupported download source");const id=await api.downloads.download(options);try{await api.storage.local.set({["bv:download:"+id]:{id,at:Date.now(),label:options.filename||"Arquivo",sourceOrigin:remote?.origin||null,gateVersion:1,...(sourceKey?{sourceKey,sourceBytes,conversion}:{}),...(batchId?{batchId}:{})}});}catch(e){console.warn("BAIXAR VIDEOS: download started, history storage failed",e);}return id;}
 
 function inspectTransfer(d,label){
  if(!d||d.exists===false)return "missing";
@@ -76,6 +82,31 @@ function inspectTransfer(d,label){
  if(e==="pdf"&&mime&&!["application/pdf","application/octet-stream","binary/octet-stream","application/x-pdf"].includes(mime))return "type";
  if(/^(mp4|webm|mkv|mov|m4v|ogv)$/.test(e)&&mime&&!mime.startsWith("video/")&&!["application/octet-stream","binary/octet-stream","application/mp4","application/x-matroska"].includes(mime))return "type";
  return "unverified";
+}
+async function downloadSourceKey(url){const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(String(url)));return [...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function targetDownloadPath(root,area,item,format){
+ const original=pathFor(root,area,item.title,item.kind,item.url,item.hint),conversion=imageConversionFor(item,format);
+ return conversion?original.replace(/\.[^./\\]+$/i,"")+"."+(conversion==="jpeg"?"jpg":conversion):original;
+}
+function downloadPathEqual(actual,expected){
+ const a=String(actual||"").replace(/\\/g,"/").toLowerCase(),b=String(expected||"").replace(/\\/g,"/").toLowerCase();
+ return !!b&&(a===b||a.endsWith("/"+b));
+}
+function existingDownloadMatch(d,record,item,expected,sourceKey,bytes,conversion){
+ if(!d||d.state!=="complete"||d.exists!==true||!Number.isSafeInteger(d.fileSize)||d.fileSize<=0||["missing","pending","empty","short","type","html"].includes(inspectTransfer(d,record?.label||d.filename)))return false;
+ if(!downloadPathEqual(record?.label||d.filename,expected))return false;
+ if(record?.sourceKey!==sourceKey&&d.url!==item.url)return false;
+ if(Number.isSafeInteger(bytes)&&bytes>0){
+  const originalSize=conversion?record?.sourceBytes:d.fileSize;
+  if(originalSize!==bytes)return false;
+ }
+ return true;
+}
+function folderFileMatch(file,item,expected,bytes){
+ if(!Number.isSafeInteger(bytes)||bytes<=0||file.size!==bytes)return false;
+ const a=String(file.webkitRelativePath||file.name||"").replace(/\\/g,"/").toLowerCase(),b=String(expected||"").toLowerCase();
+ // A user-selected folder can be the download root or the media subfolder; still require folder and final name.
+ return a.includes("/")&&(a===b||b.endsWith("/"+a));
 }
 function selectionPlan(items,selected){const seen=new Set(),out=[];for(const v of items){if(v&&typeof v.url==="string"&&selected.has(v.url)&&!seen.has(v.url)){seen.add(v.url);out.push(v);}}return out;}
 function canRetryAuto(d){if(!d)return true;if(d.state==="interrupted"){return !["USER_CANCELED","USER_SHUTDOWN","FILE_BLOCKED","FILE_VIRUS_INFECTED","SERVER_FORBIDDEN","SERVER_UNAUTHORIZED","FILE_SECURITY_CHECK_FAILED"].includes(d.error);}return d.state==="complete"&&d.exists===false;}
@@ -409,12 +440,12 @@ function photoEvidence(label,format){
  return /^(jpg|jpeg|png|webp|avif|heic|tif|tiff)$/.test(String(format||"").toLowerCase())&&/\b(foto(?:grafia)?s?|photographs?|photos?|portrait|retrato)\b/i.test(String(label||"").normalize("NFD").replace(/[\u0300-\u036f]/g,""));
 }
 function deskMatches(item,desk){
- return !!item&&!item.protected&&(desk==="all"||desk==="photo"?desk==="all"||item.kind==="image"&&item.photo===true:item.kind===desk);
+ return !!item&&!item.protected&&(desk==="all"||desk==="photo"?desk==="all"||item.kind==="image"&&item.photo===true:item.kind===desk||desk==="image"&&item.animatedPreview===true&&item.kind==="video");
 }
 function deskInventory(scan,hidden=new Set()){
  const items=(scan?.items||[]).filter(v=>deskMatches(v,"all")&&!hidden.has(v.url));
  const result={all:items.length,video:0,audio:0,image:0,photo:0,file:0,model:0};
- for(const item of items){if(Object.hasOwn(result,item.kind)&&item.kind!=="all"&&item.kind!=="photo")result[item.kind]++;if(deskMatches(item,"photo"))result.photo++;}
+ for(const item of items){if(Object.hasOwn(result,item.kind)&&item.kind!=="all"&&item.kind!=="photo")result[item.kind]++;if(deskMatches(item,"photo"))result.photo++;if(item.kind==="video"&&item.animatedPreview===true)result.image++;}
  return result;
 }
 function declaredPlaylist(url,page,explicit){

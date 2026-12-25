@@ -29,3 +29,5 @@ html:has(body.wideDesk),body.wideDesk{width:100vw;min-width:0;height:100vh;max-w
 #batchConsentDialog{max-width:min(510px,90vw);background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:16px}#batchConsentDialog::backdrop{background:rgba(0,0,0,.58)}#batchConsentDialog h2{margin:0 0 10px;font-size:1.15rem}#batchConsentDialog .row button{flex:1}
 
 #batchStatus{flex:0 0 100%;font-size:12px;line-height:1.45;padding:7px 4px 2px;border-top:1px solid var(--border);color:var(--text);overflow-wrap:anywhere}
+
+#duplicateTools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 0}#duplicateTools #downloadedNote{flex:1 1 130px;min-width:0}#duplicateTools label{flex:0 0 auto;white-space:nowrap;margin:0}#duplicateTools button{flex:0 0 auto;width:auto;min-width:0;padding:6px 10px}#duplicateTools input[hidden]{display:none!important}

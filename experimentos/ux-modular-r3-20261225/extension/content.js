@@ -8,6 +8,7 @@ function timingEvidence(doc,url,tag){try{return bestEvidence(doc.defaultView.per
 function restrictedMedia(v){return !!(v.mediaKeys||encrypted.has(v)||v.srcObject||v.controlsList?.contains("nodownload")||String(v.getAttribute("controlslist")||"").toLowerCase().split(/\s+/).includes("nodownload"));}
 function mediaContext(doc){const elements=[...doc.querySelectorAll("video,audio")];const weights=elements.map(v=>{try{const r=v.getBoundingClientRect();return {kind:v.localName,visible:!!v.getClientRects().length,area:r.width*r.height};}catch{return {kind:v.localName,visible:false,area:0};}});return {primary:elements[dominantMediaIndex(weights)],heading:doc.querySelector("main h1,article h1,h1")?.textContent||"",page:doc.querySelector('meta[property="og:title"]')?.content||doc.title||""};}
 function mediaTitle(v,url,ctx){ctx=ctx||mediaContext(v.ownerDocument);const a=v.closest("article"),fig=v.closest("figure");const local=a&&a.querySelectorAll("video,audio").length===1?a.querySelector("h1,h2,h3")?.textContent:"";return pickTitle({element:[v.getAttribute("title"),v.getAttribute("aria-label")].find(meaningfulTitle),caption:fig?.querySelector("figcaption")?.textContent,heading:local||(ctx.primary===v?ctx.heading:""),primary:ctx.primary===v,page:ctx.page,fallback:fileTitle(url,"","")});}
+function animatedPreview(v){return v.localName==="video"&&!restrictedMedia(v)&&(v.muted||v.defaultMuted)&&(v.loop||v.autoplay)&&(!Number.isFinite(v.duration)||v.duration<=30)&&largeVisualLink(v);}
 function media(v,ctx){
  const tag=v.localName;if(restrictedMedia(v))return null;
  const url=v.currentSrc||v.src||"";if(!urlOf(url))return null;
@@ -15,8 +16,8 @@ function media(v,ctx){
  const evidence=timingEvidence(v.ownerDocument,url,tag);
  const declared=source?.type||"";
  const format=directMediaFormat(url,tag,declared||evidence?.mime||"");if(!format)return null;
- const poster=tag==="video"?urlOf(v.poster):null;
- return {url,kind:tag,format,evidence:declared?"source":evidence?"timing":"extension",...mediaTitle(v,url,ctx),protected:false,poster:poster?.href||null,height:tag==="video"&&v.videoHeight>0?v.videoHeight:null,duration:Number.isFinite(v.duration)?v.duration:null};
+ const poster=tag==="video"?urlOf(v.poster):null;const animated=animatedPreview(v);
+ return {url,kind:tag,format,evidence:declared?"source":evidence?"timing":"extension",bytes:observedBytes(v.ownerDocument,url),...mediaTitle(v,url,ctx),protected:false,animatedPreview:animated,visibleVideo:animated&&v.readyState>=2&&v.ownerDocument===document,width:animated&&v.videoWidth>0?v.videoWidth:null,poster:poster?.href||null,height:tag==="video"&&v.videoHeight>0?v.videoHeight:null,duration:Number.isFinite(v.duration)?v.duration:null};
 }
 function largeVisual(el){try{const r=el.getBoundingClientRect(),style=el.ownerDocument.defaultView.getComputedStyle(el);return visualEligible(r.width,r.height,!!el.getClientRects().length&&style.visibility==="visible"&&style.display!=="none"&&style.opacity!=="0"&&!el.closest('[hidden],[aria-hidden="true"]'));}catch{return false;}}
 function visualStats(roots){
@@ -60,11 +61,12 @@ function largeVisualLink(el){
   return true;
  }catch{return false;}
 }
+function observedBytes(doc,url){try{const entries=doc.defaultView.performance.getEntriesByName(url,"resource");for(let i=entries.length-1;i>=0;i--){const e=entries[i];if(e.responseStatus===200&&Number.isSafeInteger(e.decodedBodySize)&&e.decodedBodySize>0)return e.decodedBodySize;}}catch{}return null;}
 function scanImageDesk(doc,owner,add){
  for(const i of doc.querySelectorAll("img")){
   const u=i.currentSrc||i.src,e=timingEvidence(owner,u,"image"),format=e?.format==="gif"?"gif":kind(u)==="image"?ext(u):e?.format;
   const label=[i.alt,i.title,i.getAttribute("aria-label")].filter(Boolean).join(" ");
-  if(format)add(u,"image",i.alt?.trim()||fileTitle(u,"",""),"image."+format,{format,evidence:e?"timing":"extension",width:i.naturalWidth||null,height:i.naturalHeight||null,photo:photoEvidence(label,format),visibleImage:owner===document&&i.isConnected&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0&&!!i.getClientRects().length&&!i.closest("[hidden],[aria-hidden=true]")});
+  if(format)add(u,"image",i.alt?.trim()||fileTitle(u,"",""),"image."+format,{format,evidence:e?"timing":"extension",width:i.naturalWidth||null,height:i.naturalHeight||null,bytes:observedBytes(owner,u),photo:photoEvidence(label,format),visibleImage:owner===document&&i.isConnected&&i.complete&&i.naturalWidth>0&&i.naturalHeight>0&&!!i.getClientRects().length&&!i.closest("[hidden],[aria-hidden=true]")});
  }
 }
 /* Real, loaded GIF backgrounds only; no synthetic CSS animation or hidden resource extraction. */
@@ -98,10 +100,10 @@ function scanDocumentDesk(doc,add){
  for(const e of doc.querySelectorAll("object[data],embed[src],iframe[src]")){const u=e.data||e.src;if(ext(u)==="pdf")add(u,"file",fileTitle(u,"",e.title));}
 }
 let picked=null,pickedPage="",pickerStop=null;
-function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),blocked=new Set();pruneDocuments(roots);for(const doc of roots)for(const v of doc.querySelectorAll("video,audio"))if(restrictedMedia(v)){for(const u of [v.currentSrc,v.src,...[...v.querySelectorAll("source[src]")].map(s=>s.src)])if(urlOf(u))blocked.add(u);}const add=(url,k,t,hint="",meta={})=>{if(k&&urlOf(url)&&!blocked.has(url)&&map.size<1000){if(!map.has(url))map.set(url,{url,kind:k,title:t||fileTitle(url,hint,""),hint,...meta});else if(k==="image"&&map.get(url).kind==="image"){if(meta.format==="gif")Object.assign(map.get(url),{format:"gif",hint:"image.gif",evidence:meta.evidence||"extension",photo:false});else if(meta.photo===true)Object.assign(map.get(url),{photo:true,width:meta.width,height:meta.height});if(meta.visibleImage===true)Object.assign(map.get(url),{visibleImage:true,width:meta.width,height:meta.height});}}};let unsupported=0,embedded=0,encryptedCapable=0;const materials=new Map(),controls=new Map(),playlists=new Map();visibleControls=new Map();
+function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),blocked=new Set();pruneDocuments(roots);for(const doc of roots)for(const v of doc.querySelectorAll("video,audio"))if(restrictedMedia(v)){for(const u of [v.currentSrc,v.src,...[...v.querySelectorAll("source[src]")].map(s=>s.src)])if(urlOf(u))blocked.add(u);}const add=(url,k,t,hint="",meta={})=>{if(k&&urlOf(url)&&!blocked.has(url)&&map.size<1000){if(!map.has(url))map.set(url,{url,kind:k,title:t||fileTitle(url,hint,""),hint,...meta});else if(k==="image"&&map.get(url).kind==="image"){if(meta.format==="gif")Object.assign(map.get(url),{format:"gif",hint:"image.gif",evidence:meta.evidence||"extension",photo:false});else if(meta.photo===true)Object.assign(map.get(url),{photo:true,width:meta.width,height:meta.height});if(meta.visibleImage===true)Object.assign(map.get(url),{visibleImage:true,width:meta.width,height:meta.height});}}};let unsupported=0,animatedWithoutDirect=0,embedded=0,encryptedCapable=0;const materials=new Map(),controls=new Map(),playlists=new Map();visibleControls=new Map();
  for(const doc of roots){
   watchDocument(doc);const owner=doc.ownerDocument||doc;const ctx=mediaContext(owner);if(doc!==owner)ctx.primary=null;
-  for(const v of doc.querySelectorAll("video,audio")){if(!(v.localName==="video"?scanVideoDesk(v,ctx,add):scanAudioDesk(v,ctx,add)))unsupported++;}
+  for(const v of doc.querySelectorAll("video,audio")){if(!(v.localName==="video"?scanVideoDesk(v,ctx,add):scanAudioDesk(v,ctx,add))){unsupported++;if(animatedPreview(v))animatedWithoutDirect++;}}
   for(const frame of doc.querySelectorAll("iframe,frame")){
    let accessible=false;try{accessible=documents.includes(frame.contentDocument);}catch{}
    if(accessible||!urlOf(frame.src))continue;
@@ -130,7 +132,7 @@ function scan(){const map=new Map(),documents=docs(),roots=openRoots(documents),
   }
   scanDocumentDesk(doc,add);scanModelDesk(doc,add);scanImageDesk(doc,owner,add);scanGifBackgrounds(doc,owner,add);
  }
- return {documentToken,sketchfab:sketchfabs(roots),inspection:inspection([...map.values()]),items:[...map.values()],area:area(),title:title(),materials:[...materials.values()].filter(v=>!map.has(v.url)&&!blocked.has(v.url)),controls:[...controls.values()],playlists:[...playlists.values()],unsupported,embedded,encryptedCapable,frames:documents.length,shadowRoots:roots.length-documents.length,visual:visualStats(roots),selection:String(getSelection()||"").slice(0,100000)};
+ return {documentToken,sketchfab:sketchfabs(roots),inspection:inspection([...map.values()]),items:[...map.values()],area:area(),title:title(),materials:[...materials.values()].filter(v=>!map.has(v.url)&&!blocked.has(v.url)),controls:[...controls.values()],playlists:[...playlists.values()],unsupported,animatedWithoutDirect,embedded,encryptedCapable,frames:documents.length,shadowRoots:roots.length-documents.length,visual:visualStats(roots),selection:String(getSelection()||"").slice(0,100000)};
 }
 const ports=new Set(),watched=new Map();let changeTimer=null,badgeTimer=null,badgeEnabled=false,lastBadge=null,lastBadgeAt=0,lastBadgePage="";
 function notify(){scheduleBadge();if(!ports.size||changeTimer!==null)return;changeTimer=setTimeout(()=>{changeTimer=null;for(const p of ports){try{p.postMessage({type:"bvChanged"});}catch{ports.delete(p);}}},120);}

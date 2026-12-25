@@ -1,9 +1,10 @@
 {
-  "version": "0.7.8",
+  "version": "0.7.9",
   "changed": [
-    "background.js",
     "content.js",
     "core.js",
+    "desk-r3.css",
+    "desk-r3.js",
     "manifest.json",
     "pending.js",
     "popup.html",
@@ -12,5 +13,5 @@
   "files_verified_per_target": 40,
   "targets": 2,
   "prior_preserved": true,
-  "activation": "Reload in Opera extensions manager; no changes to browser profile."
+  "activation": "Reload in Opera extensions manager; no browser profile changes."
 }

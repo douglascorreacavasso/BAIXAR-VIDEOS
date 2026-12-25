@@ -1,0 +1,78 @@
+{
+  "version": "0.7.9",
+  "checks": [
+    {
+      "name": "images + true GIF + direct mini video",
+      "pass": true
+    },
+    {
+      "name": "direct animated preview eligible",
+      "pass": true
+    },
+    {
+      "name": "blob recognized without pretending downloadable",
+      "pass": true
+    },
+    {
+      "name": "same clip appears in Videos",
+      "pass": true
+    },
+    {
+      "name": "completed pin automatically hidden",
+      "pass": true
+    },
+    {
+      "name": "show downloaded override",
+      "pass": true
+    },
+    {
+      "name": "different URL with same title not hidden",
+      "pass": true
+    },
+    {
+      "name": "returning previously downloaded pin stays hidden",
+      "pass": true
+    },
+    {
+      "name": "explicit folder matching exact name and current bytes",
+      "pass": true
+    },
+    {
+      "name": "select all picks only remaining GIF and mini video",
+      "pass": true
+    },
+    {
+      "name": "compact toolbar fits 620px",
+      "pass": true
+    },
+    {
+      "name": "mixed GIF+MP4 batch completed",
+      "pass": true
+    },
+    {
+      "name": "completed batch removed from list",
+      "pass": true
+    },
+    {
+      "name": "actual three completed downloads",
+      "pass": true
+    },
+    {
+      "name": "MP4 and GIF byte identical",
+      "pass": true
+    },
+    {
+      "name": "history persists across reopened extension",
+      "pass": true
+    },
+    {
+      "name": "isolated pin record identified",
+      "pass": true
+    },
+    {
+      "name": "deleted original becomes downloadable again",
+      "pass": true
+    }
+  ],
+  "passed": true
+}

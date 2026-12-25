@@ -20,11 +20,11 @@ function configureResolutions(items,category){
  for(const [w,h] of keys)sel.add(new Option(w+" × "+h+" ("+(w*h/1e6).toFixed(2)+" MP)",w+"x"+h));
  sel.value=keys.some(d=>d.join("x")===last)?last:"";
 }
-function visibleDeskItems(){return filtered(deskScope(data,$("filter").value).filter(v=>bvSourceGate(tab?.url,v)),$("filter").value,$("search").value,hidden);}
+function visibleDeskItems(){return filtered(deskScope(data,$("filter").value).filter(v=>bvSourceGate(tab?.url,v)),$("filter").value,$("search").value,listHidden());}
 function syncDeskSelection(){
  const all=document.getElementById("selectAllDesk");
  if(!all)return;
- const shown=visibleDeskItems(),count=shown.filter(v=>selected.has(v.url)).length;const allDetected=filtered(deskScope(data,$("filter").value),$("filter").value,$("search").value,hidden).length;
+ const shown=visibleDeskItems(),count=shown.filter(v=>selected.has(v.url)).length;const allDetected=filtered(deskScope(data,$("filter").value),$("filter").value,$("search").value,listHidden()).length;
  all.disabled=!shown.length;all.checked=shown.length>0&&count===shown.length;all.indeterminate=count>0&&count<shown.length;
  $("selectionCount").textContent=count+" / "+shown.length+" selecionados"+(allDetected>shown.length?" · "+(allDetected-shown.length)+" somente referência":"")+(selected.size>count?" ("+(selected.size-count)+" fora do filtro)":"");
  $("quickBatch").disabled=!count||submitting;$("queueDesk").disabled=!count||submitting;
