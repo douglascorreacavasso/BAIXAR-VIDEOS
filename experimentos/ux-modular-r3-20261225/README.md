@@ -31,3 +31,7 @@ A pasta de código é extension/. Para instalação existente descompactada, pre
 
 ## Conversor MP4 local verificado
 O conversor existente explícito recebe arquivos locais autorizados. Num perfil Edge isolado, WebM VP9 de 320×240, 4.000 s, sem áudio, foi convertido para contêiner MP4 real, verificado por reprodução e FFprobe: VP9, 320×240, 4.001 s, 127874 bytes, sem áudio. O resultado não é garantia de compatibilidade H.264 universal. O manifesto não tem host nativeMessaging nem contrato com o FFmpeg desktop; conversão automática durante a transferência em plano de fundo continua indisponível. Originais preservados.
+
+
+## Revisão independente RIP — acessibilidade
+Corrigidos os seis controles relacionados a cinco apontamentos únicos: Atualizar resultados e Pesquisar na lista têm nomes distintos; Alternar tema, Fechar prévia, Prévia anterior e Próxima prévia não são mais nomeados apenas por símbolos. Nomes acessíveis também traduzidos para inglês. Teste em Chromium/Edge MV3 isolado: consultas por função/nome exato retornaram um controle cada; pesquisar abriu e fechou campo, tema alternou, navegação anterior/próxima funcionou e prévia de imagem e texto fecharam; nenhuma exceção JavaScript. Evidência ARIA sanitizada local em rip-aria-fix.json.
