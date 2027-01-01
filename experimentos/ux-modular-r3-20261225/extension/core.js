@@ -15,7 +15,8 @@ function typeFor(e){if(/^(mp4|webm|ogv|mov|m4v|mkv)$/.test(e))return 'video';if(
 function kind(s,explicit=false,hint=''){if(!urlOf(s))return null;return typeFor(ext(s))||typeFor(suffix(hint))||(explicit?'file':null);}
 function byteLen(s){let n=0;for(const c of s){const p=c.codePointAt(0);n+=p<128?1:p<2048?2:p<65536?3:4;}return n;}
 function truncate(s,max){let n=0,out='';for(const c of s){const b=byteLen(c);if(n+b>max)break;out+=c;n+=b;}return out;}
-function safe(s,f='Arquivo',max=85){let n=String(s??'').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u00ad<>:"/\\|?*\u202a-\u202e\u2066-\u2069]|[\ud800-\udfff]/gu,' ').replace(/\s+/g,' ').trim().replace(/^[. ]+|[. ]+$/g,'');n=truncate(n,max).replace(/[. ]+$/g,'');return !n||/^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])\s*(\.|$)/i.test(n)?truncate(f,max):n;}
+function winReserved(s){return /^(?:con|prn|aux|nul|conin\$|conout\$|clock\$|com[0-9¹²³]|lpt[0-9¹²³])\s*(?:\.|$)/i.test(s);}
+function safe(s,f='Arquivo',max=85){let n=String(s??'').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u00ad<>:"/\\|?*\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufdd0-\ufdef\ufeff\ufffe\uffff]|[\ud800-\udfff]/gu,' ').replace(/\s+/gu,' ').trim().replace(/^[. ]+|[. ]+$/g,'');n=truncate(n,max).replace(/[. ]+$/g,'');return !n||winReserved(n)?truncate(f,max):n;}
 function areaParts(area){const parts=Array.isArray(area)?area:String(area||'').split(/\s*>\s*/);const a=parts.filter(x=>String(x).trim()).map(x=>safe(x,'Geral')).slice(0,5);return a.length?a:['Geral'];}
 function fileTitle(url,hint,label){const base=basename(url);return String(hint||'').trim()|| (typeFor(suffix(base))?base:'') || String(label||'').trim() || base || 'Arquivo';}
 function pathFor(root,area,title,k,url,hint=''){const e=k==='text'?'txt':(k==='image'&&hint==='image.gif'?'gif':(typeFor(ext(url))?ext(url):suffix(hint)||ext(url)));const end=e?'.'+e:'';const raw=String(title??'');const stem=end&&raw.toLowerCase().endsWith(end)?raw.slice(0,-end.length):raw;const name=safe(stem,'Arquivo',85-byteLen(end))+end;let dirs=[safe(root,'BAIXAR VIDEOS'),...areaParts(area)];const group=({video:'Videos',audio:'Audios',image:'Imagens',file:'Documentos',model:'Modelos 3D',text:'Textos'})[k]||'Arquivos';let result=[...dirs,group,name].join('/');if(byteLen(result)>240){const budget=Math.floor((240-byteLen(name)-byteLen(group)-dirs.length-1)/dirs.length);dirs=dirs.map(x=>safe(x,'Geral',budget));result=[...dirs,group,name].join('/');}return result;}
@@ -32,7 +33,7 @@ function selectTracked(store,limit=100){return Object.entries(store).filter(([k,
 function csvCell(value){let s=String(value??"");if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 
 /* Source authorization: only an exact, unprotected, current direct offer. Generic 3D uses its dedicated proof instead. */
-function bvPublicImageOffer(page,item){const p=urlOf(page),u=urlOf(item?.url);if(!p||!u||item?.kind!=="image"||item.visibleImage!==true||item.protected===true||u.username||u.password||u.hash)return false;const loop=x=>["localhost","127.0.0.1","[::1]"].includes(x.hostname);if(u.protocol!=="https:"&&!(loop(p)&&loop(u)))return false;const keys=new Set(["w","width","h","height","q","quality","format","fm","fit","dpr","auto","crop","v"]);for(const [k,v] of u.searchParams){if(k.toLowerCase()==="signature"){if(!v||v.length>2048||!/^[a-z0-9._~+\/=-]+$/i.test(v))return false;continue;}if(!keys.has(k.toLowerCase())||v.length>40||!/^[a-z0-9.,_-]+$/i.test(v))return false;}return true;}
+function bvPublicImageOffer(page,item){const p=urlOf(page),u=urlOf(item?.url);if(!p||!u||item?.kind!=="image"||item.visibleImage!==true||item.protected===true||u.username||u.password||u.hash)return false;if(u.hostname==="plus.unsplash.com")return false;const loop=x=>["localhost","127.0.0.1","[::1]"].includes(x.hostname);if(u.protocol!=="https:"&&!(loop(p)&&loop(u)))return false;const keys=new Set(["w","width","h","height","q","quality","format","fm","fit","dpr","auto","crop","v"]);for(const [k,v] of u.searchParams){if((p.hostname==="unsplash.com"||p.hostname==="www.unsplash.com")&&u.hostname==="images.unsplash.com"&&/^(ixid|ixlib)$/i.test(k)){if(v.length>256||!v||!/^[a-z0-9._~+\/=-]+$/i.test(v))return false;continue;}if(k.toLowerCase()==="signature"){if(!v||v.length>2048||!/^[a-z0-9._~+\/=-]+$/i.test(v))return false;continue;}if(!keys.has(k.toLowerCase())||v.length>40||!/^[a-z0-9.,_-]+$/i.test(v))return false;}return true;}
 function gifImage(item){return item?.kind==="image"&&(item.format==="gif"||ext(item.url)==="gif"||suffix(item.hint)==="gif");}
 function imageConversionFor(item,format){return item?.kind==="image"&&!gifImage(item)&&["png","jpeg","webp"].includes(format)?format:null;}
 function bvAnimatedOffer(page,item){
@@ -44,7 +45,7 @@ function bvAnimatedOffer(page,item){
 function bvSignedImage(item){const u=urlOf(item?.url);return (item?.kind==="image"||item?.kind==="video"&&item.animatedPreview===true)&&!!u&&[...u.searchParams.keys()].some(k=>k.toLowerCase()==="signature");}
 function bvSourceGate(page,item){
  const p=urlOf(page),u=urlOf(item?.url);
- if(!p||!u||item.protected===true||u.username||u.password||u.hash)return false;
+ if(!p||!u||item.protected===true||u.username||u.password||u.hash||(item.kind==="image"&&u.hostname==="plus.unsplash.com"))return false;
  if(item.kind==="model"||kind(item.url)==="model"||/\.(m3u8|mpd|ts|m4s)$/i.test(u.pathname))return false;
  if(p.origin!==u.origin||u.search){return bvPublicImageOffer(page,item)||bvAnimatedOffer(page,item);}
  return ["video","audio","image","file"].includes(item.kind);
@@ -67,7 +68,7 @@ async function bvAuthorizedBytes(options,proof){
 }
 
 // Store only browser download IDs and relative labels, never media URLs or TXT contents.
-async function trackedDownload(api,options,proof,batchId=null){const remote=urlOf(options.url),sourceKey=remote?await downloadSourceKey(options.url):null,conversion=options.imageFormat||null;let sourceBytes=null;if(remote&&proof&&proof.item?.url===options.url&&bvSourceGate(proof.page,proof.item)&&(bvPublicImageOffer(proof.page,proof.item)||bvAnimatedOffer(proof.page,proof.item))&&!options.imageFormat){/* Explicit public image from the live page, original file via normal browser download. No request rewriting, no bypass. */}else if(remote){const result=await bvAuthorizedBytes(options,proof);sourceBytes=result.n;if(options.imageFormat){const {imageFormat,...safe}=options;const out=await bvConvertImage(result.url,imageFormat);options={...safe,filename:safe.filename.replace(/\.[^./\\]+$/i,"")+"."+(imageFormat==="jpeg"?"jpg":imageFormat),url:out};}else options={...options,url:result.url};}else if(!String(options.url||"").startsWith("data:"))throw Error("Unsupported download source");const id=await api.downloads.download(options);try{await api.storage.local.set({["bv:download:"+id]:{id,at:Date.now(),label:options.filename||"Arquivo",sourceOrigin:remote?.origin||null,gateVersion:1,...(sourceKey?{sourceKey,sourceBytes,conversion}:{}),...(batchId?{batchId}:{})}});}catch(e){console.warn("BAIXAR VIDEOS: download started, history storage failed",e);}return id;}
+async function trackedDownload(api,options,proof,batchId=null){const remote=urlOf(options.url),sourceKey=remote?await downloadSourceKey(options.url):null,conversion=options.imageFormat||null;let sourceBytes=null;if(remote&&proof&&proof.item?.url===options.url&&bvSourceGate(proof.page,proof.item)&&(bvPublicImageOffer(proof.page,proof.item)||bvAnimatedOffer(proof.page,proof.item))&&!options.imageFormat){/* Explicit public image from the live page, original file via normal browser download. No request rewriting, no bypass. */}else if(remote){const result=await bvAuthorizedBytes(options,proof);sourceBytes=result.n;if(options.imageFormat){const {imageFormat,...safe}=options;const out=await bvConvertImage(result.url,imageFormat);options={...safe,filename:safe.filename.replace(/\.[^./\\]+$/i,"")+"."+(imageFormat==="jpeg"?"jpg":imageFormat),url:out};}else options={...options,url:result.url};}else if(!String(options.url||"").startsWith("data:"))throw Error("Unsupported download source");const id=await downloadWithSafeFilename(api,options);try{await api.storage.local.set({["bv:download:"+id]:{id,at:Date.now(),label:options.filename||"Arquivo",sourceOrigin:remote?.origin||null,gateVersion:1,...(sourceKey?{sourceKey,sourceBytes,conversion}:{}),...(batchId?{batchId}:{})}});}catch(e){console.warn("BAIXAR VIDEOS: download started, history storage failed",e);}return id;}
 
 function inspectTransfer(d,label){
  if(!d||d.exists===false)return "missing";
@@ -113,7 +114,18 @@ function canRetryAuto(d){if(!d)return true;if(d.state==="interrupted"){return ![
 
 function hashStatus(actual,expected,seen){const e=String(expected||"").trim().toLowerCase();if(e&&!/^[0-9a-f]{64}$/.test(e))return "invalid";if(e&&e!==actual)return "mismatch";if(seen.has(actual))return "duplicate";return e?"match":"computed";}
 function batchSlots(active,limit=3){return Math.max(0,Math.min(3,Math.floor(Number.isFinite(limit)?limit:3))-Math.max(0,Math.floor(Number.isFinite(active)?active:3)));}
-function validRelativePath(p){return typeof p==="string"&&p.length>0&&p.length<=240&&p.split("/").every(s=>s&&s!=="."&&s!==".."&&!/[\u0000-\u001f\\:*?"<>|]/.test(s)&&!/[. ]$/.test(s));}
+function validRelativePath(p){return typeof p==="string"&&p.length>0&&byteLen(p)<=240&&p.split("/").every(s=>s&&s!=="."&&s!==".."&&!winReserved(s)&&!/[\u0000-\u001f\u007f-\u009f\\:*?"<>|\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufdd0-\ufdef\ufeff\ufffe\uffff]|[\ud800-\udfff]/gu.test(s)&&!/[. ]$/.test(s));}
+function fallbackDownloadName(p){const parts=String(p||"").split("/").filter(Boolean),last=parts.pop()||"Arquivo",extn=suffix(last),end=extn?"."+extn:"",stem=end?last.slice(0,-end.length):last;const ascii=x=>String(x).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ._-]/g," ");const dirBudget=Math.max(8,Math.min(30,Math.floor(100/Math.max(parts.length,1))));const dirs=parts.map(x=>safe(ascii(x),"Geral",dirBudget));return [...dirs,safe(ascii(stem),"Arquivo",48-byteLen(end))+end].join("/");}
+async function downloadWithSafeFilename(api,options){
+ if(!validRelativePath(options.filename))throw Error("Nome de arquivo inválido antes de iniciar.");
+ try{return await api.downloads.download(options);}
+ catch(error){
+  if(!/\binvalid filename\b/i.test(String(error?.message||error)))throw error;
+  const filename=fallbackDownloadName(options.filename);
+  if(filename===options.filename||!validRelativePath(filename))throw error;
+  const id=await api.downloads.download({...options,filename});options.filename=filename;return id;
+ }
+}
 
 
 /* Only candidates in the fresh top-frame scan may start a new manual transfer. */
