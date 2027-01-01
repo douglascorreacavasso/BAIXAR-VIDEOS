@@ -1,0 +1,26 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const ctx=vm.createContext({URL,TextEncoder,TextDecoder,console});vm.runInContext(fs.readFileSync(path.join(__dirname,'extension/core.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'extension/pending.js'),'utf8').split('const QKEY=')[0],ctx);
+let checks=0;const run=s=>vm.runInContext(s,ctx);const check=(s,m)=>{assert.ok(run(s),m||s);checks++};
+run('const page="https://www.pinterest.com/pin/fixture",cache=new Map(),make=(size,id,w,h)=>({url:"https://i.pinimg.com/"+size+"/ab/cd/ef/"+id+".jpg",kind:"image",title:"Fixture",width:w,height:h,visibleImage:true,loadedPreview:true});const a1=make("236x","abcdef1234567890abcdef1234567890",236,100),a2=make("736x","abcdef1234567890abcdef1234567890",736,400),b=make("236x","abcdef1234567890abcdef1234567891",236,200),c=make("236x","abcdef1234567890abcdef1234567892",236,300)');
+check('bvCacheIdentity(page,a1)===bvCacheIdentity(page,a2)');
+check('bvCacheIdentity(page,a1)!==bvCacheIdentity(page,b)');
+check('bvCacheIdentity(page,{...a1,url:a1.url+"?w=2"})!==bvCacheIdentity(page,a1)');
+check('bvCacheIdentity(page,{...a1,url:a1.url+"?signature=token"})===null');
+check('bvCacheIdentity(page,{...a1,loadedPreview:false})===null');
+check('bvCacheIdentity(page,{...a1,visibleImage:false})===null');
+check('bvCacheIdentity(page,{...a1,protected:true})===null');
+check('bvCacheItems(cache,page,[a1],1).length===1');
+check('bvCacheItems(cache,page,[a2,b],100).length===2');
+check('bvCacheItems(cache,page,[c],200).length===3');
+check('[...cache.values()].some(v=>v.item.url===a2.url)&&![...cache.values()].some(v=>v.item.url===a1.url)');
+check('bvCacheItems(cache,page,[c],300).filter(x=>x.cachedImage).length===2');
+check('bvCacheItems(cache,page,[a1],500).some(x=>x.url===a2.url&&x.cachedImage)');
+check('bvCacheItems(cache,page,[],BV_IMAGE_CACHE_TTL+1000).length===0','expiry');
+check('(()=>{const c=new Map();for(let i=0;i<950;i++)bvCacheRemember(c,page,{...a1,url:"https://i.pinimg.com/photo-"+i+".jpg"},i);return c.size===BV_IMAGE_CACHE_LIMIT})()','bounded');
+check('queueEligible({...a1,cachedImage:true,sourceOrigin:"https://www.pinterest.com",sourcePage:page,sourceTabId:8,documentToken:"fixture",filename:"Fixture.jpg"})');
+check('!queueEligible({...a1,cachedImage:true,sourceOrigin:"https://www.pinterest.com",sourcePage:page,filename:"Fixture.jpg"})');
+check('queuePlan([], [{...a1,index:0,cachedImage:true,sourceOrigin:"https://www.pinterest.com",sourcePage:page,sourceTabId:8,documentToken:"fixture",filename:"Fixture.jpg"}],1,()=>"id").jobs[0].sessionOnly');
+check("(()=>{let items=[];for(let i=0;i<397;i++)items.push({...a1,index:i,url: \"https://i.pinimg.com/photo-\"+i+\".jpg\",sourceOrigin:page,filename:\"A-\"+i+\".jpg\"});return queuePlan([],items,1,()=>\"id\").accepted.length===397})()","397 no hidden limit");
+check("(()=>{let items=[];for(let i=0;i<1001;i++)items.push({...a1,index:i,url: \"https://i.pinimg.com/photo-\"+i+\".jpg\",sourceOrigin:page,filename:\"A-\"+i+\".jpg\"});const v=queuePlan([],items,1,()=>\"id\");return v.accepted.length===1000&&v.rejectedCapacity.length===1&&v.rejectedPolicy.length===0})()","capacity explicit");
+console.log(JSON.stringify({pass:true,checks,network:0,cacheLimit:900,ttlMinutes:30,identityUsesObservedUrls:true}));
+

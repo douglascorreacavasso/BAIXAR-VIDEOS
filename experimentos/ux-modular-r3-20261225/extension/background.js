@@ -51,7 +51,7 @@ async function processBatch(m,s){
  if(!deskSender(s,api.runtime.id,api.runtime.getURL("popup.html"),m.tabId)||!Array.isArray(m.items)||m.items.length>1000)return {error:"Invalid batch sender"};
  const live=await api.tabs.get(m.tabId);if(live.url!==m.page)return {error:"Page changed"};
  const plan=admitScanned(m.items,await freshCandidates(m.tabId,m.page,m.documentToken),m.page);
- const started=[],failed=plan.rejected,deferred=[],details=[];let slots=await freeSlots();
+ const started=[],failed=plan.rejected,deferred=[],details=plan.rejected.length?["Arquivo fora da busca atual, cache expirado ou origem nao autorizada. Atualize e selecione novamente."]:[];let slots=await freeSlots();
  for(const v of plan.accepted){
   if((await api.tabs.get(m.tabId)).url!==m.page){failed.push(v.index);continue;}
   if(!urlOf(v.url)||!validRelativePath(v.filename)){failed.push(v.index);continue;}

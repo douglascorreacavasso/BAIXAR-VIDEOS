@@ -34,8 +34,45 @@ function csvCell(value){let s=String(value??"");if(/^\s*[=+\-@\t\r]/.test(s))s="
 
 /* Source authorization: only an exact, unprotected, current direct offer. Generic 3D uses its dedicated proof instead. */
 function bvPublicImageOffer(page,item){const p=urlOf(page),u=urlOf(item?.url);if(!p||!u||item?.kind!=="image"||item.visibleImage!==true||item.protected===true||u.username||u.password||u.hash)return false;if(u.hostname==="plus.unsplash.com")return false;const loop=x=>["localhost","127.0.0.1","[::1]"].includes(x.hostname);if(u.protocol!=="https:"&&!(loop(p)&&loop(u)))return false;const keys=new Set(["w","width","h","height","q","quality","format","fm","fit","dpr","auto","crop","v"]);for(const [k,v] of u.searchParams){if((p.hostname==="unsplash.com"||p.hostname==="www.unsplash.com")&&u.hostname==="images.unsplash.com"&&/^(ixid|ixlib)$/i.test(k)){if(v.length>256||!v||!/^[a-z0-9._~+\/=-]+$/i.test(v))return false;continue;}if(k.toLowerCase()==="signature"){if(!v||v.length>2048||!/^[a-z0-9._~+\/=-]+$/i.test(v))return false;continue;}if(!keys.has(k.toLowerCase())||v.length>40||!/^[a-z0-9.,_-]+$/i.test(v))return false;}return true;}
+function bvObservedPublicPreview(page,item){
+ const p=urlOf(page),u=urlOf(item?.url);
+ if(!p||!u||p.protocol!=="https:"||!["unsplash.com","www.unsplash.com"].includes(p.hostname)||u.protocol!=="https:"||u.hostname!=="plus.unsplash.com"||u.hash||item?.kind!=="image"||item.previewRestricted!==true||item.loadedPreview!==true||item.visibleImage!==true||item.protected===true)return false;
+ if(!/^\/premium_photo-[a-z0-9-]+$/i.test(u.pathname))return false;
+ const keys=new Set(["q","w","h","auto","fit","ixlib","ixid","crop","dpr","fm","mark","mark-w","mark-h","mark-align","mark-pad","mark-alpha"]);
+ const seen=new Set();for(const [k,v] of u.searchParams){if(!keys.has(k.toLowerCase())||seen.has(k.toLowerCase())||!v||v.length>2048)return false;seen.add(k.toLowerCase());}
+ const w=Number(u.searchParams.get("w")),h=u.searchParams.has("h")?Number(u.searchParams.get("h")):1;
+ if(!Number.isInteger(w)||w<1||w>1600||!Number.isInteger(h)||h<1||h>1600||!Number.isInteger(item.width)||item.width<1||item.width>1600||!Number.isInteger(item.height)||item.height<1||item.height>1600)return false;
+ if(u.searchParams.has("dpr")&&Number(u.searchParams.get("dpr"))!==1)return false;
+ return true;
+}
+function bvPreviewProofFields(item){return {previewRestricted:item?.previewRestricted===true,loadedPreview:item?.loadedPreview===true,width:item?.width,height:item?.height};}
+function bvPreviewName(filename,ct){
+ const extn=({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif","image/gif":"gif"})[ct];if(!extn)throw Error("Tipo de previa indisponivel.");
+ const parts=filename.split("/"),last=parts.pop()||"Arquivo",stem=last.replace(/\.[a-z0-9]{1,10}$/i,"").replace(/-previa$/i,"");
+ const end="-previa."+extn,room=Math.max(1,Math.min(85-byteLen(end),240-byteLen(parts.join("/"))-(parts.length?1:0)-byteLen(end)));
+ return [...parts,safe(stem,"Arquivo",room)+end].join("/");
+}
+/* RAM cache: only observed public images, exact URLs, no signatures or credentials. */
+const BV_IMAGE_CACHE_TTL=30*60*1000,BV_IMAGE_CACHE_LIMIT=900;
+function bvCacheIdentity(page,item){
+ const u=urlOf(item?.url);if(!u||item.kind!=="image"||item.loadedPreview!==true||item.visibleImage!==true||item.protected===true||!Number.isInteger(item.width)||!Number.isInteger(item.height)||item.width<1||item.height<1||item.url.length>2048||bvSignedImage(item))return null;
+ if(!bvPublicImageOffer(page,item)&&!bvObservedPublicPreview(page,item))return null;
+ // Pinterest's size components share the exact 32-hex content ID. Preserve all query components.
+ if(u.hostname==="i.pinimg.com"&&/^\/(?:\d+x(?:\d+)?|originals)\/(?:[a-f0-9]{2}\/){3}[a-f0-9]{32}\.(?:jpg|jpeg|png|webp|gif)$/i.test(u.pathname))return "pinimg:"+u.pathname.replace(/^\/[^/]+/,"")+u.search;
+ // No guessing identity from titles, arbitrary filenames, hashes or unrelated query parameters.
+ return item.url;
+}
+function bvCachePrune(cache,now){for(const [k,v] of cache)if(!v||now-v.at>BV_IMAGE_CACHE_TTL)cache.delete(k);while(cache.size>BV_IMAGE_CACHE_LIMIT)cache.delete(cache.keys().next().value);}
+function bvCacheRemember(cache,page,item,now){const k=bvCacheIdentity(page,item);if(!k)return null;bvCachePrune(cache,now);const old=cache.get(k);const score=item.width*item.height,prior=old?old.item.width*old.item.height:0;if(!old||now-old.at>BV_IMAGE_CACHE_TTL||score>prior||old.item.url===item.url){cache.delete(k);cache.set(k,{item:{...item,title:String(item.title||"Imagem").slice(0,300),cacheKey:k},at:now});}else if(old.item.url!==item.url){/* Do not renew TTL of absent higher-resolution resource. */}bvCachePrune(cache,now);return k;}
+function bvCacheItems(cache,page,items,now){
+ for(const item of items)bvCacheRemember(cache,page,item,now);bvCachePrune(cache,now);
+ const present=new Set(items.map(v=>v.url)),valid=new Set(items.map(v=>bvCacheIdentity(page,v)).filter(Boolean)),output=items.filter(v=>!bvCacheIdentity(page,v)),outKeys=new Set(),outUrls=new Set(output.map(v=>v.url));
+ for(const item of items){const key=bvCacheIdentity(page,item);if(!key||outKeys.has(key))continue;const row=cache.get(key);if(!row)continue;const v={...row.item,cachedImage:!present.has(row.item.url)};if(!outUrls.has(v.url)){output.push(v);outUrls.add(v.url);}outKeys.add(key);}
+ for(const [key,row] of cache){if(output.length>=1000)break;if(outKeys.has(key)||outUrls.has(row.item.url)||!bvCacheIdentity(page,row.item))continue;output.push({...row.item,cachedImage:!present.has(row.item.url)});outUrls.add(row.item.url);}
+ return output.slice(0,1000);
+}
 function gifImage(item){return item?.kind==="image"&&(item.format==="gif"||ext(item.url)==="gif"||suffix(item.hint)==="gif");}
-function imageConversionFor(item,format){return item?.kind==="image"&&!gifImage(item)&&["png","jpeg","webp"].includes(format)?format:null;}
+function imageConversionFor(item,format){return item?.kind==="image"&&!item.previewRestricted&&!gifImage(item)&&["png","jpeg","webp"].includes(format)?format:null;}
 function bvAnimatedOffer(page,item){
  const p=urlOf(page),u=urlOf(item?.url);
  if(!p||!u||item?.kind!=="video"||item.animatedPreview!==true||item.visibleVideo!==true||item.protected===true||!["mp4","webm","ogv","mov","m4v"].includes(item.format||ext(item.url)))return false;
@@ -45,18 +82,20 @@ function bvAnimatedOffer(page,item){
 function bvSignedImage(item){const u=urlOf(item?.url);return (item?.kind==="image"||item?.kind==="video"&&item.animatedPreview===true)&&!!u&&[...u.searchParams.keys()].some(k=>k.toLowerCase()==="signature");}
 function bvSourceGate(page,item){
  const p=urlOf(page),u=urlOf(item?.url);
- if(!p||!u||item.protected===true||u.username||u.password||u.hash||(item.kind==="image"&&u.hostname==="plus.unsplash.com"))return false;
+ if(!p||!u||item.protected===true||u.username||u.password||u.hash)return false;
+ if(item.kind==="image"&&u.hostname==="plus.unsplash.com")return bvObservedPublicPreview(page,item);
  if(item.kind==="model"||kind(item.url)==="model"||/\.(m3u8|mpd|ts|m4s)$/i.test(u.pathname))return false;
  if(p.origin!==u.origin||u.search){return bvPublicImageOffer(page,item)||bvAnimatedOffer(page,item);}
  return ["video","audio","image","file"].includes(item.kind);
 }
-function bvOriginProof(page,item){if(!bvSourceGate(page,item))throw Error("Origem/oferta nao autorizada; use a pagina oficial.");return {page,item:{url:item.url,kind:item.kind,protected:false,visibleImage:item.visibleImage===true,animatedPreview:item.animatedPreview===true,visibleVideo:item.visibleVideo===true,format:item.format}};}
+function bvOriginProof(page,item){if(!bvSourceGate(page,item))throw Error("Origem/oferta nao autorizada; use a pagina oficial.");return {page,item:{url:item.url,kind:item.kind,protected:false,visibleImage:item.visibleImage===true,animatedPreview:item.animatedPreview===true,visibleVideo:item.visibleVideo===true,format:item.format,...bvPreviewProofFields(item),cachedImage:item.cachedImage===true,cacheKey:item.cacheKey}};}
 const BV_LIMIT=16*1024*1024;
 async function bvAuthorizedBytes(options,proof){
  if(!proof||proof.item?.url!==options.url||!bvSourceGate(proof.page,proof.item))throw Error("Origem/oferta nao autorizada.");
+ const preview=bvObservedPublicPreview(proof.page,proof.item);if(preview&&options.imageFormat)throw Error("Previa publica: conversao nao permitida.");
  const r=await fetch(options.url,{credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout(30000)});
  if(!r.ok)throw Error("Servidor retornou HTTP "+r.status+".");if(!r.body||r.url!==options.url)throw Error("Resposta direta indisponivel.");
- const ct=(r.headers.get("content-type")||"application/octet-stream").split(";")[0].trim().toLowerCase();if(bvPublicImageOffer(proof.page,proof.item)&&!/^image\/(png|jpeg|webp|gif|avif|bmp|svg\+xml|x-icon|vnd\.microsoft\.icon)$/.test(ct)){await r.body.cancel();throw Error("Tipo inesperado: imagem pública requerida.");}
+ const ct=(r.headers.get("content-type")||"application/octet-stream").split(";")[0].trim().toLowerCase();if(preview&&!/^image\/(jpeg|png|webp|avif|gif)$/.test(ct)){await r.body.cancel();throw Error("Tipo inesperado para previa publica.");}if(bvPublicImageOffer(proof.page,proof.item)&&!/^image\/(png|jpeg|webp|gif|avif|bmp|svg\+xml|x-icon|vnd\.microsoft\.icon)$/.test(ct)){await r.body.cancel();throw Error("Tipo inesperado: imagem pública requerida.");}
  if(!/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/.test(ct)||((ct==="text/html"||ct==="application/xhtml+xml")&&!/\.html?$/i.test(urlOf(options.url).pathname)))throw Error("Tipo de arquivo inesperado.");
  if(Number(r.headers.get("content-length"))>BV_LIMIT){await r.body.cancel();throw Error("Arquivo excede 16 MiB na candidata; use download oficial.");}
  const reader=r.body.getReader(),chunks=[];let n=0;
@@ -64,11 +103,14 @@ async function bvAuthorizedBytes(options,proof){
  if(!n)throw Error("Arquivo vazio.");
  const bytes=new Uint8Array(n);let off=0;for(const part of chunks){bytes.set(part,off);off+=part.length;}
  let text="";for(let i=0;i<n;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));
- return {url:"data:"+ct+";base64,"+btoa(text),n};
+ let previewDimensions=null;if(preview){
+  const bmp=await createImageBitmap(new Blob([bytes],{type:ct}));try{if(bmp.width<1||bmp.height<1||bmp.width>4096||bmp.height>4096||bmp.width*bmp.height>16*1024*1024)throw Error("Previa excede o limite tecnico de decodificacao; use a origem oficial.");previewDimensions={decodedWidth:bmp.width,decodedHeight:bmp.height,observedWidth:proof.item.width,observedHeight:proof.item.height};}finally{bmp.close();}
+ }
+ return {url:"data:"+ct+";base64,"+btoa(text),n,ct,previewDimensions};
 }
 
 // Store only browser download IDs and relative labels, never media URLs or TXT contents.
-async function trackedDownload(api,options,proof,batchId=null){const remote=urlOf(options.url),sourceKey=remote?await downloadSourceKey(options.url):null,conversion=options.imageFormat||null;let sourceBytes=null;if(remote&&proof&&proof.item?.url===options.url&&bvSourceGate(proof.page,proof.item)&&(bvPublicImageOffer(proof.page,proof.item)||bvAnimatedOffer(proof.page,proof.item))&&!options.imageFormat){/* Explicit public image from the live page, original file via normal browser download. No request rewriting, no bypass. */}else if(remote){const result=await bvAuthorizedBytes(options,proof);sourceBytes=result.n;if(options.imageFormat){const {imageFormat,...safe}=options;const out=await bvConvertImage(result.url,imageFormat);options={...safe,filename:safe.filename.replace(/\.[^./\\]+$/i,"")+"."+(imageFormat==="jpeg"?"jpg":imageFormat),url:out};}else options={...options,url:result.url};}else if(!String(options.url||"").startsWith("data:"))throw Error("Unsupported download source");const id=await downloadWithSafeFilename(api,options);try{await api.storage.local.set({["bv:download:"+id]:{id,at:Date.now(),label:options.filename||"Arquivo",sourceOrigin:remote?.origin||null,gateVersion:1,...(sourceKey?{sourceKey,sourceBytes,conversion}:{}),...(batchId?{batchId}:{})}});}catch(e){console.warn("BAIXAR VIDEOS: download started, history storage failed",e);}return id;}
+async function trackedDownload(api,options,proof,batchId=null){const remote=urlOf(options.url),sourceKey=remote?await downloadSourceKey(options.url):null,conversion=options.imageFormat||null;let sourceBytes=null,previewDimensions=null;if(remote&&proof&&proof.item?.url===options.url&&bvSourceGate(proof.page,proof.item)&&(bvPublicImageOffer(proof.page,proof.item)||bvAnimatedOffer(proof.page,proof.item))&&!proof.item.cachedImage&&!options.imageFormat){/* Explicit public image from the live page, original file via normal browser download. No request rewriting, no bypass. */}else if(remote){const result=await bvAuthorizedBytes(options,proof);sourceBytes=result.n;previewDimensions=result.previewDimensions;if(options.imageFormat){const {imageFormat,...safe}=options;const out=await bvConvertImage(result.url,imageFormat);options={...safe,filename:safe.filename.replace(/\.[^./\\]+$/i,"")+"."+(imageFormat==="jpeg"?"jpg":imageFormat),url:out};}else options={...options,url:result.url,...(bvObservedPublicPreview(proof.page,proof.item)?{filename:bvPreviewName(options.filename,result.ct)}:{})};}else if(!String(options.url||"").startsWith("data:"))throw Error("Unsupported download source");const id=await downloadWithSafeFilename(api,options);try{await api.storage.local.set({["bv:download:"+id]:{id,at:Date.now(),label:options.filename||"Arquivo",sourceOrigin:remote?.origin||null,gateVersion:1,...(sourceKey?{sourceKey,sourceBytes,conversion}:{}),...(batchId?{batchId}:{}),...(previewDimensions?{previewDimensions}:{})}});}catch(e){console.warn("BAIXAR VIDEOS: download started, history storage failed",e);}return id;}
 
 function inspectTransfer(d,label){
  if(!d||d.exists===false)return "missing";
