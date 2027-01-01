@@ -1,0 +1,5 @@
+# Revisão 0.7.13: imagens observadas e nomes de arquivos
+
+Atualização incremental do candidato R12/0.7.9. A descoberta de imagens usa o recurso já carregado pelo navegador, inclusive URLs sem extensão, srcset resolvido e fundos CSS com prova de carregamento. A prévia pública e a autorização de download são separadas; o endereço observado não é alterado, a marca original é preservada e imagens premium continuam bloqueadas para download. Nenhuma permissão nova. O rodapé usa runtime.getManifest().version; a interface e preferências anteriores são preservadas. A sanitização de nomes Windows rejeita dispositivos reservados, controles e caminhos impróprios; a única tentativa alternativa ocorre após uma rejeição explícita Invalid filename, sem repetir outras falhas.
+
+Testes sem conteúdo real: node qa-r15-preview.cjs; node qa-r16-filenames.cjs; python qa-r16-isolated.py (Python Playwright + Edge instalado). O último usa perfil temporário, servidor loopback, imagens sintéticas e bloqueio de rede externa; nenhuma imagem de terceiros é baixada. A versão instalada é validada separadamente; não confundir testes isolados com homologação do navegador real.
