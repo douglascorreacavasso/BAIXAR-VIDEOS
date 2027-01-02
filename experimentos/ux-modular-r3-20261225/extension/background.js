@@ -47,6 +47,15 @@ async function freshCandidates(tabId,page,documentToken){
  if(after.url!==page||!Array.isArray(result?.items)||typeof documentToken!=="string"||result.documentToken!==documentToken)throw Error("Page changed or scan unavailable");
  return result.items;
 }
+async function freshVisualCandidates(tabId,sourcePage,documentToken){
+ const before=await api.tabs.get(tabId),p=urlOf(sourcePage),live=urlOf(before.url);
+ if(before.incognito||!p||!live||p.origin!==live.origin)throw Error("Aba mudou de origem; reabra a pagina.");
+ const result=await api.tabs.sendMessage(tabId,{type:"scan",visualProof:true},{frameId:0});
+ const after=await api.tabs.get(tabId);
+ if(after.incognito||urlOf(after.url)?.origin!==p.origin||!Array.isArray(result?.items)||result.documentToken!==documentToken||result.queueProtocol!==BV_QUEUE_PROTOCOL)throw Error("Documento mudou ou extensao antiga; atualize a pagina e reabra o painel.");
+ return {page:after.url,items:result.items.filter(v=>v.kind==="image")};
+}
+api.runtime.onMessage.addListener((m,s,reply)=>{if(m?.type!=="bvQueueProtocol"||s.id!==api.runtime.id)return false;reply({protocol:BV_QUEUE_PROTOCOL,build:BV_QUEUE_BUILD,manifest:api.runtime.getManifest().version});return true;});
 async function processBatch(m,s){
  if(!deskSender(s,api.runtime.id,api.runtime.getURL("popup.html"),m.tabId)||!Array.isArray(m.items)||m.items.length>1000)return {error:"Invalid batch sender"};
  const live=await api.tabs.get(m.tabId);if(live.url!==m.page)return {error:"Page changed"};

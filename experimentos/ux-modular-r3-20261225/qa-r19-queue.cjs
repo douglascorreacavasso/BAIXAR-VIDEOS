@@ -1,0 +1,23 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');const ctx=vm.createContext({URL,TextEncoder,TextDecoder,console});vm.runInContext(fs.readFileSync(path.join(__dirname,'extension/core.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'extension/pending.js'),'utf8').split('const QKEY=')[0],ctx);
+let checks=0;const run=s=>vm.runInContext(s,ctx),check=(s,m)=>{assert.ok(run(s),m||s);checks++};
+run('const page="https://www.pinterest.com/pin/fixture",item=(i,query="")=>({url:"https://i.pinimg.com/236x/ab/cd/ef/"+String(i).padStart(32,"0")+".jpg"+query,kind:"image",title:"Fixture",width:236,height:200,visibleImage:true,loadedPreview:true,sourceOrigin:"https://www.pinterest.com",sourcePage:page,sourceTabId:42,documentToken:"fixture-token",visualQueue:true,index:i,filename:"BAIXAR VIDEOS/Imagens/Fixture-"+i+".png",imageFormat:"png"});const old=Array.from({length:200},(_,i)=>({...item(1000+i),id:"old"+i,created:1,expires:999999999,state:"failed"}));const items=Array.from({length:69},(_,i)=>item(i,i%2?"?format=webp&w=236":""));');
+check('items.every(queueEligible)','exact pinterest public URLs with and without query');check('queuePlan(old,items,10,()=>"id").accepted.length===69','69 after 200 old failed');
+check('queuePlan(old,items,10,()=>"id").jobs.filter(j=>j.state==="waiting").length===69');
+check('queuePlan(old,items,10,()=>"id").jobs.filter(j=>j.state==="failed").length===200');
+check('queuePlan(old,items,10,()=>"id").jobs.filter(j=>j.state==="waiting").every(j=>j.sessionOnly&&j.visualQueue&&j.documentToken==="fixture-token")');
+check('!queueEligible({...item(0),url:item(0).url+"?token=secret"})','invalid query');
+check('!queueEligible({...item(0),sourceTabId:null})','no source token/tab');
+check('!queueEligible({...item(0),filename:"../../secret.png"})','path traversal');
+check('(()=>{const x=queuePlan([],items,10,()=>"id");return queuePlan(x.jobs,items,11,()=>"id").duplicates.length===69})()','dedupe before capacity');
+check('bvRetryAfter("120",1000)===120000');
+check('bvTransientError({httpStatus:429,retryAfterMs:120000},1000,1)===121000');
+check('bvTransientError({httpStatus:503,retryAfterMs:0},1000,1)===16000');
+check('bvTransientError({httpStatus:503,retryAfterMs:0},1000,2)===31000');
+check('bvTransientError({httpStatus:503},1000,3)===null');
+for(const s of [400,401,403,404,410])check('bvTransientError({httpStatus:'+s+'},1000,1)===null');
+check('bvTransientError(new Error("redirect denied"),1000,1)===null');
+check('queueNext([{state:"waiting",expires:1000,nextAttemptAt:200}],100)===null');
+check('queueNext([{state:"waiting",expires:1000,nextAttemptAt:200}],200)!==null');
+check('(()=>{let i=Array.from({length:1001},(_,n)=>item(n));let r=queuePlan(old,i,10,()=>"id");return r.accepted.length===1000&&r.rejectedCapacity.length===1&&r.rejectedPolicy.length===0})()');
+console.log(JSON.stringify({pass:true,checks,pinterest69AdmittedDespiteOldFailures:true,retriesBounded:true,policyDenialNotRetried:true,externalNetwork:0}));
+
